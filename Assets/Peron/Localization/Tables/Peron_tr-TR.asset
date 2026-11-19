@@ -1,0 +1,363 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Peron_tr-TR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: tr-TR
+  m_SharedData: {fileID: 11400000, guid: 3333a847d62dfed49a285cbc2d2b6db1, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2023329792
+    m_Localized: "Hat a\xE7\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2077855744
+    m_Localized: "Hat i\xE7in en az iki durak gerekir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050048
+    m_Localized: "G\xFCzerg\xE2h bu co\u011Frafyaya uymuyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050049
+    m_Localized: "B\xFCt\xE7e yetmiyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050050
+    m_Localized: "Bu ta\u015F\u0131ma t\xFCr\xFC bu seviyede kurulamaz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050051
+    m_Localized: "G\xFCzerg\xE2h uygun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050052
+    m_Localized: Durak suya kurulamaz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050053
+    m_Localized: "\u0130skele k\u0131y\u0131da olmal\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050054
+    m_Localized: "Y\xFCzey hatt\u0131 suyu ge\xE7emez \u2014 t\xFCnel ya da viyad\xFCk se\xE7in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050055
+    m_Localized: "Viyad\xFCk en fazla 2 km su ge\xE7ebilir \u2014 t\xFCnel se\xE7in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050056
+    m_Localized: "Vapur g\xFCzerg\xE2h\u0131 b\xFCy\xFCk \xF6l\xE7\xFCde suda olmal\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050057
+    m_Localized: Metro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050058
+    m_Localized: Tramvay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050059
+    m_Localized: "Metrob\xFCs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050060
+    m_Localized: "Banliy\xF6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050061
+    m_Localized: "F\xFCnik\xFCler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050062
+    m_Localized: Vapur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050063
+    m_Localized: "Y\xFCzey"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050064
+    m_Localized: "Viyad\xFCk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050065
+    m_Localized: "Yer alt\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050066
+    m_Localized: "Hat kald\u0131r\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050067
+    m_Localized: Bu durakta hat yok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050068
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050069
+    m_Localized: "Sefer s\u0131kl\u0131\u011F\u0131: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050070
+    m_Localized: "Dil: T\xFCrk\xE7e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050071
+    m_Localized: "B\xFCt\xE7e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050072
+    m_Localized: "{0}. y\u0131l \xB7 {1}. g\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050073
+    m_Localized: "G\xFCnl\xFCk yolcu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050074
+    m_Localized: Duraklat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050075
+    m_Localized: "{0}\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050076
+    m_Localized: "Is\u0131 haritas\u0131: kapal\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050077
+    m_Localized: "Is\u0131 haritas\u0131: n\xFCfus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050078
+    m_Localized: "Is\u0131 haritas\u0131: cazibe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050079
+    m_Localized: 'Maliyet: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050080
+    m_Localized: '{0} durak'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050081
+    m_Localized: "\xC7ift t\u0131k ya da Enter: hatt\u0131 a\xE7 \xB7 Geri: son dura\u011F\u0131 sil \xB7 Esc: iptal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050082
+    m_Localized: "Hat t\xFCr\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050083
+    m_Localized: Kot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050084
+    m_Localized: "{0} hatt\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050085
+    m_Localized: Uzunluk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050086
+    m_Localized: '{0} km'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050087
+    m_Localized: Durak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050088
+    m_Localized: "Ara\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050089
+    m_Localized: "Sefer s\u0131kl\u0131\u011F\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050090
+    m_Localized: '{0} dk'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050091
+    m_Localized: Halka hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050092
+    m_Localized: "Hatt\u0131 kald\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050093
+    m_Localized: "Emin misiniz? Tekrar t\u0131klay\u0131n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050094
+    m_Localized: Kapat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050095
+    m_Localized: "{0}. y\u0131l sonu raporu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050096
+    m_Localized: Gelir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050097
+    m_Localized: Gider
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050098
+    m_Localized: "K\xE2r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050099
+    m_Localized: Zarar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050100
+    m_Localized: "Ortalama g\xFCnl\xFCk yolcu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050101
+    m_Localized: "Y\u0131l sonu b\xFCt\xE7esi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050102
+    m_Localized: "Son y\u0131llar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050103
+    m_Localized: Devam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050104
+    m_Localized: Peron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050105
+    m_Localized: "\u015Eehrin raylar\u0131n\u0131 sen d\xF6\u015Fe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050106
+    m_Localized: Oyna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050107
+    m_Localized: "\u015Eehir se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050108
+    m_Localized: Ayarlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050109
+    m_Localized: Krediler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050110
+    m_Localized: "\xC7\u0131k\u0131\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050111
+    m_Localized: Geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050112
+    m_Localized: "Y\xFCkleniyor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050113
+    m_Localized: "Duraklat\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050114
+    m_Localized: Devam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050115
+    m_Localized: "Ana men\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050116
+    m_Localized: Ayarlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050117
+    m_Localized: Dil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050118
+    m_Localized: "T\xFCrk\xE7e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050119
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050120
+    m_Localized: "Aray\xFCz \xF6l\xE7e\u011Fi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050121
+    m_Localized: '%{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050122
+    m_Localized: Tam ekran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050123
+    m_Localized: "A\xE7\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050124
+    m_Localized: "Kapal\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050125
+    m_Localized: Krediler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050126
+    m_Localized: "Peron \u2014 \xF6zg\xFCn bir toplu ta\u015F\u0131ma oyunu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050127
+    m_Localized: "Harita ve n\xFCfus verisi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050128
+    m_Localized: "Inter yaz\u0131 tipi \u2014 SIL Open Font License 1.1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050129
+    m_Localized: "Unity ile yap\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050130
+    m_Localized: "\xA9 OpenStreetMap katk\u0131da bulunanlar"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
