@@ -11,8 +11,10 @@ from shapely.prepared import prep
 from . import config
 from .package import read_grid
 from .projection import LocalProjection
+from .world import read_world
 
 MAX_GEOMETRY_BYTES = 8 * 1024 * 1024
+MAX_WORLD_BYTES = 24 * 1024 * 1024
 
 
 def _land(geometry: dict) -> MultiPolygon:
@@ -26,7 +28,7 @@ def check(package_dir: Path, checks: dict | None = None) -> list[str]:
     """checks verilmezse city.json'daki şehir kimliğinin yapılandırmasından ([validate]) okunur."""
     package_dir = Path(package_dir)
     errors: list[str] = []
-    for name in ("city.json", "grid.bin", "geometry.json"):
+    for name in ("city.json", "grid.bin", "geometry.json", "world.bin"):
         if not (package_dir / name).is_file():
             errors.append(f"Eksik dosya: {name}")
     if errors:
@@ -62,6 +64,8 @@ def check(package_dir: Path, checks: dict | None = None) -> list[str]:
     if not land_range[0] <= ratio <= land_range[1]:
         errors.append(f"Kara oranı {ratio:.2f} beklenen aralıkta değil {tuple(land_range)}")
 
+    errors.extend(_check_world(package_dir / "world.bin", land, ratio))
+
     proj = LocalProjection(tuple(city["bbox_wgs84"]))
     for name, lon, lat, is_land in checks["points"]:
         x, y = proj.to_local(lon, lat)
@@ -79,4 +83,27 @@ def check(package_dir: Path, checks: dict | None = None) -> list[str]:
         iy, ix = np.unravel_index(int(np.argmax(pop)), pop.shape)
         if not land_p.contains(Point((ix + 0.5) * cell, (iy + 0.5) * cell)):
             errors.append("En yoğun nüfuslu hücre suda")
+    return errors
+
+
+def _check_world(path: Path, land, land_ratio: float) -> list[str]:
+    errors = []
+    if path.stat().st_size > MAX_WORLD_BYTES:
+        errors.append(f"world.bin çok büyük: {path.stat().st_size:,} bayt")
+    try:
+        world = read_world(path)
+    except Exception as e:
+        return errors + [f"world.bin okunamadı: {e}"]
+    verts, idx = world.get("land", (np.zeros((0, 2)), np.zeros(0, int)))
+    t = verts[idx.reshape(-1, 3)].astype(np.float64) if len(idx) else np.zeros((0, 3, 2))
+    area = float(np.sum(0.5 * ((t[:, 1, 0] - t[:, 0, 0]) * (t[:, 2, 1] - t[:, 0, 1])
+                               - (t[:, 1, 1] - t[:, 0, 1]) * (t[:, 2, 0] - t[:, 0, 0]))))
+    if land.area > 0 and abs(area - land.area) / land.area > 0.005:
+        errors.append(f"world.bin kara mesh alanı {area:,.0f} m², geometry {land.area:,.0f} m² (±%0,5)")
+    if "landmask" not in world:
+        errors.append("world.bin kara maskesi yok")
+    else:
+        mask_ratio = float(world["landmask"][1].mean())
+        if abs(mask_ratio - land_ratio) > 0.02:
+            errors.append(f"world.bin kara maskesi oranı {mask_ratio:.3f}, geometry {land_ratio:.3f}")
     return errors

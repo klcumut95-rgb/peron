@@ -6,6 +6,7 @@ from citybuilder import config
 from citybuilder.package import write_city_json, write_geometry, write_grid
 from citybuilder.projection import LocalProjection
 from citybuilder.validate import check
+from citybuilder.world import build_world_layers, write_world
 
 REQUIRED = ["Kadıköy", "Beşiktaş", "Fatih", "Üsküdar", "Şişli", "Bakırköy"]
 
@@ -41,6 +42,7 @@ def make_package(tmp_path, total_pop=15_000_000, bosphorus_is_land=False):
     write_city_json(out / "city.json", cfg, proj, w, h, pop.sum(), "2026-11-18")
     write_geometry(out / "geometry.json", {"land": land, "water": [], "parks": [],
                                            "districts": districts, "roads": []})
+    write_world(out / "world.bin", build_world_layers(land, [], [], [], districts, gx, gy))
     return out
 
 
@@ -70,3 +72,15 @@ def test_checks_come_from_city_config(tmp_path):
     pkg = make_package(tmp_path)
     checks = dict(config.load("istanbul").checks, population=[1, 2])
     assert any("nüfus" in e.lower() for e in check(pkg, checks))
+
+
+def test_missing_world_fails(tmp_path):
+    pkg = make_package(tmp_path)
+    (pkg / "world.bin").unlink()
+    assert any("world.bin" in e for e in check(pkg))
+
+
+def test_world_land_mismatch_fails(tmp_path):
+    pkg = make_package(tmp_path)
+    write_world(pkg / "world.bin", build_world_layers(box(0, 0, 1000, 1000), [], [], [], [], 1000, 1000))
+    assert any("world.bin" in e and "kara" in e for e in check(pkg))
