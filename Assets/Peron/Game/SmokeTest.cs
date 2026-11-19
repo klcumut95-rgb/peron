@@ -40,17 +40,7 @@ namespace Peron.Game
         {
             CityGrid grid;
             using (var f = System.IO.File.OpenRead(gridPath)) grid = GridFile.Read(f);
-
-            int first = 0;
-            for (int i = 1; i < grid.CellCount; i++)
-                if (grid.Population[i] > grid.Population[first]) first = i;
-            var a = grid.CellCenter(first);
-            int second = -1;
-            for (int i = 0; i < grid.CellCount; i++)
-                if (Float2.Distance(a, grid.CellCenter(i)) is double dist && dist >= 3000 && dist <= 6000 &&
-                    (second < 0 || grid.Population[i] > grid.Population[second])) second = i;
-            if (second < 0) throw new InvalidOperationException("Duman testi: ikinci durak için yer yok.");
-            var b = grid.CellCenter(second);
+            var (a, b) = PickStations(grid);
 
             var network = new TransitNetwork();
             var treasury = new Treasury(Treasury.DefaultStartingBalance);
@@ -68,6 +58,22 @@ namespace Peron.Game
             state.YearEnded += r => report = r;
             for (int d = 0; d < SimulationState.DaysPerYear; d++) state.AdvanceDay();
             return report;
+        }
+
+        /// <summary>En yoğun nüfuslu hücre ve ondan 3–6 km uzaktaki en yoğun ikinci hücrenin merkezleri.</summary>
+        public static (Float2 a, Float2 b) PickStations(CityGrid grid)
+        {
+            int first = 0;
+            for (int i = 1; i < grid.CellCount; i++)
+                if (grid.Population[i] > grid.Population[first]) first = i;
+            var a = grid.CellCenter(first);
+            int second = -1;
+            for (int i = 0; i < grid.CellCount; i++)
+                if (Float2.Distance(a, grid.CellCenter(i)) is double dist && dist >= 3000 && dist <= 6000 &&
+                    (second < 0 || grid.Population[i] > grid.Population[second])) second = i;
+            if (second < 0) throw new InvalidOperationException("Duman testi: ikinci durak için yer yok.");
+            var b = grid.CellCenter(second);
+            return (a, b);
         }
 
         static void Build(TransitNetwork n, Treasury t, StationId[] stops)

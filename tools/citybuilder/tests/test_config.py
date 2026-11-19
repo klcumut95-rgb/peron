@@ -35,6 +35,7 @@ def test_all_cities_load_with_checks():
         assert v["land_ratio"][0] < v["land_ratio"][1]
         assert len(v["required_districts"]) >= 3
         assert all(len(p) == 4 for p in v["points"])
+        assert v["buildings"][0] >= 1000
         assert "R" in c.ghsl_url and c.ghsl_url.endswith(".zip")
 
 

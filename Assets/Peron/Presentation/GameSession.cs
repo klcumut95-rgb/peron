@@ -1,0 +1,235 @@
+using System.Collections.Generic;
+using System.Linq;
+using Peron.Game;
+using Peron.Simulation;
+using UnityEngine;
+
+namespace Peron.Presentation
+{
+    public enum HeatmapMode { Off, Population, Attraction }
+
+    /// <summary>
+    /// Oynanabilir harita oturumu: şehir paketini yükler, dünyayı kurar, simülasyonu gerçek zamanla ilerletir ve
+    /// ağdaki değişiklikleri görsellere yansıtır (yeni hat → büyüyen tüp + pop eden duraklar, kaldırılan → yok).
+    /// </summary>
+    public sealed class GameSession : MonoBehaviour
+    {
+        public const float HeatmapY = 1.6f, HeatmapFadeSeconds = 0.2f, MessageSeconds = 3f;
+
+        readonly Dictionary<int, LineVisual> _lineVisuals = new Dictionary<int, LineVisual>();
+        readonly Dictionary<int, StationVisual> _stationVisuals = new Dictionary<int, StationVisual>();
+        int _syncedVersion = -1;
+
+        CityGrid _grid;
+        VehicleRenderer _vehicles;
+        Transform _visualRoot;
+        MeshRenderer _heatmapRenderer;
+        Material _heatmapMaterial;
+        Texture2D _populationTex, _attractionTex;
+        float _heatmapAlpha;
+
+        public string CityId { get; private set; }
+        public CityGrid Grid => _grid;
+        public TransitNetwork Network { get; private set; }
+        public Treasury Treasury { get; private set; }
+        public SimulationState State { get; private set; }
+        public SimulationClock Clock { get; private set; }
+        public LineEditor Editor { get; private set; }
+        public WorldData World { get; private set; }
+        public MapCameraRig CameraRig { get; private set; }
+        public WorldStyle Style { get; private set; }
+        public HeatmapMode Heatmap { get; private set; }
+        public Rect CityBounds { get; private set; }
+        public string Message { get; private set; }
+        public float MessageUntil { get; private set; }
+
+        public static GameSession Create(string cityId)
+        {
+            var go = new GameObject("GameSession");
+            var s = go.AddComponent<GameSession>();
+            s.CityId = cityId;
+            s._grid = CityPackage.LoadGrid(cityId);
+            s.World = CityPackage.LoadWorld(cityId);
+            s.CityBounds = new Rect(0, 0, (float)(s._grid.Width * s._grid.CellSize), (float)(s._grid.Height * s._grid.CellSize));
+
+            s.Network = new TransitNetwork();
+            s.Treasury = new Treasury(Treasury.DefaultStartingBalance);
+            s.State = new SimulationState(s._grid, s.Network, s.Treasury);
+            s.Clock = new SimulationClock();
+            s.Editor = new LineEditor(s.Network, s.Treasury, s.World.Land);
+
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+                camGo.transform.SetParent(go.transform, false);
+                cam = camGo.AddComponent<Camera>();
+            }
+            s.Style = WorldStyle.Apply(cam);
+            s.Style.transform.SetParent(go.transform, false);
+            WorldBuilder.Build(s.World, s._grid, go.transform);
+            s.CameraRig = MapCameraRig.Create(cam, s.Style, s.CityBounds);
+            s.CameraRig.transform.SetParent(go.transform, false);
+
+            s._visualRoot = new GameObject("Network").transform;
+            s._visualRoot.SetParent(go.transform, false);
+            s._vehicles = s._visualRoot.gameObject.AddComponent<VehicleRenderer>();
+            var draft = new GameObject("Draft");
+            draft.transform.SetParent(go.transform, false);
+            draft.AddComponent<DraftVisual>().Init(s.Editor, s.Treasury);
+            s.BuildHeatmapPlane();
+            return s;
+        }
+
+        void Update()
+        {
+            Tick(Time.deltaTime);
+            UpdateHeatmapFade(Time.unscaledDeltaTime);
+        }
+
+        /// <summary>Saati ilerletir, tamamlanan her gün için simülasyonu bir gün yürütür, görselleri senkronlar.</summary>
+        public void Tick(float dt)
+        {
+            if (dt > 0 && !float.IsInfinity(dt))
+            {
+                int days = Clock.Tick(dt);
+                for (int i = 0; i < days; i++) State.AdvanceDay();
+            }
+            SyncVisuals();
+        }
+
+        public void Notify(string message)
+        {
+            Message = message;
+            MessageUntil = Time.unscaledTime + MessageSeconds;
+        }
+
+        public void SyncVisuals()
+        {
+            if (_syncedVersion == Network.Version) return;
+            _syncedVersion = Network.Version;
+
+            var live = new HashSet<int>(Network.Lines.Select(l => l.Id.Value));
+            foreach (var id in _lineVisuals.Keys.Where(k => !live.Contains(k)).ToList())
+            {
+                _vehicles.Unregister(_lineVisuals[id]);
+                Kill(_lineVisuals[id].gameObject);
+                _lineVisuals.Remove(id);
+            }
+            foreach (var line in Network.Lines.OrderBy(l => l.Id.Value))
+            {
+                if (_lineVisuals.ContainsKey(line.Id.Value)) continue;
+                var go = new GameObject("line_" + line.Id.Value);
+                go.transform.SetParent(_visualRoot, false);
+                var v = go.AddComponent<LineVisual>();
+                v.Init(line, line.Stops.Select(id => Network.GetStation(id).Position).ToList(), Palette.LineColor(line.Id.Value));
+                _lineVisuals[line.Id.Value] = v;
+                _vehicles.Register(v, line);
+            }
+
+            // Duraklar: en az bir hatta olanlar görünür; yükseklik o duraktaki en yüksek tüp merkezi.
+            var used = new Dictionary<int, (float y, Color color, int lines)>();
+            foreach (var line in Network.Lines.OrderBy(l => l.Id.Value))
+            {
+                float y = _lineVisuals[line.Id.Value].CenterHeight;
+                foreach (var sid in line.Stops.Distinct())
+                {
+                    used.TryGetValue(sid.Value, out var u);
+                    used[sid.Value] = (Mathf.Max(u.y, y), u.lines == 0 ? Palette.LineColor(line.Id.Value) : u.color, u.lines + 1);
+                }
+            }
+            foreach (var id in _stationVisuals.Keys.Where(k => !used.ContainsKey(k)).ToList())
+            {
+                Kill(_stationVisuals[id].gameObject);
+                _stationVisuals.Remove(id);
+            }
+            foreach (var kv in used)
+            {
+                var pos = Network.GetStation(new StationId(kv.Key)).Position;
+                var center = new Vector3((float)pos.X, kv.Value.y, (float)pos.Y);
+                if (_stationVisuals.TryGetValue(kv.Key, out var sv))
+                {
+                    sv.transform.position = center;
+                    sv.SetInterchange(kv.Value.lines >= 2);
+                    continue;
+                }
+                var go = new GameObject("station_" + kv.Key);
+                go.transform.SetParent(_visualRoot, false);
+                sv = go.AddComponent<StationVisual>();
+                sv.Init(center, kv.Value.color, kv.Value.lines >= 2);
+                _stationVisuals[kv.Key] = sv;
+            }
+        }
+
+        /// <summary>İmlecin altındaki (yapışma yarıçapı içindeki) en yakın durak.</summary>
+        public bool TryFindStation(Float2 p, double radius, out StationId station)
+        {
+            station = default;
+            double best = radius;
+            bool found = false;
+            foreach (var s in Network.Stations)
+            {
+                double d = Float2.Distance(p, s.Position);
+                if (d <= best) { best = d; station = s.Id; found = true; }
+            }
+            return found;
+        }
+
+        public void CycleHeatmap()
+        {
+            Heatmap = (HeatmapMode)(((int)Heatmap + 1) % 3);
+            if (Heatmap == HeatmapMode.Off) return;
+            if (Heatmap == HeatmapMode.Population && _populationTex == null)
+                _populationTex = HeatTex(_grid.Population, Palette.HeatPopulation);
+            if (Heatmap == HeatmapMode.Attraction && _attractionTex == null)
+                _attractionTex = HeatTex(_grid.Attraction, Palette.HeatAttraction);
+            _heatmapMaterial.mainTexture = Heatmap == HeatmapMode.Population ? _populationTex : _attractionTex;
+        }
+
+        Texture2D HeatTex(double[] values, Color hot) =>
+            HeatmapTexture.ToTexture(HeatmapTexture.Build(values, _grid.Width, _grid.Height, hot), _grid.Width, _grid.Height);
+
+        void BuildHeatmapPlane()
+        {
+            float w = CityBounds.width, h = CityBounds.height;
+            var mesh = new Mesh { name = "heatmap" };
+            mesh.SetVertices(new[]
+            {
+                new Vector3(0, HeatmapY, 0), new Vector3(0, HeatmapY, h), new Vector3(w, HeatmapY, h), new Vector3(w, HeatmapY, 0),
+            });
+            mesh.SetUVs(0, new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) });
+            mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0, true);
+            mesh.SetNormals(new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
+            var go = new GameObject("heatmap");
+            go.transform.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            _heatmapRenderer = go.AddComponent<MeshRenderer>();
+            _heatmapMaterial = new Material(Materials.Transparent(Color.white)) { color = new Color(1, 1, 1, 0) };
+            _heatmapRenderer.sharedMaterial = _heatmapMaterial;
+            _heatmapRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _heatmapRenderer.enabled = false;
+        }
+
+        void UpdateHeatmapFade(float dt)
+        {
+            float target = Heatmap == HeatmapMode.Off ? 0f : 1f;
+            _heatmapAlpha = Mathf.MoveTowards(_heatmapAlpha, target, dt / HeatmapFadeSeconds);
+            _heatmapMaterial.color = new Color(1, 1, 1, _heatmapAlpha);
+            _heatmapRenderer.enabled = _heatmapAlpha > 0.001f;
+        }
+
+        static void Kill(Object o)
+        {
+            if (o == null) return;
+            if (Application.isPlaying) Destroy(o);
+            else DestroyImmediate(o);
+        }
+
+        void OnDestroy()
+        {
+            Kill(_heatmapMaterial);
+            Kill(_populationTex);
+            Kill(_attractionTex);
+        }
+    }
+}

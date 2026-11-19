@@ -6,6 +6,7 @@ import hashlib
 import importlib.metadata
 import pickle
 import time
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,7 @@ from .osm_extract import OsmLayers, extract
 from .package import write_city_json, write_geometry, write_grid
 from .population import rasterize_population
 from .projection import LocalProjection
+from .world import build_world_layers, write_world
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RAW_DIR = REPO_ROOT / "data" / "raw"
@@ -149,5 +151,9 @@ def build_city(city_id: str) -> Path:
     write_city_json(out / "city.json", cfg, proj, w, h, float(pop.sum()), _osm_date(pbf))
     write_geometry(out / "geometry.json", {"land": land, "water": water, "parks": parks,
                                            "districts": districts, "roads": roads})
+    _log("Dünya katmanları üçgenleniyor...")
+    world_layers = build_world_layers(land, water, parks, roads, districts, w * cell, h * cell,
+                                      pop=pop, cell=cell, seed=zlib.crc32(cfg.id.encode("utf-8")))
+    write_world(out / "world.bin", world_layers)
     _log(f"Paket yazıldı: {out} (nüfus {pop.sum():,.0f}, ilçe {len(districts)}, yol {len(roads)})")
     return out
