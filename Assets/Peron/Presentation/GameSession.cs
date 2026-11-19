@@ -74,6 +74,9 @@ namespace Peron.Presentation
             s._visualRoot = new GameObject("Network").transform;
             s._visualRoot.SetParent(go.transform, false);
             s._vehicles = s._visualRoot.gameObject.AddComponent<VehicleRenderer>();
+            var draft = new GameObject("Draft");
+            draft.transform.SetParent(go.transform, false);
+            draft.AddComponent<DraftVisual>().Init(s.Editor, s.Treasury);
             s.BuildHeatmapPlane();
             return s;
         }

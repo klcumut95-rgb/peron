@@ -99,6 +99,17 @@ namespace Peron.Simulation
             Version++;
         }
 
+        /// <summary>Hiçbir hatta geçmeyen durakları siler (hat kaldırıldıktan sonra görünmez durak kalmasın).
+        /// Silinen durak sayısını döndürür.</summary>
+        public int RemoveUnusedStations()
+        {
+            var used = new HashSet<StationId>(_lines.Values.SelectMany(l => l.Stops));
+            var orphans = _stations.Keys.Where(k => !used.Contains(k)).ToList();
+            foreach (var k in orphans) _stations.Remove(k);
+            if (orphans.Count > 0) Version++;
+            return orphans.Count;
+        }
+
         public IEnumerable<LineId> LinesAt(StationId station)
         {
             foreach (var l in _lines.Values)

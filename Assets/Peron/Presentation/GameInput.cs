@@ -16,13 +16,22 @@ namespace Peron.Presentation
     public sealed class GameInput : MonoBehaviour
     {
         public const float KeyPanPixelsPerSecond = 900f, KeyYawDegPerSecond = 90f, KeyTiltDegPerSecond = 45f;
-        public const float DragYawDegPerPixel = 0.25f, DoubleClickSeconds = 0.3f;
+        public const float DragYawDegPerPixel = 0.25f, DoubleClickSeconds = 0.3f, DoubleClickPixels = 8f;
+        public const float MaxZoomStepsPerFrame = 3f;
+
+        /// <summary>Tekerlek değeri → zoom adımı. Input System 1.20 varsayılanı çentik başına ±1; eski ±120 davranışı kırpılır.</summary>
+        public static float ScrollToZoomSteps(float scrollY) =>
+            float.IsNaN(scrollY) ? 0f : Mathf.Clamp(scrollY, -MaxZoomStepsPerFrame, MaxZoomStepsPerFrame);
+
+        public static bool IsDoubleClick(float secondsSinceLast, Vector2 lastPos, Vector2 pos) =>
+            secondsSinceLast < DoubleClickSeconds && Vector2.Distance(lastPos, pos) <= DoubleClickPixels;
 
         GameSession _session;
         InputActionMap _map;
         InputAction _click, _point, _delta, _panDrag, _panKeys, _zoom, _rotateDrag, _rotateKeys, _tilt,
             _undo, _commit, _cancel, _modeNext, _elev1, _elev2, _elev3, _pause, _faster, _slower, _heatmap, _delete;
         float _lastClickTime = -10f;
+        Vector2 _lastClickPos;
         int _lastSpeed = 1;
 
         public void Init(GameSession session)
@@ -80,14 +89,16 @@ namespace Peron.Presentation
             float yaw = _rotateKeys.ReadValue<float>() * KeyYawDegPerSecond * dt;
             if (_rotateDrag.IsPressed()) yaw += delta.x * DragYawDegPerPixel;
             float tilt = _tilt.ReadValue<float>() * KeyTiltDegPerSecond * dt;
-            float zoom = _zoom.ReadValue<float>() / 120f;
+            float zoom = ScrollToZoomSteps(_zoom.ReadValue<float>());
             if (pan != Vector2.zero || zoom != 0 || yaw != 0 || tilt != 0) rig.Feed(pan, zoom, yaw, tilt);
 
             // Çizim
-            if (_click.WasPressedThisFrame() && rig.ScreenToGround(_point.ReadValue<Vector2>(), out var ground))
+            var pointer = _point.ReadValue<Vector2>();
+            if (_click.WasPressedThisFrame() && rig.ScreenToGround(pointer, out var ground))
             {
-                bool doubleClick = Time.unscaledTime - _lastClickTime < DoubleClickSeconds;
-                _lastClickTime = Time.unscaledTime;
+                bool doubleClick = IsDoubleClick(Time.unscaledTime - _lastClickTime, _lastClickPos, pointer);
+                _lastClickTime = doubleClick ? -10f : Time.unscaledTime;
+                _lastClickPos = pointer;
                 if (doubleClick && editor.IsDrawing) Commit();
                 else editor.Click(new Float2(ground.x, ground.y), rig.SnapRadiusMeters());
             }
@@ -122,7 +133,7 @@ namespace Peron.Presentation
             var next = modes[(Array.IndexOf(modes, _session.Editor.Mode) + 1) % modes.Length];
             var allowed = ModeCatalog.Get(next).AllowedElevations;
             var elevation = allowed.Contains(_session.Editor.Elevation) ? _session.Editor.Elevation : allowed[0];
-            _session.Editor.Begin(next, elevation);
+            _session.Editor.SetMode(next, elevation);
             _session.Notify(Texts.For(next) + " · " + Texts.For(elevation));
         }
 
@@ -133,7 +144,7 @@ namespace Peron.Presentation
                 _session.Notify(Texts.For(CommitResult.Invalid));
                 return;
             }
-            _session.Editor.Begin(_session.Editor.Mode, e);
+            _session.Editor.SetMode(_session.Editor.Mode, e);
             _session.Notify(Texts.For(_session.Editor.Mode) + " · " + Texts.For(e));
         }
 

@@ -54,6 +54,13 @@ namespace Peron.Game
             IsDrawing = true;
         }
 
+        /// <summary>Tür/kot değiştirir, taslağı korur (önizleme yeniden denetlenir).</summary>
+        public void SetMode(TransitMode mode, Elevation elevation)
+        {
+            Mode = mode;
+            Elevation = elevation;
+        }
+
         public void Cancel()
         {
             _draft.Clear();
@@ -127,14 +134,12 @@ namespace Peron.Game
             if (_treasury.Balance < cost) return CommitResult.NotEnoughMoney;
 
             var stops = new List<StationId>(_draft.Count);
-            var created = new Dictionary<int, StationId>();
             for (int i = 0; i < _draft.Count; i++)
             {
                 var d = _draft[i];
                 if (d.Existing.HasValue) { stops.Add(d.Existing.Value); continue; }
                 if (i == _draft.Count - 1 && IsClosed) { stops.Add(stops[0]); continue; }
                 var sid = _network.AddStation(d.Position);
-                created[i] = sid;
                 stops.Add(sid);
             }
             try
@@ -160,6 +165,11 @@ namespace Peron.Game
             var lines = _network.LinesAt(station).ToList();
             if (lines.Count == 0) return false;
             _network.RemoveLine(lines.OrderBy(l => l.Value).Last());
+            _network.RemoveUnusedStations();
+            // Taslak silinen bir durağa başvuruyorsa o durak artık yeni durak olarak kurulur.
+            for (int i = 0; i < _draft.Count; i++)
+                if (_draft[i].Existing.HasValue && !_network.HasStation(_draft[i].Existing.Value))
+                    _draft[i] = new DraftStop(null, _draft[i].Position);
             return true;
         }
 

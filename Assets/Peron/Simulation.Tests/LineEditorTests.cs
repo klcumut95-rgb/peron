@@ -204,6 +204,36 @@ namespace Peron.Simulation.Tests
         }
 
         [Test]
+        public void SetMode_KeepsDraftAndRechecks()
+        {
+            var e = Editor(ChannelMask());
+            e.Begin(TransitMode.Metro, Elevation.Surface);
+            e.Click(new Float2(1000, 2000), Snap);
+            e.Click(new Float2(3000, 2000), Snap);
+            Assert.AreEqual(GeographyIssue.SurfaceCrossesWater, e.PreviewIssue);
+            e.SetMode(TransitMode.Metro, Elevation.Underground);
+            Assert.AreEqual(2, e.Draft.Count);
+            Assert.IsTrue(e.IsDrawing);
+            Assert.AreEqual(GeographyIssue.None, e.PreviewIssue);
+            Assert.AreEqual(CommitResult.Built, e.Commit(out _));
+        }
+
+        [Test]
+        public void RemoveLatestLineAt_RemovesOrphanStations()
+        {
+            var e = Editor();
+            e.Click(new Float2(1000, 1000), Snap);
+            e.Click(new Float2(3000, 1000), Snap);
+            e.Commit(out var id);
+            var first = _net.GetLine(id).Stops[0];
+            Assert.IsTrue(e.RemoveLatestLineAt(first));
+            Assert.AreEqual(0, _net.Stations.Count);
+            e.Begin(TransitMode.Metro, Elevation.Underground);
+            e.Click(new Float2(1010, 1000), Snap);
+            Assert.IsNull(e.Draft[0].Existing);
+        }
+
+        [Test]
         public void Texts_CoverAllEnumValues()
         {
             foreach (CommitResult r in Enum.GetValues(typeof(CommitResult)))
