@@ -22,6 +22,7 @@ namespace Peron.EditorTools
             {
                 EnsureBootScene();
                 EnsureGameScene();
+                UiSetup.EnsureUiAssets();
                 ConfigureScriptingBackend();
 
                 var options = new BuildPlayerOptions

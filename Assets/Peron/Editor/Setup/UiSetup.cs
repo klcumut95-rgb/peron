@@ -1,0 +1,77 @@
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
+using UnityEngine.TextCore.Text;
+using UnityEngine.UIElements;
+
+namespace Peron.EditorTools
+{
+    /// <summary>
+    /// Arayüz varlıklarını üretir: Inter'den dinamik FontAsset (SemiBold/Bold yedek), PanelTextSettings ve
+    /// PanelSettings (1920×1080 referans, yüksekliğe göre ölçek). Var olanlar yeniden kullanılır.
+    /// </summary>
+    public static class UiSetup
+    {
+        public const string Dir = "Assets/Peron/Resources/PeronUI";
+        const string FontDir = "Assets/Peron/UI/Fonts";
+
+        [MenuItem("Peron/Arayüz Varlıklarını Üret")]
+        public static void EnsureUiAssets()
+        {
+            Directory.CreateDirectory(Dir);
+            var regular = EnsureFont("PeronFont", "Inter-Regular.ttf");
+            var semi = EnsureFont("PeronFontSemiBold", "Inter-SemiBold.ttf");
+            var bold = EnsureFont("PeronFontBold", "Inter-Bold.ttf");
+            regular.fallbackFontAssetTable ??= new System.Collections.Generic.List<FontAsset>();
+            if (!regular.fallbackFontAssetTable.Contains(semi)) regular.fallbackFontAssetTable.Add(semi);
+            if (!regular.fallbackFontAssetTable.Contains(bold)) regular.fallbackFontAssetTable.Add(bold);
+            EditorUtility.SetDirty(regular);
+
+            string textPath = Dir + "/PeronText.asset";
+            var text = AssetDatabase.LoadAssetAtPath<PanelTextSettings>(textPath);
+            if (text == null)
+            {
+                text = ScriptableObject.CreateInstance<PanelTextSettings>();
+                AssetDatabase.CreateAsset(text, textPath);
+            }
+            text.defaultFontAsset = regular;
+            EditorUtility.SetDirty(text);
+
+            string panelPath = Dir + "/PeronPanel.asset";
+            var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(panelPath);
+            if (panel == null)
+            {
+                panel = ScriptableObject.CreateInstance<PanelSettings>();
+                AssetDatabase.CreateAsset(panel, panelPath);
+            }
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            panel.referenceResolution = new Vector2Int(1920, 1080);
+            panel.match = 1f;
+            panel.textSettings = text;
+            panel.clearColor = false;
+            EditorUtility.SetDirty(panel);
+            AssetDatabase.SaveAssets();
+        }
+
+        static FontAsset EnsureFont(string name, string ttf)
+        {
+            string path = Dir + "/" + name + ".asset";
+            var existing = AssetDatabase.LoadAssetAtPath<FontAsset>(path);
+            if (existing != null) return existing;
+            AssetDatabase.ImportAsset(FontDir + "/" + ttf);
+            var font = AssetDatabase.LoadAssetAtPath<Font>(FontDir + "/" + ttf);
+            var fa = FontAsset.CreateFontAsset(font, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024,
+                AtlasPopulationMode.Dynamic, true);
+            fa.name = name;
+            AssetDatabase.CreateAsset(fa, path);
+            foreach (var tex in fa.atlasTextures)
+                if (tex != null) { tex.name = name + " Atlas"; AssetDatabase.AddObjectToAsset(tex, fa); }
+            fa.material.name = name + " Material";
+            AssetDatabase.AddObjectToAsset(fa.material, fa);
+            AssetDatabase.SaveAssets();
+            return fa;
+        }
+    }
+}

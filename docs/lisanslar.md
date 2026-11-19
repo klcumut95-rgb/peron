@@ -23,3 +23,9 @@ ekranında ve harita köşesinde gösterilmelidir.
   olarak kullanıldı.
 - Atıf yükümlülüğü: Schiavina M., Freire S., Carioli A., MacManus K. (2023): GHS-POP R2023A — GHS
   population grid multitemporal (1975-2030). European Commission, Joint Research Centre (JRC).
+
+## Inter yazı tipi — SIL Open Font License 1.1
+
+- Sürüm 4.1, https://github.com/rsms/inter (© 2016 The Inter Project Authors)
+- Dosyalar: `Assets/Peron/UI/Fonts/Inter-{Regular,SemiBold,Bold}.ttf`, lisans metni yanındaki `OFL.txt`.
+- Ticari oyunda gömülü kullanım serbesttir; font tek başına satılamaz. Krediler ekranında anılır.

@@ -1,0 +1,20 @@
+{
+    "name": "Peron.UI",
+    "rootNamespace": "Peron.UI",
+    "references": [
+        "Peron.Presentation",
+        "Peron.Game",
+        "Peron.Simulation",
+        "Unity.Localization",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
