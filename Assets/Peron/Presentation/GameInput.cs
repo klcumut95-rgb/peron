@@ -111,7 +111,7 @@ namespace Peron.Presentation
             if (_elev3.WasPressedThisFrame()) SetElevation(Elevation.Underground);
             if (_delete.WasPressedThisFrame() && rig.ScreenToGround(_point.ReadValue<Vector2>(), out var at)
                 && _session.TryFindStation(new Float2(at.x, at.y), rig.SnapRadiusMeters(), out var station))
-                _session.Notify(editor.RemoveLatestLineAt(station) ? "Hat kaldırıldı" : "Bu durakta hat yok");
+                _session.Notify(editor.RemoveLatestLineAt(station) ? TextKeys.LineRemoved : TextKeys.NoLineHere);
 
             // Oturum
             if (_pause.WasPressedThisFrame()) TogglePause();
@@ -124,7 +124,7 @@ namespace Peron.Presentation
         {
             var result = _session.Editor.Commit(out _);
             var issue = _session.Editor.PreviewIssue;
-            _session.Notify(result == CommitResult.Geography ? Texts.For(issue) : Texts.For(result));
+            _session.Notify(result == CommitResult.Geography ? TextKeys.For(issue) : TextKeys.For(result));
         }
 
         void NextMode()
@@ -134,18 +134,18 @@ namespace Peron.Presentation
             var allowed = ModeCatalog.Get(next).AllowedElevations;
             var elevation = allowed.Contains(_session.Editor.Elevation) ? _session.Editor.Elevation : allowed[0];
             _session.Editor.SetMode(next, elevation);
-            _session.Notify(Texts.For(next) + " · " + Texts.For(elevation));
+            _session.Notify(TextKeys.ModeSelected, Loc.Get(TextKeys.For(next)), Loc.Get(TextKeys.For(elevation)));
         }
 
         void SetElevation(Elevation e)
         {
             if (!ModeCatalog.Get(_session.Editor.Mode).AllowedElevations.Contains(e))
             {
-                _session.Notify(Texts.For(CommitResult.Invalid));
+                _session.Notify(TextKeys.For(CommitResult.Invalid));
                 return;
             }
             _session.Editor.SetMode(_session.Editor.Mode, e);
-            _session.Notify(Texts.For(_session.Editor.Mode) + " · " + Texts.For(e));
+            _session.Notify(TextKeys.ModeSelected, Loc.Get(TextKeys.For(_session.Editor.Mode)), Loc.Get(TextKeys.For(e)));
         }
 
         void TogglePause()

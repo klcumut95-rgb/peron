@@ -6,7 +6,8 @@
         "Peron.Game",
         "Peron.Simulation",
         "Unity.Localization",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

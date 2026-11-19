@@ -40,7 +40,9 @@ namespace Peron.Presentation
         public WorldStyle Style { get; private set; }
         public HeatmapMode Heatmap { get; private set; }
         public Rect CityBounds { get; private set; }
-        public string Message { get; private set; }
+        /// <summary>Son bildirimin strings.csv anahtarı ve argümanları (metin gösterimde Loc ile çözülür).</summary>
+        public string MessageKey { get; private set; }
+        public object[] MessageArgs { get; private set; }
         public float MessageUntil { get; private set; }
 
         public static GameSession Create(string cityId)
@@ -98,9 +100,10 @@ namespace Peron.Presentation
             SyncVisuals();
         }
 
-        public void Notify(string message)
+        public void Notify(string key, params object[] args)
         {
-            Message = message;
+            MessageKey = key;
+            MessageArgs = args;
             MessageUntil = Time.unscaledTime + MessageSeconds;
         }
 

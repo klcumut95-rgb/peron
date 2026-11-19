@@ -67,5 +67,17 @@ namespace Peron.Simulation.Tests
                 CollectionAssert.AreEqual(StringCatalog.Placeholders(c.Get("tr", k)),
                     StringCatalog.Placeholders(c.Get("en", k)), k);
         }
+
+        [Test]
+        public void Catalog_ContainsEveryKeyTheCodeUses()
+        {
+            var c = Real();
+            void Has(string key) => Assert.IsNotNull(c.Get("tr", key), key);
+            foreach (CommitResult r in Enum.GetValues(typeof(CommitResult))) Has(TextKeys.For(r));
+            foreach (GeographyIssue g in Enum.GetValues(typeof(GeographyIssue))) Has(TextKeys.For(g));
+            foreach (TransitMode m in Enum.GetValues(typeof(TransitMode))) Has(TextKeys.For(m));
+            foreach (Elevation e in Enum.GetValues(typeof(Elevation))) Has(TextKeys.For(e));
+            foreach (var k in TextKeys.Fixed) Has(k);
+        }
     }
 }

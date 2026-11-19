@@ -1,4 +1,3 @@
-using System.Globalization;
 using Peron.Game;
 using Peron.Simulation;
 using UnityEngine;
@@ -8,8 +7,6 @@ namespace Peron.Presentation
     /// <summary>Geçici IMGUI göstergesi (Plan 4'te UI Toolkit arayüzüyle değişir).</summary>
     public sealed class DebugHud : MonoBehaviour
     {
-        static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
-
         GameSession _session;
         GUIStyle _box, _label, _error;
 
@@ -28,18 +25,21 @@ namespace Peron.Presentation
             var s = _session;
             var e = s.Editor;
             GUILayout.BeginArea(new Rect(16, 16, 420, 260), _box);
-            GUILayout.Label("Bütçe: " + s.Treasury.Balance.ToString("N0", Tr) + " ₺", _label);
-            GUILayout.Label($"Yıl {s.State.Year} · Gün {s.State.Day + 1} · Hız {(s.Clock.Speed == 0 ? "duraklatıldı" : s.Clock.Speed + "×")}", _label);
-            GUILayout.Label("Günlük yolcu: " + s.State.LastRiders.TotalDailyRiders.ToString("N0", Tr), _label);
-            GUILayout.Label("Seçili: " + Texts.For(e.Mode) + " · " + Texts.For(e.Elevation), _label);
+            string lang = Loc.Language;
+            GUILayout.Label(Loc.Get("hud.budget") + ": " + Fmt.Money(s.Treasury.Balance, lang), _label);
+            string speed = s.Clock.Speed == 0 ? Loc.Get("hud.speed.pause") : Loc.Get("hud.speed.x", s.Clock.Speed);
+            GUILayout.Label(Loc.Get("hud.date", s.State.Year, s.State.Day + 1) + " · " + speed, _label);
+            GUILayout.Label(Loc.Get("hud.riders") + ": " + Fmt.Count(s.State.LastRiders.TotalDailyRiders, lang), _label);
+            GUILayout.Label(Loc.Get(TextKeys.ModeSelected, Loc.Get(TextKeys.For(e.Mode)), Loc.Get(TextKeys.For(e.Elevation))), _label);
             if (e.IsDrawing && e.Draft.Count >= 2)
             {
-                GUILayout.Label("Maliyet: " + e.PreviewCost.ToString("N0", Tr) + " ₺", _label);
+                GUILayout.Label(Loc.Get("hud.draft_cost", Fmt.Money(e.PreviewCost, lang)), _label);
                 var issue = e.PreviewIssue;
-                if (issue != GeographyIssue.None) GUILayout.Label(Texts.For(issue), _error);
-                else if (e.PreviewCost > s.Treasury.Balance) GUILayout.Label(Texts.For(CommitResult.NotEnoughMoney), _error);
+                if (issue != GeographyIssue.None) GUILayout.Label(Loc.Get(TextKeys.For(issue)), _error);
+                else if (e.PreviewCost > s.Treasury.Balance) GUILayout.Label(Loc.Get(TextKeys.For(CommitResult.NotEnoughMoney)), _error);
             }
-            if (!string.IsNullOrEmpty(s.Message) && Time.unscaledTime < s.MessageUntil) GUILayout.Label(s.Message, _label);
+            if (!string.IsNullOrEmpty(s.MessageKey) && Time.unscaledTime < s.MessageUntil)
+                GUILayout.Label(Loc.Get(s.MessageKey, s.MessageArgs), _label);
             GUILayout.EndArea();
         }
     }

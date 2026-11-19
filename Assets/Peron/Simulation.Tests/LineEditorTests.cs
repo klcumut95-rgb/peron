@@ -237,9 +237,9 @@ namespace Peron.Simulation.Tests
         public void Texts_CoverAllEnumValues()
         {
             foreach (CommitResult r in Enum.GetValues(typeof(CommitResult)))
-                Assert.IsNotEmpty(Texts.For(r), r.ToString());
+                Assert.IsNotEmpty(TextKeys.For(r), r.ToString());
             foreach (GeographyIssue g in Enum.GetValues(typeof(GeographyIssue)))
-                Assert.IsNotEmpty(Texts.For(g), g.ToString());
+                Assert.IsNotEmpty(TextKeys.For(g), g.ToString());
         }
     }
 }

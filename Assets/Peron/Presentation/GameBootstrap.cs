@@ -34,6 +34,7 @@ namespace Peron.Presentation
 
             try
             {
+                Loc.UseUnityLocalization();
                 _session = GameSession.Create(city);
                 _session.gameObject.AddComponent<GameInput>().Init(_session);
                 _session.gameObject.AddComponent<DebugHud>().Init(_session);
