@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="handwritten">
+  <!-- kıyı: batıdan doğuya açık yol -->
+  <node id="1" lat="41.050" lon="29.000"/>
+  <node id="2" lat="41.050" lon="29.050"/>
+  <node id="3" lat="41.050" lon="29.100"/>
+  <!-- göl -->
+  <node id="10" lat="41.060" lon="29.010"/>
+  <node id="11" lat="41.060" lon="29.020"/>
+  <node id="12" lat="41.070" lon="29.020"/>
+  <node id="13" lat="41.070" lon="29.010"/>
+  <!-- park -->
+  <node id="20" lat="41.080" lon="29.030"/>
+  <node id="21" lat="41.080" lon="29.040"/>
+  <node id="22" lat="41.090" lon="29.040"/>
+  <node id="23" lat="41.090" lon="29.030"/>
+  <!-- ilçe sınırı -->
+  <node id="30" lat="41.055" lon="29.005"/>
+  <node id="31" lat="41.055" lon="29.095"/>
+  <node id="32" lat="41.095" lon="29.095"/>
+  <node id="33" lat="41.095" lon="29.005"/>
+  <!-- yollar -->
+  <node id="40" lat="41.060" lon="29.050"/>
+  <node id="41" lat="41.080" lon="29.060"/>
+  <node id="42" lat="41.085" lon="29.070"/>
+  <node id="43" lat="41.065" lon="29.080"/>
+  <node id="44" lat="41.066" lon="29.085"/>
+  <!-- noktalar -->
+  <node id="50" lat="41.075" lon="29.050"><tag k="shop" v="mall"/><tag k="name" v="Test AVM"/></node>
+  <node id="51" lat="41.076" lon="29.051"><tag k="amenity" v="cafe"/></node>
+  <node id="52" lat="41.077" lon="29.052"><tag k="amenity" v="bench"/></node>
+  <!-- kutu dışı park -->
+  <node id="60" lat="40.500" lon="28.000"/>
+  <node id="61" lat="40.500" lon="28.010"/>
+  <node id="62" lat="40.510" lon="28.010"/>
+  <node id="63" lat="40.510" lon="28.000"/>
+
+  <way id="100"><nd ref="1"/><nd ref="2"/><nd ref="3"/><tag k="natural" v="coastline"/></way>
+  <way id="101"><nd ref="10"/><nd ref="11"/><nd ref="12"/><nd ref="13"/><nd ref="10"/><tag k="natural" v="water"/></way>
+  <way id="102"><nd ref="20"/><nd ref="21"/><nd ref="22"/><nd ref="23"/><nd ref="20"/><tag k="leisure" v="park"/></way>
+  <way id="103"><nd ref="30"/><nd ref="31"/><nd ref="32"/><nd ref="33"/><nd ref="30"/></way>
+  <way id="104"><nd ref="40"/><nd ref="41"/><tag k="highway" v="primary"/></way>
+  <way id="105"><nd ref="41"/><nd ref="42"/><tag k="highway" v="primary_link"/></way>
+  <way id="106"><nd ref="43"/><nd ref="44"/><tag k="highway" v="residential"/></way>
+  <way id="107"><nd ref="60"/><nd ref="61"/><nd ref="62"/><nd ref="63"/><nd ref="60"/><tag k="leisure" v="park"/></way>
+
+  <relation id="200">
+    <member type="way" ref="103" role="outer"/>
+    <tag k="type" v="boundary"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="admin_level" v="6"/>
+    <tag k="name" v="Üsküdar"/>
+  </relation>
+</osm>

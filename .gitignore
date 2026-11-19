@@ -46,3 +46,7 @@ crashlytics-build.properties
 /TestResults/
 *.log
 /.superpowers/
+/data/
+tools/citybuilder/.venv/
+__pycache__/
+.pytest_cache/

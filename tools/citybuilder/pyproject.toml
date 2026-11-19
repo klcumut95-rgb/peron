@@ -1,0 +1,9 @@
+[project]
+name = "citybuilder"
+version = "0.1.0"
+description = "Peron şehir paketi üretici (OSM + GHSL)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

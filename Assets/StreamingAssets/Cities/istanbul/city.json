@@ -1,0 +1,31 @@
+{
+  "attribution": [
+    "© OpenStreetMap katkıda bulunanlar (ODbL) — openstreetmap.org/copyright",
+    "GHSL GHS-POP R2023A (E2025), © European Union, CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ — 250 m ızgaraya yeniden örneklendi"
+  ],
+  "bbox_wgs84": [
+    28.5,
+    40.83,
+    29.45,
+    41.28
+  ],
+  "cell_size_m": 250.0,
+  "height": 201,
+  "id": "istanbul",
+  "name": {
+    "en": "Istanbul",
+    "tr": "İstanbul"
+  },
+  "origin_wgs84": [
+    28.500007,
+    40.8290222
+  ],
+  "projection": "+proj=tmerc +lat_0=41.055000 +lon_0=28.975000 +k=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+  "schema": 1,
+  "source_dates": {
+    "ghsl": "E2025 R2023A",
+    "osm": "2026-11-18"
+  },
+  "total_population": 14128954,
+  "width": 321
+}
