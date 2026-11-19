@@ -19,7 +19,7 @@ if (Test-Path $xml) {
     }
 } else {
     Write-Output "TESTS no-results (compile error?)"
-    Select-String -Path (Join-Path $root 'Logs	ests.log') -Pattern 'error CS' | ForEach-Object { $_.Line } | Sort-Object -Unique | Select-Object -First 20 | ForEach-Object { Write-Output $_ }
+    Select-String -Path (Join-Path $root 'Logs/tests.log') -Pattern 'error CS' | ForEach-Object { $_.Line } | Sort-Object -Unique | Select-Object -First 20 | ForEach-Object { Write-Output $_ }
 }
 Write-Output "EXIT=$code"
 exit $code
