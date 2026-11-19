@@ -44,6 +44,7 @@ def _checks(v: dict) -> dict:
         "population": tuple(v.get("population", (1, float("inf")))),
         "land_ratio": tuple(v.get("land_ratio", (0.0, 1.0))),
         "min_districts": int(v.get("min_districts", 1)),
+        "buildings": tuple(v.get("buildings", (0, 60_000))),
         "required_districts": list(v.get("required_districts", [])),
         "points": [(str(n), float(lon), float(lat), bool(land)) for n, lon, lat, land in v.get("points", [])],
     }

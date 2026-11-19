@@ -9,6 +9,7 @@ simplify_m = { coast = 10, water = 15, park = 20, district = 30, road = 15 }
 road_classes = ["motorway", "trunk", "primary", "secondary"]
 
 [validate]
+buildings = [1_000, 60_000]
 population = [2_200_000, 4_200_000]
 land_ratio = [0.55, 0.95]
 min_districts = 9

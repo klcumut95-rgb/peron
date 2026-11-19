@@ -6,6 +6,7 @@ import hashlib
 import importlib.metadata
 import pickle
 import time
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -151,7 +152,8 @@ def build_city(city_id: str) -> Path:
     write_geometry(out / "geometry.json", {"land": land, "water": water, "parks": parks,
                                            "districts": districts, "roads": roads})
     _log("Dünya katmanları üçgenleniyor...")
-    world_layers = build_world_layers(land, water, parks, roads, districts, w * cell, h * cell)
+    world_layers = build_world_layers(land, water, parks, roads, districts, w * cell, h * cell,
+                                      pop=pop, cell=cell, seed=zlib.crc32(cfg.id.encode("utf-8")))
     write_world(out / "world.bin", world_layers)
     _log(f"Paket yazıldı: {out} (nüfus {pop.sum():,.0f}, ilçe {len(districts)}, yol {len(roads)})")
     return out

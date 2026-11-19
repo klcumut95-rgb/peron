@@ -167,7 +167,8 @@ def read_world(path: Path) -> dict:
     return result
 
 
-def build_world_layers(land, water, parks, roads, districts, w_m: float, h_m: float, buildings=None):
+def build_world_layers(land, water, parks, roads, districts, w_m: float, h_m: float,
+                       pop=None, cell: float = 250.0, seed: int = 0):
     """Katmanları LAYER_ORDER sırasıyla üretir. roads: [(sınıf, LineString)], districts: [(ad, MultiPolygon)]."""
     def road_layer(classes):
         parts = [ribbons([l for c, l in roads if c == cls], ROAD_WIDTHS_M[cls]) for cls in classes]
@@ -178,8 +179,13 @@ def build_world_layers(land, water, parks, roads, districts, w_m: float, h_m: fl
     borders = ribbons([p.exterior for _, mp in districts for p in _polygons(mp)], DISTRICT_BORDER_M)
     # Kıyıyı izleyen sınır parçaları atılır: yalnızca karanın iç kısmında kalan sınırlar çizilir.
     borders = borders.intersection(land.buffer(-DISTRICT_BORDER_M)) if not borders.is_empty else borders
-    if buildings is None:
-        buildings = np.zeros((0, 6), np.float32)
+    buildings = np.zeros((0, 6), np.float32)
+    if pop is not None:
+        from .buildings import place_buildings
+        blockers = unary_union([g for g in (unary_union(water) if water else None,
+                                            unary_union(parks) if parks else None, major_r, minor_r)
+                                if g is not None and not g.is_empty])
+        buildings = place_buildings(pop, cell, land, blockers, seed)
     return [
         ("land", MESH, triangulate(land)),
         ("water", MESH, triangulate(unary_union(water) if water else Polygon())),

@@ -64,7 +64,7 @@ def check(package_dir: Path, checks: dict | None = None) -> list[str]:
     if not land_range[0] <= ratio <= land_range[1]:
         errors.append(f"Kara oranı {ratio:.2f} beklenen aralıkta değil {tuple(land_range)}")
 
-    errors.extend(_check_world(package_dir / "world.bin", land, ratio))
+    errors.extend(_check_world(package_dir / "world.bin", land, ratio, checks["buildings"]))
 
     proj = LocalProjection(tuple(city["bbox_wgs84"]))
     for name, lon, lat, is_land in checks["points"]:
@@ -86,7 +86,7 @@ def check(package_dir: Path, checks: dict | None = None) -> list[str]:
     return errors
 
 
-def _check_world(path: Path, land, land_ratio: float) -> list[str]:
+def _check_world(path: Path, land, land_ratio: float, building_range) -> list[str]:
     errors = []
     if path.stat().st_size > MAX_WORLD_BYTES:
         errors.append(f"world.bin çok büyük: {path.stat().st_size:,} bayt")
@@ -106,4 +106,14 @@ def _check_world(path: Path, land, land_ratio: float) -> list[str]:
         mask_ratio = float(world["landmask"][1].mean())
         if abs(mask_ratio - land_ratio) > 0.02:
             errors.append(f"world.bin kara maskesi oranı {mask_ratio:.3f}, geometry {land_ratio:.3f}")
+        b = world.get("buildings", np.zeros((0, 6), np.float32))
+        if not building_range[0] <= len(b) <= building_range[1]:
+            errors.append(f"Bina sayısı {len(b):,} beklenen aralıkta değil {tuple(building_range)}")
+        cell, mask = world["landmask"]
+        if len(b):
+            ix = np.clip((b[:, 0] // cell).astype(int), 0, mask.shape[1] - 1)
+            iy = np.clip((b[:, 1] // cell).astype(int), 0, mask.shape[0] - 1)
+            wet = int((~mask[iy, ix]).sum())
+            if wet:
+                errors.append(f"{wet} bina suda")
     return errors
