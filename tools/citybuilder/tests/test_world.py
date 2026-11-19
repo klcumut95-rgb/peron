@@ -101,3 +101,16 @@ def test_world_deterministic(tmp_path):
     write_world(tmp_path / "a.bin", sample_layers())
     write_world(tmp_path / "b.bin", sample_layers())
     assert (tmp_path / "a.bin").read_bytes() == (tmp_path / "b.bin").read_bytes()
+
+
+def test_coast_rings_land_on_left():
+    from citybuilder.world import coast_rings
+    # Saat yönünde verilmiş dış halka + delik: çıktıda dış CCW, delik CW olmalı (kara hep solda)
+    poly = Polygon([(0, 0), (0, 100), (100, 100), (100, 0)], [[(40, 40), (60, 40), (60, 60), (40, 60)]])
+    rings = coast_rings(poly)
+
+    def signed(r):
+        x, y = r[:, 0], r[:, 1]
+        return 0.5 * np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y)
+
+    assert signed(rings[0]) > 0 and signed(rings[1]) < 0

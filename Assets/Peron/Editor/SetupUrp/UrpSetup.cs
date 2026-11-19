@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -30,6 +30,15 @@ namespace Peron.EditorTools
                     AssetDatabase.CreateAsset(asset, AssetPath);
                 }
 
+                asset.shadowDistance = 6000f;
+                asset.shadowCascadeCount = 4;
+                var so = new SerializedObject(asset);
+                so.FindProperty("m_SoftShadowsSupported").boolValue = true;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                asset.msaaSampleCount = 4;
+                EditorUtility.SetDirty(asset);
+                EnsureBaseMaterials();
+
                 GraphicsSettings.defaultRenderPipeline = asset;
                 int current = QualitySettings.GetQualityLevel();
                 for (int i = 0; i < QualitySettings.names.Length; i++)
@@ -52,6 +61,22 @@ namespace Peron.EditorTools
             {
                 Debug.LogError("PERON_URP_FAIL " + e);
                 EditorApplication.Exit(1);
+            }
+        }
+
+        /// <summary>Resources altındaki taban malzemeler: build'e URP Lit/Unlit shader'larını taşır.</summary>
+        static void EnsureBaseMaterials()
+        {
+            EnsureFolder("Assets/Peron", "Resources");
+            EnsureFolder("Assets/Peron/Resources", "PeronMaterials");
+            foreach (var (path, transparent) in new[]
+                     {
+                         ("Assets/Peron/Resources/" + Peron.Presentation.Materials.LitPath + ".mat", false),
+                         ("Assets/Peron/Resources/" + Peron.Presentation.Materials.UnlitTransparentPath + ".mat", true),
+                     })
+            {
+                if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) continue;
+                AssetDatabase.CreateAsset(Peron.Presentation.Materials.CreateFromShader(transparent), path);
             }
         }
 

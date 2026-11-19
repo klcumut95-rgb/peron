@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import shapely
 from shapely.geometry import MultiPolygon, Polygon
+from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 MAGIC = b"PRNW"
@@ -79,6 +80,7 @@ def landmask(land, w_m: float, h_m: float, cell: float) -> np.ndarray:
 def coast_rings(land) -> list[np.ndarray]:
     rings = []
     for poly in _polygons(land):
+        poly = orient(poly, 1.0)          # dış halka CCW, delikler CW: kara hep solda
         for ring in [poly.exterior, *poly.interiors]:
             c = np.asarray(ring.coords, np.float32)[:-1]
             if len(c) >= 3:

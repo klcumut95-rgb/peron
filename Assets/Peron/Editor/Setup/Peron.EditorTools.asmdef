@@ -3,7 +3,8 @@
     "rootNamespace": "Peron.EditorTools",
     "references": [
         "Peron.Game",
-        "Peron.Simulation"
+        "Peron.Simulation",
+        "Peron.Presentation"
     ],
     "includePlatforms": [
         "Editor"

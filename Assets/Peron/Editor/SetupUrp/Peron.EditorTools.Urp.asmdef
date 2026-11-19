@@ -3,15 +3,20 @@
     "rootNamespace": "Peron.EditorTools",
     "references": [
         "Unity.RenderPipelines.Core.Runtime",
-        "Unity.RenderPipelines.Universal.Runtime"
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Peron.Presentation"
     ],
-    "includePlatforms": ["Editor"],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": false,
-    "defineConstraints": ["PERON_URP"],
+    "defineConstraints": [
+        "PERON_URP"
+    ],
     "versionDefines": [
         {
             "name": "com.unity.render-pipelines.universal",
