@@ -39,9 +39,30 @@ namespace Peron.Simulation
         {
             if (!_network.HasStation(from) || !_network.HasStation(to)) return null;
             if (from == to) return new RouteResult(0, Array.Empty<LineId>(), 0);
+            var (dist, prev) = Search(from, to);
+            var end = new Node(Kind.Platform, to, default);
+            return dist.TryGetValue(end, out double d) ? Build(end, d, prev) : null;
+        }
 
+        /// <summary>Tek aramada <paramref name="from"/>'dan ulaşılabilen tüm istasyonlara rota (kendisi hariç).</summary>
+        public Dictionary<StationId, RouteResult> PlanFrom(StationId from)
+        {
+            var result = new Dictionary<StationId, RouteResult>();
+            if (!_network.HasStation(from)) return result;
+            var (dist, prev) = Search(from, null);
+            foreach (var kv in dist)
+            {
+                if (kv.Key.Kind != Kind.Platform || kv.Key.Station == from) continue;
+                result[kv.Key.Station] = Build(kv.Key, kv.Value, prev);
+            }
+            return result;
+        }
+
+        (Dictionary<Node, double> dist, Dictionary<Node, Node> prev) Search(StationId from, StationId? target)
+        {
             var dist = new Dictionary<Node, double>();
             var prev = new Dictionary<Node, Node>();
+            var done = new HashSet<Node>();
             var heap = new MinHeap<Node>();
             var start = new Node(Kind.Platform, from, default);
             dist[start] = 0;
@@ -50,9 +71,8 @@ namespace Peron.Simulation
             while (heap.Count > 0)
             {
                 var node = heap.Pop(out double d);
-                if (d > dist[node]) continue;
-                if (node.Kind == Kind.Platform && node.Station == to)
-                    return Build(node, d, prev);
+                if (!done.Add(node)) continue;
+                if (target.HasValue && node.Kind == Kind.Platform && node.Station == target.Value) break;
 
                 foreach (var (next, cost) in Edges(node, from))
                 {
@@ -63,7 +83,7 @@ namespace Peron.Simulation
                     heap.Push(next, nd);
                 }
             }
-            return null;
+            return (dist, prev);
         }
 
         IEnumerable<(Node, double)> Edges(Node node, StationId origin)
