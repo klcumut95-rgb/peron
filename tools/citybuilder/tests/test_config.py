@@ -25,3 +25,18 @@ def test_bad_bbox_raises(tmp_path):
         encoding="utf-8")
     with pytest.raises(ValueError):
         config.load("bad", cities_dir=tmp_path)
+
+
+def test_all_cities_load_with_checks():
+    for city in ("istanbul", "ankara", "izmir"):
+        c = config.load(city)
+        v = c.checks
+        assert v["population"][0] < v["population"][1]
+        assert v["land_ratio"][0] < v["land_ratio"][1]
+        assert len(v["required_districts"]) >= 3
+        assert all(len(p) == 4 for p in v["points"])
+        assert "R" in c.ghsl_url and c.ghsl_url.endswith(".zip")
+
+
+def test_ankara_has_no_sea_points():
+    assert all(is_land for _, _, _, is_land in config.load("ankara").checks["points"])

@@ -63,3 +63,10 @@ def test_missing_district_fails(tmp_path):
     text = (pkg / "geometry.json").read_text(encoding="utf-8").replace("Kadıköy", "Kadikoy")
     (pkg / "geometry.json").write_text(text, encoding="utf-8")
     assert any("Kadıköy" in e for e in check(pkg))
+
+
+def test_checks_come_from_city_config(tmp_path):
+    # Aynı paket, İstanbul'un kurallarıyla geçer; eşikleri değiştirilmiş kurallarla nüfus hatası verir.
+    pkg = make_package(tmp_path)
+    checks = dict(config.load("istanbul").checks, population=[1, 2])
+    assert any("nüfus" in e.lower() for e in check(pkg, checks))

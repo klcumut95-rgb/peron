@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import importlib.metadata
 import pickle
 import time
 from pathlib import Path
@@ -43,17 +44,38 @@ def _osm_date(pbf: Path) -> str:
     return dt.date.fromtimestamp(pbf.stat().st_mtime).isoformat()
 
 
+EXTRACT_MARGIN_DEG = 0.02   # kıyı çizgileri kutu dışına taşmalı ki kesilince kutu sınırına ulaşsın
+
+
+def _extract_source_digest() -> str:
+    """Ayıklamayı etkileyen kaynak kodu ve kütüphane sürümleri; değişince önbellek geçersizleşir."""
+    here = Path(__file__).resolve().parent
+    h = hashlib.sha1()
+    for name in ("osm_extract.py", "attraction.py"):
+        h.update((here / name).read_bytes())
+    h.update(f"{shapely.__version__}|{importlib.metadata.version("osmium")}|{EXTRACT_MARGIN_DEG}".encode())
+    return h.hexdigest()
+
+
+def cache_key(pbf: Path, cfg) -> str:
+    st = pbf.stat()
+    raw = f"{st.st_size}|{st.st_mtime_ns}|{cfg.bbox}|{cfg.road_classes}|{_extract_source_digest()}"
+    return hashlib.sha1(raw.encode()).hexdigest()[:12]
+
+
 def _cached_extract(pbf: Path, cfg) -> OsmLayers:
-    key = hashlib.sha1(f"{pbf.stat().st_size}|{pbf.stat().st_mtime_ns}|{cfg.bbox}|{cfg.road_classes}|v1"
-                       .encode()).hexdigest()[:12]
-    cache = WORK_DIR / f"{cfg.id}-layers-{key}.pkl"
+    cache = WORK_DIR / f"{cfg.id}-layers-{cache_key(pbf, cfg)}.pkl"
     if cache.is_file():
-        _log(f"OSM katmanları önbellekten: {cache.name}")
-        return pickle.loads(cache.read_bytes())
+        try:
+            layers = pickle.loads(cache.read_bytes())
+            _log(f"OSM katmanları önbellekten: {cache.name}")
+            return layers
+        except Exception as e:   # bozuk ya da uyumsuz önbellek: yeniden ayıkla
+            _log(f"Önbellek okunamadı ({e.__class__.__name__}); yeniden ayıklanıyor.")
     _log("OSM ayıklanıyor (birkaç dakika sürebilir)...")
-    # Kıyı çizgileri kutu dışına taşmalı ki kesilince kutu sınırına ulaşsın: biraz geniş kutu.
+    m = EXTRACT_MARGIN_DEG
     min_lon, min_lat, max_lon, max_lat = cfg.bbox
-    layers = extract(pbf, (min_lon - 0.02, min_lat - 0.02, max_lon + 0.02, max_lat + 0.02), cfg.road_classes)
+    layers = extract(pbf, (min_lon - m, min_lat - m, max_lon + m, max_lat + m), cfg.road_classes)
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     cache.write_bytes(pickle.dumps(layers))
     return layers

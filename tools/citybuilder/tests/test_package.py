@@ -45,6 +45,7 @@ def test_city_json_deterministic(tmp_path):
     assert d["schema"] == 1 and d["name"]["tr"] == "İstanbul" and d["width"] == 10
     assert any("OpenStreetMap" in s for s in d["attribution"])
     assert any("GHSL" in s for s in d["attribution"])
+    assert any("creativecommons.org/licenses/by/4.0" in s for s in d["attribution"])
 
 
 def layers():

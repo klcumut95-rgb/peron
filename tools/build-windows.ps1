@@ -10,7 +10,7 @@ if ($code -ne 0) { Write-Output "BUILD FAILED (exit $code)"; exit 1 }
 $exe = Join-Path $root 'Builds/Windows/Peron.exe'
 if (-not (Test-Path $exe)) { Write-Output "BUILD FAILED: $exe yok"; exit 1 }
 $allOk = $true
-foreach ($smoke in @(@(), @('istanbul'))) {
+foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'))) {
     $name = if ($smoke.Count) { $smoke[0] } else { 'sabit' }
     $smokeLog = Join-Path $root "Logs/smoke-$name.log"
     if (Test-Path $smokeLog) { Remove-Item $smokeLog }

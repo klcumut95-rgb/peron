@@ -17,11 +17,11 @@ class LocalProjection:
                             f"+x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs")
         self._fwd = Transformer.from_crs("EPSG:4326", self.proj_string, always_xy=True)
         self._inv = Transformer.from_crs(self.proj_string, "EPSG:4326", always_xy=True)
-        cx, cy = self._fwd.transform([min_lon, min_lon, max_lon, max_lon],
-                                     [min_lat, max_lat, min_lat, max_lat])
-        self._ox, self._oy = min(cx), min(cy)
-        self.width_m = max(cx) - self._ox
-        self.height_m = max(cy) - self._oy
+        # Kenarlar sıklaştırılarak projekte edilir: paraleller köşelerin arasında sarkar/şişer.
+        x0, y0, x1, y1 = self._fwd.transform_bounds(min_lon, min_lat, max_lon, max_lat, densify_pts=101)
+        self._ox, self._oy = x0, y0
+        self.width_m = x1 - x0
+        self.height_m = y1 - y0
 
     def to_local(self, lon, lat):
         x, y = self._fwd.transform(lon, lat)

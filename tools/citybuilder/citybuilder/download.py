@@ -30,8 +30,16 @@ def fetch(url: str, dest_dir: Path) -> Path:
     part = dest.with_suffix(dest.suffix + ".part")
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     print(f"İndiriliyor: {url}")
-    with urllib.request.urlopen(req, timeout=60) as r, open(part, "wb") as f:
-        shutil.copyfileobj(r, f, length=1 << 20)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r, open(part, "wb") as f:
+            expected = r.headers.get("Content-Length")
+            shutil.copyfileobj(r, f, length=1 << 20)
+            written = f.tell()
+        if expected is not None and written != int(expected):
+            raise IOError(f"İndirme eksik: {written} / {expected} bayt ({url})")
+    except BaseException:
+        part.unlink(missing_ok=True)
+        raise
     part.replace(dest)
     return dest
 

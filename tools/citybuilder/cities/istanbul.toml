@@ -7,3 +7,17 @@ osm_url = "https://download.geofabrik.de/europe/turkey-latest.osm.pbf"
 ghsl_url = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2025_GLOBE_R2023A_4326_3ss/V1-0/tiles/GHS_POP_E2025_GLOBE_R2023A_4326_3ss_V1_0_R5_C21.zip"
 simplify_m = { coast = 10, water = 15, park = 20, district = 30, road = 15 }
 road_classes = ["motorway", "trunk", "primary", "secondary"]
+
+[validate]
+population = [10_000_000, 18_000_000]
+land_ratio = [0.40, 0.85]
+min_districts = 25
+required_districts = ["Kadıköy", "Beşiktaş", "Fatih", "Üsküdar", "Şişli", "Bakırköy"]
+points = [   # ad, lon, lat, kara mı
+  ["Boğaz (Rumelihisarı açığı)", 29.062, 41.085, false],
+  ["Boğaz (Beşiktaş açığı)", 29.012, 41.038, false],
+  ["Marmara", 28.95, 40.90, false],
+  ["Kadıköy", 29.03, 40.99, true],
+  ["Büyükada", 29.12, 40.86, true],
+  ["Fatih", 28.95, 41.015, true],
+]

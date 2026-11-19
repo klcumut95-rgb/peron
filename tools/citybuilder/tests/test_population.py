@@ -50,3 +50,40 @@ def test_row0_is_south(tmp_path):
 def test_shape(tmp_path):
     grid, (w, h) = grid_for(make_tif(tmp_path / "p.tif", np.ones((12, 12), dtype="float32")))
     assert grid.shape == (h, w)
+
+
+def test_bbox_outside_tile_raises(tmp_path):
+    tif = make_tif(tmp_path / "p.tif", np.ones((12, 12), dtype="float32"))
+    proj = LocalProjection((29.005, 41.005, 29.02, 41.02))   # kutu rasterın kuzeydoğusuna taşıyor
+    w, h = proj.grid_size(250)
+    with pytest.raises(ValueError, match="kapsamıyor"):
+        rasterize_population(tif, proj, 250, w, h)
+
+
+def big_uniform_tif(path, bbox, margin=0.01):
+    w = int(round((bbox[2] - bbox[0] + 2 * margin) / PX))
+    h = int(round((bbox[3] - bbox[1] + 2 * margin) / PX))
+    with rasterio.open(path, "w", driver="GTiff", width=w, height=h, count=1, dtype="float32",
+                       crs="EPSG:4326", transform=from_origin(bbox[0] - margin, bbox[3] + margin, PX, PX),
+                       nodata=NODATA) as dst:
+        dst.write(np.ones((h, w), dtype="float32"), 1)
+    return path
+
+
+def test_uniform_density_has_no_moire(tmp_path):
+    bbox = (28.9, 41.0, 29.0, 41.1)
+    proj = LocalProjection(bbox)
+    w, h = proj.grid_size(250)
+    grid = rasterize_population(big_uniform_tif(tmp_path / "u.tif", bbox), proj, 250, w, h)
+    interior = grid[1:-1, 1:-1]
+    assert interior.std() / interior.mean() < 0.05
+
+
+def test_edge_rows_not_undercounted(tmp_path):
+    bbox = (28.9, 41.0, 29.0, 41.1)
+    proj = LocalProjection(bbox)
+    w, h = proj.grid_size(250)
+    grid = rasterize_population(big_uniform_tif(tmp_path / "u.tif", bbox), proj, 250, w, h)
+    mid = grid[1:-1, 1:-1].mean()
+    assert abs(grid[-1].mean() - mid) / mid < 0.05      # kuzey satırı
+    assert abs(grid[0].mean() - mid) / mid < 0.05       # güney satırı

@@ -1,0 +1,22 @@
+id = "izmir"
+name_tr = "İzmir"
+name_en = "Izmir"
+bbox = [26.85, 38.30, 27.30, 38.60]      # Güzelbahçe–Bornova, Gaziemir–Çiğli
+cell_size_m = 250
+osm_url = "https://download.geofabrik.de/europe/turkey-latest.osm.pbf"
+ghsl_url = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2025_GLOBE_R2023A_4326_3ss/V1-0/tiles/GHS_POP_E2025_GLOBE_R2023A_4326_3ss_V1_0_R6_C21.zip"
+simplify_m = { coast = 10, water = 15, park = 20, district = 30, road = 15 }
+road_classes = ["motorway", "trunk", "primary", "secondary"]
+
+[validate]
+population = [2_200_000, 4_200_000]
+land_ratio = [0.55, 0.95]
+min_districts = 9
+required_districts = ["Konak", "Karşıyaka", "Bornova", "Buca", "Bayraklı", "Karabağlar"]
+points = [
+  ["İç körfez", 27.08, 38.44, false],
+  ["Dış körfez (Urla–Gediz deltası arası)", 26.90, 38.44, false],
+  ["Konak", 27.13, 38.415, true],
+  ["Bornova", 27.22, 38.465, true],
+  ["Buca", 27.17, 38.385, true],
+]

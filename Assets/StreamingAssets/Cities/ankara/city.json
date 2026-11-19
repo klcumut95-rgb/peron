@@ -1,0 +1,31 @@
+{
+  "attribution": [
+    "© OpenStreetMap katkıda bulunanlar (ODbL) — openstreetmap.org/copyright",
+    "GHSL GHS-POP R2023A (E2025), © European Union, CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ — 250 m ızgaraya yeniden örneklendi"
+  ],
+  "bbox_wgs84": [
+    32.55,
+    39.78,
+    33.05,
+    40.08
+  ],
+  "cell_size_m": 250.0,
+  "height": 134,
+  "id": "ankara",
+  "name": {
+    "en": "Ankara",
+    "tr": "Ankara"
+  },
+  "origin_wgs84": [
+    32.550001,
+    39.7797307
+  ],
+  "projection": "+proj=tmerc +lat_0=39.930000 +lon_0=32.800000 +k=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+  "schema": 1,
+  "source_dates": {
+    "ghsl": "E2025 R2023A",
+    "osm": "2026-11-18"
+  },
+  "total_population": 5436059,
+  "width": 172
+}

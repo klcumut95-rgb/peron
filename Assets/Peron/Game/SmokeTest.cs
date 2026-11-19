@@ -34,22 +34,33 @@ namespace Peron.Game
             return report;
         }
 
-        /// <summary>Gerçek şehir ızgarasını okur; ızgara merkezinin 3 km batısı ve doğusu arasına tek
-        /// yer altı metro hattı kurup bir yıl çalıştırır.</summary>
+        /// <summary>Gerçek şehir ızgarasını okur; en yoğun nüfuslu hücre ile ondan 3–6 km uzaktaki en
+        /// yoğun ikinci hücre arasına tek yer altı metro hattı kurup bir yıl çalıştırır.</summary>
         public static YearReport RunCity(string gridPath)
         {
             CityGrid grid;
             using (var f = System.IO.File.OpenRead(gridPath)) grid = GridFile.Read(f);
 
+            int first = 0;
+            for (int i = 1; i < grid.CellCount; i++)
+                if (grid.Population[i] > grid.Population[first]) first = i;
+            var a = grid.CellCenter(first);
+            int second = -1;
+            for (int i = 0; i < grid.CellCount; i++)
+                if (Float2.Distance(a, grid.CellCenter(i)) is double dist && dist >= 3000 && dist <= 6000 &&
+                    (second < 0 || grid.Population[i] > grid.Population[second])) second = i;
+            if (second < 0) throw new InvalidOperationException("Duman testi: ikinci durak için yer yok.");
+            var b = grid.CellCenter(second);
+
             var network = new TransitNetwork();
             var treasury = new Treasury(Treasury.DefaultStartingBalance);
-            double cx = grid.Width * grid.CellSize / 2, cy = grid.Height * grid.CellSize / 2;
-            var west = network.AddStation(new Float2(cx - 3000, cy));
-            var east = network.AddStation(new Float2(cx + 3000, cy));
+            var s1 = network.AddStation(a);
+            var s2 = network.AddStation(b);
             const double headway = 4;
-            int vehicles = (int)Math.Ceiling(TransitNetwork.MinHeadwayMinutes(TransitMode.Metro, 6000, 2, 1) / headway);
+            int vehicles = (int)Math.Ceiling(
+                TransitNetwork.MinHeadwayMinutes(TransitMode.Metro, Float2.Distance(a, b), 2, 1) / headway);
             if (!Construction.TryBuildLine(network, treasury, TransitMode.Metro, Elevation.Underground,
-                    new[] { west, east }, headway, vehicles, out _))
+                    new[] { s1, s2 }, headway, vehicles, out _))
                 throw new InvalidOperationException("Duman testi: başlangıç bütçesi hat için yetmedi.");
 
             var state = new SimulationState(grid, network, treasury);

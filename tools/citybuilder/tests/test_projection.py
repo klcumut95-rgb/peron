@@ -21,13 +21,20 @@ def test_roundtrip_under_1mm():
         assert abs(lon2 - lon) < 1e-8 and abs(lat2 - lat) < 1e-8
 
 
-def test_southwest_corner_is_origin():
+def _edge_points(n=200):
+    lo, la = np.linspace(BBOX[0], BBOX[2], n), np.linspace(BBOX[1], BBOX[3], n)
+    lons = np.concatenate([lo, lo, np.full(n, BBOX[0]), np.full(n, BBOX[2])])
+    lats = np.concatenate([np.full(n, BBOX[1]), np.full(n, BBOX[3]), la, la])
+    return lons, lats
+
+
+def test_whole_bbox_inside_local_envelope():
+    # Güney paraleli orta meridyende köşelerin altına sarkar; zarf yalnız köşelerden kurulursa kesilir.
     p = LocalProjection(BBOX)
-    corners = [(BBOX[0], BBOX[1]), (BBOX[0], BBOX[3]), (BBOX[2], BBOX[1]), (BBOX[2], BBOX[3])]
-    xs, ys = zip(*(p.to_local(lon, lat) for lon, lat in corners))
-    assert min(xs) == pytest.approx(0, abs=1e-6)
-    assert min(ys) == pytest.approx(0, abs=1e-6)
-    assert all(x >= -1e-6 for x in xs) and all(y >= -1e-6 for y in ys)
+    x, y = p.to_local(*_edge_points())
+    assert x.min() == pytest.approx(0, abs=1.0) and y.min() == pytest.approx(0, abs=1.0)
+    assert x.min() >= -1e-6 and y.min() >= -1e-6
+    assert x.max() <= p.width_m + 1e-6 and y.max() <= p.height_m + 1e-6
 
 
 def test_accepts_numpy_arrays():

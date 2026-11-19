@@ -13,7 +13,7 @@ HEADER = struct.Struct("<4siiif")
 
 ATTRIBUTION = [
     "© OpenStreetMap katkıda bulunanlar (ODbL) — openstreetmap.org/copyright",
-    "GHSL GHS-POP R2023A (E2025), © European Union, CC BY 4.0 — 250 m ızgaraya yeniden örneklendi",
+    "GHSL GHS-POP R2023A (E2025), © European Union, CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ — 250 m ızgaraya yeniden örneklendi",
 ]
 
 
