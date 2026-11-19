@@ -1,4 +1,4 @@
-# Windows build + smoke test. Exit 0 = build succeeded and the player printed PERON_SMOKE_OK.
+﻿# Windows build + smoke test. Exit 0 = build succeeded and the player printed PERON_SMOKE_OK.
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'unity.ps1')
 $root = Split-Path -Parent $PSScriptRoot
@@ -9,10 +9,16 @@ if ($code -ne 0) { Write-Output "BUILD FAILED (exit $code)"; exit 1 }
 
 $exe = Join-Path $root 'Builds/Windows/Peron.exe'
 if (-not (Test-Path $exe)) { Write-Output "BUILD FAILED: $exe yok"; exit 1 }
-$smokeLog = Join-Path $root 'Logs/smoke.log'
-if (Test-Path $smokeLog) { Remove-Item $smokeLog }
-$p = Start-Process -FilePath $exe -ArgumentList @('-batchmode', '-nographics', '-smoketest', '-logFile', "`"$smokeLog`"") -Wait -PassThru
-$ok = (Test-Path $smokeLog) -and (Select-String -Path $smokeLog -Pattern 'PERON_SMOKE_OK' -Quiet)
-if (Test-Path $smokeLog) { Select-String -Path $smokeLog -Pattern 'PERON_SMOKE' | ForEach-Object { Write-Output $_.Line } }
-Write-Output "SMOKE exit=$($p.ExitCode) ok=$ok"
-if ($ok -and $p.ExitCode -eq 0) { exit 0 } else { exit 1 }
+$allOk = $true
+foreach ($smoke in @(@(), @('istanbul'))) {
+    $name = if ($smoke.Count) { $smoke[0] } else { 'sabit' }
+    $smokeLog = Join-Path $root "Logs/smoke-$name.log"
+    if (Test-Path $smokeLog) { Remove-Item $smokeLog }
+    $argList = @('-batchmode', '-nographics', '-smoketest') + $smoke + @('-logFile', "`"$smokeLog`"")
+    $p = Start-Process -FilePath $exe -ArgumentList $argList -Wait -PassThru
+    $ok = (Test-Path $smokeLog) -and (Select-String -Path $smokeLog -Pattern 'PERON_SMOKE_OK' -Quiet)
+    if (Test-Path $smokeLog) { Select-String -Path $smokeLog -Pattern 'PERON_SMOKE' | ForEach-Object { Write-Output $_.Line } }
+    Write-Output "SMOKE[$name] exit=$($p.ExitCode) ok=$ok"
+    if (-not ($ok -and $p.ExitCode -eq 0)) { $allOk = $false }
+}
+if ($allOk) { exit 0 } else { exit 1 }
