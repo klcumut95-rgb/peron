@@ -25,7 +25,7 @@ namespace Peron.Presentation
             Hex("#1B998B"), Hex("#ED6A5A"), Hex("#4C6EF5"), Hex("#9C6644"), Hex("#F25F5C"), Hex("#2D3047"),
         };
 
-        public static Color LineColor(int lineId) => LineColors[((lineId - 1) % LineColors.Length + LineColors.Length) % LineColors.Length];
+        public static Color LineColor(int lineId) => LineColors[(lineId % LineColors.Length + LineColors.Length) % LineColors.Length];
 
         static Color Hex(string hex)
         {
