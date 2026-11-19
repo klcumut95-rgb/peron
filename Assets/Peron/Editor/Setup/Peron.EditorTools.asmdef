@@ -1,8 +1,13 @@
 {
     "name": "Peron.EditorTools",
     "rootNamespace": "Peron.EditorTools",
-    "references": [],
-    "includePlatforms": ["Editor"],
+    "references": [
+        "Peron.Game",
+        "Peron.Simulation"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
