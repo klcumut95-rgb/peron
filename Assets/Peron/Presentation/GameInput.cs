@@ -1,0 +1,155 @@
+using System;
+using System.Linq;
+using Peron.Game;
+using Peron.Simulation;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Peron.Presentation
+{
+    /// <summary>
+    /// Kodda tanımlı Input System eylemleri → kamera, hat düzenleyici ve oturum komutları.
+    /// Sol tık durak, çift tık / Enter hattı aç, Backspace geri al, Esc iptal, Tab tür, 1-2-3 kot,
+    /// Boşluk duraklat, +/- hız, H ısı haritası, Delete imleçteki duraktan son hattı sil.
+    /// Kamera: sağ tık sürükle / WASD pan, tekerlek zoom, orta tık / Q-E döndür, R-F eğim.
+    /// </summary>
+    public sealed class GameInput : MonoBehaviour
+    {
+        public const float KeyPanPixelsPerSecond = 900f, KeyYawDegPerSecond = 90f, KeyTiltDegPerSecond = 45f;
+        public const float DragYawDegPerPixel = 0.25f, DoubleClickSeconds = 0.3f;
+
+        GameSession _session;
+        InputActionMap _map;
+        InputAction _click, _point, _delta, _panDrag, _panKeys, _zoom, _rotateDrag, _rotateKeys, _tilt,
+            _undo, _commit, _cancel, _modeNext, _elev1, _elev2, _elev3, _pause, _faster, _slower, _heatmap, _delete;
+        float _lastClickTime = -10f;
+        int _lastSpeed = 1;
+
+        public void Init(GameSession session)
+        {
+            _session = session;
+            _map = new InputActionMap("Peron");
+            _click = _map.AddAction("Click", binding: "<Mouse>/leftButton");
+            _point = _map.AddAction("Point", InputActionType.PassThrough, "<Pointer>/position");
+            _delta = _map.AddAction("Delta", InputActionType.PassThrough, "<Pointer>/delta");
+            _panDrag = _map.AddAction("PanDrag", InputActionType.PassThrough, "<Mouse>/rightButton");
+            _panKeys = _map.AddAction("Pan", InputActionType.PassThrough);
+            _panKeys.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
+            _panKeys.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
+            _zoom = _map.AddAction("Zoom", InputActionType.PassThrough, "<Mouse>/scroll/y");
+            _rotateDrag = _map.AddAction("RotateDrag", InputActionType.PassThrough, "<Mouse>/middleButton");
+            _rotateKeys = _map.AddAction("Rotate", InputActionType.PassThrough);
+            _rotateKeys.AddCompositeBinding("1DAxis").With("Negative", "<Keyboard>/q").With("Positive", "<Keyboard>/e");
+            _tilt = _map.AddAction("Tilt", InputActionType.PassThrough);
+            _tilt.AddCompositeBinding("1DAxis").With("Negative", "<Keyboard>/f").With("Positive", "<Keyboard>/r");
+            _undo = _map.AddAction("Undo", binding: "<Keyboard>/backspace");
+            _commit = _map.AddAction("Commit", binding: "<Keyboard>/enter");
+            _commit.AddBinding("<Keyboard>/numpadEnter");
+            _cancel = _map.AddAction("Cancel", binding: "<Keyboard>/escape");
+            _modeNext = _map.AddAction("ModeNext", binding: "<Keyboard>/tab");
+            _elev1 = _map.AddAction("Elevation1", binding: "<Keyboard>/1");
+            _elev2 = _map.AddAction("Elevation2", binding: "<Keyboard>/2");
+            _elev3 = _map.AddAction("Elevation3", binding: "<Keyboard>/3");
+            _pause = _map.AddAction("Pause", binding: "<Keyboard>/space");
+            _faster = _map.AddAction("Faster", binding: "<Keyboard>/equals");
+            _faster.AddBinding("<Keyboard>/numpadPlus");
+            _slower = _map.AddAction("Slower", binding: "<Keyboard>/minus");
+            _slower.AddBinding("<Keyboard>/numpadMinus");
+            _heatmap = _map.AddAction("Heatmap", binding: "<Keyboard>/h");
+            _delete = _map.AddAction("Delete", binding: "<Keyboard>/delete");
+            _map.Enable();
+        }
+
+        void OnDestroy() => _map?.Dispose();
+
+        void Update()
+        {
+            if (_session == null || _map == null) return;
+            float dt = Time.unscaledDeltaTime;
+            var rig = _session.CameraRig;
+            var editor = _session.Editor;
+
+            // Kamera
+            var pan = _panKeys.ReadValue<Vector2>() * KeyPanPixelsPerSecond * dt;
+            var delta = _delta.ReadValue<Vector2>();
+            if (_panDrag.IsPressed()) pan -= delta;
+            float yaw = _rotateKeys.ReadValue<float>() * KeyYawDegPerSecond * dt;
+            if (_rotateDrag.IsPressed()) yaw += delta.x * DragYawDegPerPixel;
+            float tilt = _tilt.ReadValue<float>() * KeyTiltDegPerSecond * dt;
+            float zoom = _zoom.ReadValue<float>() / 120f;
+            if (pan != Vector2.zero || zoom != 0 || yaw != 0 || tilt != 0) rig.Feed(pan, zoom, yaw, tilt);
+
+            // Çizim
+            if (_click.WasPressedThisFrame() && rig.ScreenToGround(_point.ReadValue<Vector2>(), out var ground))
+            {
+                bool doubleClick = Time.unscaledTime - _lastClickTime < DoubleClickSeconds;
+                _lastClickTime = Time.unscaledTime;
+                if (doubleClick && editor.IsDrawing) Commit();
+                else editor.Click(new Float2(ground.x, ground.y), rig.SnapRadiusMeters());
+            }
+            if (_commit.WasPressedThisFrame()) Commit();
+            if (_undo.WasPressedThisFrame()) editor.UndoLast();
+            if (_cancel.WasPressedThisFrame()) editor.Cancel();
+            if (_modeNext.WasPressedThisFrame()) NextMode();
+            if (_elev1.WasPressedThisFrame()) SetElevation(Elevation.Surface);
+            if (_elev2.WasPressedThisFrame()) SetElevation(Elevation.Viaduct);
+            if (_elev3.WasPressedThisFrame()) SetElevation(Elevation.Underground);
+            if (_delete.WasPressedThisFrame() && rig.ScreenToGround(_point.ReadValue<Vector2>(), out var at)
+                && _session.TryFindStation(new Float2(at.x, at.y), rig.SnapRadiusMeters(), out var station))
+                _session.Notify(editor.RemoveLatestLineAt(station) ? "Hat kaldırıldı" : "Bu durakta hat yok");
+
+            // Oturum
+            if (_pause.WasPressedThisFrame()) TogglePause();
+            if (_faster.WasPressedThisFrame()) Step(+1);
+            if (_slower.WasPressedThisFrame()) Step(-1);
+            if (_heatmap.WasPressedThisFrame()) _session.CycleHeatmap();
+        }
+
+        void Commit()
+        {
+            var result = _session.Editor.Commit(out _);
+            var issue = _session.Editor.PreviewIssue;
+            _session.Notify(result == CommitResult.Geography ? Texts.For(issue) : Texts.For(result));
+        }
+
+        void NextMode()
+        {
+            var modes = (TransitMode[])Enum.GetValues(typeof(TransitMode));
+            var next = modes[(Array.IndexOf(modes, _session.Editor.Mode) + 1) % modes.Length];
+            var allowed = ModeCatalog.Get(next).AllowedElevations;
+            var elevation = allowed.Contains(_session.Editor.Elevation) ? _session.Editor.Elevation : allowed[0];
+            _session.Editor.Begin(next, elevation);
+            _session.Notify(Texts.For(next) + " · " + Texts.For(elevation));
+        }
+
+        void SetElevation(Elevation e)
+        {
+            if (!ModeCatalog.Get(_session.Editor.Mode).AllowedElevations.Contains(e))
+            {
+                _session.Notify(Texts.For(CommitResult.Invalid));
+                return;
+            }
+            _session.Editor.Begin(_session.Editor.Mode, e);
+            _session.Notify(Texts.For(_session.Editor.Mode) + " · " + Texts.For(e));
+        }
+
+        void TogglePause()
+        {
+            var clock = _session.Clock;
+            if (clock.Speed == 0) clock.Speed = _lastSpeed;
+            else { _lastSpeed = clock.Speed; clock.Speed = 0; }
+        }
+
+        void Step(int dir)
+        {
+            int[] speeds = { 1, 2, 4 };
+            int i = Array.IndexOf(speeds, _session.Clock.Speed);
+            if (i < 0) i = Array.IndexOf(speeds, _lastSpeed);
+            _session.Clock.Speed = speeds[Mathf.Clamp(i + dir, 0, speeds.Length - 1)];
+        }
+    }
+}

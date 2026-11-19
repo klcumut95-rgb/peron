@@ -13,6 +13,7 @@ namespace Peron.EditorTools
     public static class BuildScript
     {
         const string ScenePath = "Assets/Peron/Scenes/Boot.unity";
+        const string GameScenePath = "Assets/Peron/Scenes/" + Boot.GameSceneName + ".unity";
         const string OutputPath = "Builds/Windows/Peron.exe";
 
         public static void BuildWindows()
@@ -20,11 +21,12 @@ namespace Peron.EditorTools
             try
             {
                 EnsureBootScene();
+                EnsureGameScene();
                 ConfigureScriptingBackend();
 
                 var options = new BuildPlayerOptions
                 {
-                    scenes = new[] { ScenePath },
+                    scenes = new[] { ScenePath, GameScenePath },
                     locationPathName = OutputPath,
                     target = BuildTarget.StandaloneWindows64,
                     targetGroup = BuildTargetGroup.Standalone,
@@ -52,7 +54,22 @@ namespace Peron.EditorTools
                 EditorSceneManager.SaveScene(scene, ScenePath);
                 AssetDatabase.Refresh();
             }
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        }
+
+        public static void EnsureGameScene()
+        {
+            if (!File.Exists(GameScenePath))
+            {
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                new GameObject("GameBootstrap").AddComponent<Peron.Presentation.GameBootstrap>();
+                EditorSceneManager.SaveScene(scene, GameScenePath);
+                AssetDatabase.Refresh();
+            }
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(ScenePath, true),
+                new EditorBuildSettingsScene(GameScenePath, true),
+            };
         }
 
         /// <summary>IL2CPP modülü yoksa Mono kullanır ve uyarır.</summary>

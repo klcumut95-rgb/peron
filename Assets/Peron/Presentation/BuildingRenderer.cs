@@ -14,6 +14,8 @@ namespace Peron.Presentation
     {
         public const int VerticesPerBuilding = 20;
         public const float TileSize = 4000f;
+        /// <summary>Görsel yükseklik ölçeği: hat tüpleri (45 m yarıçap) ve duraklar bina kalabalığında okunsun.</summary>
+        public const float HeightScale = 0.6f;
 
         public int InstanceCount { get; private set; }
 
@@ -49,7 +51,7 @@ namespace Peron.Presentation
                 // CCW taban köşeleri (yerel xy, Python ile aynı dönüş yönü)
                 Vector2 Rot(float px, float py) => new Vector2(b.X + px * c - py * s, b.Y + px * s + py * c);
                 corners[0] = Rot(-hw, -hd); corners[1] = Rot(hw, -hd); corners[2] = Rot(hw, hd); corners[3] = Rot(-hw, hd);
-                float bottom = WorldBuilder.LandY, top = WorldBuilder.LandY + b.H;
+                float bottom = WorldBuilder.LandY, top = WorldBuilder.LandY + b.H * HeightScale;
 
                 // Üst yüz: yukarıdan saat yönü (0,3,2,1)
                 int o = verts.Count;

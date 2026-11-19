@@ -10,11 +10,17 @@ if ($code -ne 0) { Write-Output "BUILD FAILED (exit $code)"; exit 1 }
 $exe = Join-Path $root 'Builds/Windows/Peron.exe'
 if (-not (Test-Path $exe)) { Write-Output "BUILD FAILED: $exe yok"; exit 1 }
 $allOk = $true
-foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'))) {
-    $name = if ($smoke.Count) { $smoke[0] } else { 'sabit' }
+# Oynanış duman testleri grafik aygıtıyla çalışır (görüntü + kare süresi); simülasyon testleri -nographics.
+foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'), @('play', 'istanbul'), @('play', 'ankara'), @('play', 'izmir'))) {
+    $name = if ($smoke.Count) { $smoke -join '-' } else { 'sabit' }
     $smokeLog = Join-Path $root "Logs/smoke-$name.log"
     if (Test-Path $smokeLog) { Remove-Item $smokeLog }
-    $argList = @('-batchmode', '-nographics', '-smoketest') + $smoke + @('-logFile', "`"$smokeLog`"")
+    if ($smoke.Count -and $smoke[0] -eq 'play') {
+        $shot = Join-Path $root "Logs/shots/play-$($smoke[1]).png"
+        $argList = @('-batchmode', '-smoketest') + $smoke + @('-shot', "`"$shot`"", '-logFile', "`"$smokeLog`"")
+    } else {
+        $argList = @('-batchmode', '-nographics', '-smoketest') + $smoke + @('-logFile', "`"$smokeLog`"")
+    }
     $p = Start-Process -FilePath $exe -ArgumentList $argList -Wait -PassThru
     $ok = (Test-Path $smokeLog) -and (Select-String -Path $smokeLog -Pattern 'PERON_SMOKE_OK' -Quiet)
     if (Test-Path $smokeLog) { Select-String -Path $smokeLog -Pattern 'PERON_SMOKE' | ForEach-Object { Write-Output $_.Line } }

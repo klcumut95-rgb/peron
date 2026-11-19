@@ -1,17 +1,24 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Peron.Game
 {
-    /// <summary>Boot sahnesinin giriş noktası. Komut satırında -smoketest varsa duman testini
-    /// (ya da "-smoketest istanbul" ile şehir paketi üzerinde) çalıştırır ve sonuç koduyla kapanır; yoksa hiçbir şey yapmaz (oyun Plan 3'te).</summary>
+    /// <summary>Boot sahnesinin giriş noktası. "-smoketest" / "-smoketest &lt;city&gt;" simülasyon duman testini
+    /// çalıştırıp sonuç koduyla kapanır. Aksi halde (ve "-smoketest play &lt;city&gt;" ile) Game sahnesine geçer.</summary>
     public sealed class Boot : MonoBehaviour
     {
+        public const string GameSceneName = "Game";
+
         void Start()
         {
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-smoketest");
-            if (i < 0) return;
+            if (i < 0 || (i + 1 < args.Length && args[i + 1] == "play"))
+            {
+                SceneManager.LoadScene(GameSceneName);
+                return;
+            }
             string city = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : null;
             try
             {

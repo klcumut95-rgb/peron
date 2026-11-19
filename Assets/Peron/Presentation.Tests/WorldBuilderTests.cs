@@ -87,7 +87,8 @@ namespace Peron.Presentation.Tests
             Assert.AreEqual(2 * BuildingRenderer.VerticesPerBuilding, verts);
             // ikinci bina: 28x28 taban, 50 m yükseklik, merkez (5,6)
             var all = br.GetComponentsInChildren<MeshFilter>()[0].sharedMesh.bounds;
-            Assert.AreEqual(WorldBuilder.LandY + 50f, all.max.y, 1e-3);
+            Assert.AreEqual(WorldBuilder.LandY + 50f * BuildingRenderer.HeightScale, all.max.y, 1e-3);
+            Assert.Less(BuildingRenderer.HeightScale, 1f);
         }
 
         [Test]
