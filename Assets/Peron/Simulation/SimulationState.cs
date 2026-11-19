@@ -12,6 +12,7 @@ namespace Peron.Simulation
         readonly TransitNetwork _network;
         readonly Treasury _treasury;
         bool _dirty = true;
+        int _seenVersion = -1;
         long _yearRevenue, _yearExpenses, _yearRiders;
 
         public int Day { get; private set; }
@@ -27,15 +28,17 @@ namespace Peron.Simulation
             _treasury = treasury ?? throw new ArgumentNullException(nameof(treasury));
         }
 
-        /// <summary>Ağ değiştiğinde çağrılır; bir sonraki gün talep yeniden hesaplanır.</summary>
+        /// <summary>Ağ dışı bir değişiklikte (ör. şehir verisi) yeniden hesaplamayı zorlar.
+        /// Ağdaki değişiklikler TransitNetwork.Version ile kendiliğinden algılanır.</summary>
         public void MarkNetworkDirty() => _dirty = true;
 
         public void AdvanceDay()
         {
-            if (_dirty)
+            if (_dirty || _seenVersion != _network.Version)
             {
                 LastRiders = DemandModel.Compute(_grid, _network);
                 _dirty = false;
+                _seenVersion = _network.Version;
             }
 
             long revenue = LastRiders.TotalDailyRiders * FarePerTrip;

@@ -34,7 +34,7 @@ namespace Peron.Simulation.Tests
             var a = n.AddStation(new Float2(0, 0));
             var b = n.AddStation(new Float2(5000, 0));
             var t = new Treasury(1_000);
-            bool ok = Construction.TryBuildLine(n, t, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 4, 2, out _);
+            bool ok = Construction.TryBuildLine(n, t, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 4, 5, out _);
             Assert.IsFalse(ok);
             Assert.AreEqual(0, n.Lines.Count);
             Assert.AreEqual(1_000, t.Balance);
@@ -47,9 +47,9 @@ namespace Peron.Simulation.Tests
             var a = n.AddStation(new Float2(0, 0));
             var b = n.AddStation(new Float2(2000, 0));
             var t = new Treasury(Treasury.DefaultStartingBalance);
-            bool ok = Construction.TryBuildLine(n, t, TransitMode.Tram, Elevation.Surface, new[] { a, b }, 6, 1, out var id);
+            bool ok = Construction.TryBuildLine(n, t, TransitMode.Tram, Elevation.Surface, new[] { a, b }, 6, 3, out var id);
             Assert.IsTrue(ok);
-            long expected = CostCalculator.LineCost(TransitMode.Tram, Elevation.Surface, 2000, 2, 1);
+            long expected = CostCalculator.LineCost(TransitMode.Tram, Elevation.Surface, 2000, 2, 3);
             Assert.AreEqual(Treasury.DefaultStartingBalance - expected, t.Balance);
             Assert.AreEqual(2000, n.GetLine(id).LengthMeters, 1e-9);
         }

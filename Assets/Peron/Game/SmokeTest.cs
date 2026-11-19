@@ -36,7 +36,7 @@ namespace Peron.Game
 
         static void Build(TransitNetwork n, Treasury t, StationId[] stops)
         {
-            if (!Construction.TryBuildLine(n, t, TransitMode.Metro, Elevation.Underground, stops, 4, 2, out _))
+            if (!Construction.TryBuildLine(n, t, TransitMode.Metro, Elevation.Underground, stops, 4, 4, out _))
                 throw new InvalidOperationException("Duman testi: başlangıç bütçesi hat için yetmedi.");
         }
     }

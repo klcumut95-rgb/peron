@@ -70,7 +70,7 @@ namespace Peron.Simulation.Tests
             var (nm, am, bm) = TestCities.TwoStations();
             nm.AddLine(TransitMode.Metro, Elevation.Underground, new[] { am, bm }, 4, 2);
             var (nt, at, bt) = TestCities.TwoStations();
-            nt.AddLine(TransitMode.Tram, Elevation.Surface, new[] { at, bt }, 4, 2);
+            nt.AddLine(TransitMode.Tram, Elevation.Surface, new[] { at, bt }, 4, 4);
             Assert.Greater(DemandModel.Compute(g, nm).TotalDailyRiders, DemandModel.Compute(g, nt).TotalDailyRiders);
         }
 
@@ -124,8 +124,8 @@ namespace Peron.Simulation.Tests
             var s1 = n.AddStation(new Float2(4000, 0));
             var s2 = n.AddStation(new Float2(4000, 2000));
             var s3 = n.AddStation(new Float2(9000, 9000));
-            n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { s0, s1 }, 4, 2);
-            n.AddLine(TransitMode.Tram, Elevation.Surface, new[] { s1, s2 }, 6, 2);
+            n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { s0, s1 }, 4, 4);
+            n.AddLine(TransitMode.Tram, Elevation.Surface, new[] { s1, s2 }, 6, 3);
             var p = new RoutePlanner(n);
             var all = p.PlanFrom(s0);
             Assert.AreEqual(p.Plan(s0, s1).Minutes, all[s1].Minutes, 1e-9);

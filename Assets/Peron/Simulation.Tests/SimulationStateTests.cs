@@ -69,7 +69,7 @@ namespace Peron.Simulation.Tests
         }
 
         [Test]
-        public void NetworkChange_RecomputedOnlyWhenMarkedDirty()
+        public void NetworkChange_RecomputedAutomatically()
         {
             var s = OneLineState(out var n, out _);
             s.AdvanceDay();
@@ -77,11 +77,19 @@ namespace Peron.Simulation.Tests
             var c = n.AddStation(new Float2(1250, 2250));
             var b = new StationId(1);
             n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { b, c }, 4, 2);
-            s.AdvanceDay();
-            Assert.AreEqual(before, s.LastRiders.TotalDailyRiders);
-            s.MarkNetworkDirty();
-            s.AdvanceDay();
+            s.AdvanceDay();   // MarkNetworkDirty çağrılmadan da yeni hat görülmeli
             Assert.AreNotEqual(before, s.LastRiders.TotalDailyRiders);
+        }
+
+        [Test]
+        public void RemovedLine_StopsEarning()
+        {
+            var s = OneLineState(out var n, out _);
+            s.AdvanceDay();
+            Assert.Greater(s.LastRiders.TotalDailyRiders, 0);
+            foreach (var l in new System.Collections.Generic.List<Line>(n.Lines)) n.RemoveLine(l.Id);
+            s.AdvanceDay();
+            Assert.AreEqual(0, s.LastRiders.TotalDailyRiders);
         }
 
         [Test]
