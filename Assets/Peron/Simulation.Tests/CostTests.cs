@@ -177,5 +177,11 @@ namespace Peron.Simulation.Tests
             Assert.AreEqual(0, Construction.RemoveLine(n, t, id));
             Assert.AreEqual(1000, t.Balance);
         }
+
+        [Test]
+        public void StartingBalance_IsFiftyBillion()
+        {
+            Assert.AreEqual(50_000_000_000L, Treasury.DefaultStartingBalance);
+        }
     }
 }
