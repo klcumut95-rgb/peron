@@ -182,7 +182,7 @@ namespace Peron.UI
             _length.text = Loc.Get("line.km", Fmt.Decimal(m.LengthKm, lang));
             _stops.text = Fmt.Count(m.StopCount, lang);
             _vehicles.text = Fmt.Count(m.Vehicles, lang);
-            _headway.text = Loc.Get("line.minutes", Minutes(m.HeadwayMinutes, lang));
+            _headway.text = Loc.Get("line.minutes", Minutes(m.TargetHeadway, lang));
         }
 
         static string Minutes(double v, string lang) =>

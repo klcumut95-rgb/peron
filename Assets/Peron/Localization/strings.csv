@@ -102,3 +102,13 @@ vehicle.funicular.akbaba,Akbaba,Akbaba,araç modeli (özgün ad)
 vehicle.ferry.marti,Martı,Marti,araç modeli (özgün ad)
 vehicle.ferry.karabatak,Karabatak,Karabatak,araç modeli (özgün ad)
 vehicle.ferry.albatros,Albatros,Albatros,araç modeli (özgün ad)
+fleet.not_enough_money,Bütçe yetmiyor,Not enough money,
+fleet.depot_full,Depo dolu — depoyu büyütün,Depot is full — expand it,
+fleet.already_exists,Bu durakta bu türün deposu zaten var,This stop already has a depot for this mode,
+fleet.not_found,Bulunamadı,Not found,
+fleet.not_empty,Depo boş değil — önce araçları satın,Depot isn't empty — sell its vehicles first,
+fleet.max_level,Depo en büyük boyutta,Depot is at its largest size,
+fleet.not_idle,Yeterli araç yok,Not enough vehicles,
+fleet.wrong_mode,Bu depo bu hattın türüne ait değil,This depot belongs to another mode,
+fleet.not_served,Hat bu depodan geçmiyor,The line doesn't pass this depot,
+fleet.invalid_count,Geçersiz adet,Invalid quantity,

@@ -19,6 +19,7 @@ namespace Peron.Game
         public static string For(GeographyIssue g) => "geo." + Snake(g.ToString());
         public static string For(TransitMode m) => "mode." + Snake(m.ToString());
         public static string For(Elevation e) => "elev." + Snake(e.ToString());
+        public static string For(FleetResult r) => "fleet." + Snake(r.ToString());
 
         /// <summary>"CommuterRail" → "commuter_rail".</summary>
         public static string Snake(string pascal)

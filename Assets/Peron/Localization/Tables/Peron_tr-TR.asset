@@ -430,6 +430,46 @@ MonoBehaviour:
     m_Localized: Albatros
     m_Metadata:
       m_Items: []
+  - m_Id: 307871667032064
+    m_Localized: "B\xFCt\xE7e yetmiyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169408
+    m_Localized: "Depo dolu \u2014 depoyu b\xFCy\xFCt\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169409
+    m_Localized: "Bu durakta bu t\xFCr\xFCn deposu zaten var"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169410
+    m_Localized: "Bulunamad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169411
+    m_Localized: "Depo bo\u015F de\u011Fil \u2014 \xF6nce ara\xE7lar\u0131 sat\u0131n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169412
+    m_Localized: "Depo en b\xFCy\xFCk boyutta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169413
+    m_Localized: "Yeterli ara\xE7 yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169414
+    m_Localized: "Bu depo bu hatt\u0131n t\xFCr\xFCne ait de\u011Fil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169415
+    m_Localized: "Hat bu depodan ge\xE7miyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169416
+    m_Localized: "Ge\xE7ersiz adet"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

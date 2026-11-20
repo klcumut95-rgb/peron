@@ -160,8 +160,8 @@ namespace Peron.UI
         {
             if (!(Lines.Shown is LineId id)) return;
             var m = LinePanelModel.From(_session.Network.GetLine(id), _session.Network);
-            double next = LinePanelModel.StepHeadway(m.HeadwayMinutes, direction, m.MinHeadway);
-            if (System.Math.Abs(next - m.HeadwayMinutes) < 1e-9) return;
+            double next = LinePanelModel.StepHeadway(m.TargetHeadway, direction);
+            if (System.Math.Abs(next - m.TargetHeadway) < 1e-9) return;
             _session.Network.SetHeadway(id, next);
             _session.Notify(TextKeys.HeadwaySet, Loc.Get("line.minutes", Fmt.Count((long)System.Math.Round(next), Loc.Language)));
         }

@@ -427,6 +427,46 @@ MonoBehaviour:
     m_Key: vehicle.ferry.albatros
     m_Metadata:
       m_Items: []
+  - m_Id: 307871667032064
+    m_Key: fleet.not_enough_money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169408
+    m_Key: fleet.depot_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169409
+    m_Key: fleet.already_exists
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169410
+    m_Key: fleet.not_found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169411
+    m_Key: fleet.not_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169412
+    m_Key: fleet.max_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169413
+    m_Key: fleet.not_idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169414
+    m_Key: fleet.wrong_mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169415
+    m_Key: fleet.not_served
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169416
+    m_Key: fleet.invalid_count
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

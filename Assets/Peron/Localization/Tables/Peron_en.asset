@@ -430,6 +430,46 @@ MonoBehaviour:
     m_Localized: Albatros
     m_Metadata:
       m_Items: []
+  - m_Id: 307871667032064
+    m_Localized: Not enough money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169408
+    m_Localized: "Depot is full \u2014 expand it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169409
+    m_Localized: This stop already has a depot for this mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169410
+    m_Localized: Not found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169411
+    m_Localized: "Depot isn't empty \u2014 sell its vehicles first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169412
+    m_Localized: Depot is at its largest size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169413
+    m_Localized: Not enough vehicles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169414
+    m_Localized: This depot belongs to another mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169415
+    m_Localized: The line doesn't pass this depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169416
+    m_Localized: Invalid quantity
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
