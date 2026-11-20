@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: LocalizationSettings
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Settings.LocalizationSettings
   m_StartupSelectors:
-  - rid: 7662801551886385156
-  - rid: 7662801551886385157
+  - rid: 7662801551965028352
+  - rid: 7662801551965028353
   m_AvailableLocales:
     rid: 7662801551529869315
   m_AssetDatabase:
@@ -192,11 +192,11 @@ MonoBehaviour:
         - default
         - d
         - 
-    - rid: 7662801551886385156
+    - rid: 7662801551965028352
       type: {class: PlayerPrefLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data:
         m_PlayerPreferenceKey: peron.locale
-    - rid: 7662801551886385157
+    - rid: 7662801551965028353
       type: {class: SpecificLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data:
         m_LocaleId:

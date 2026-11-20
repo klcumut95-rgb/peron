@@ -24,6 +24,12 @@ namespace Peron.EditorTools
                 EnsureBootScene();
                 EnsureGameScene();
                 UiSetup.EnsureUiAssets();
+                LocalizationImporter.Import();
+                // Metin tabloları Addressables içeriğidir: player build'i içeriği de üretsin (editör tercihine bağlı kalmasın).
+                var aa = UnityEditor.AddressableAssets.AddressableAssetSettingsDefaultObject.GetSettings(true);
+                aa.BuildAddressablesWithPlayerBuild = UnityEditor.AddressableAssets.Settings.AddressableAssetSettings.PlayerBuildOption.BuildWithPlayer;
+                EditorUtility.SetDirty(aa);
+                AssetDatabase.SaveAssets();
                 ConfigureScriptingBackend();
 
                 var options = new BuildPlayerOptions
