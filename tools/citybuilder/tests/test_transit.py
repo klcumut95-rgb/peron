@@ -118,3 +118,19 @@ def test_extract_routes_xml():
     assert (r.route, r.ref, r.colour, r.interval_min) == ("subway", "M9", "#ff0000", 5.0)
     assert [s.name for s in r.stops] == ["A", "B"]      # platform+stop tek, bbox dışı yok
     assert r.stops[0].stop_area == 102
+
+
+def test_extract_routes_stops_first_then_platforms():
+    p = Path(__file__).parent / "fixtures" / "routes2.osm"
+    r = next(r for r in extract_routes(p, (28.9, 40.9, 29.1, 41.1)) if r.rel_id == 200)
+    assert [s.name for s in r.stops] == ["A", "B", "C"]
+
+
+def test_extract_routes_node_and_way_same_id_stay_distinct():
+    p = Path(__file__).parent / "fixtures" / "routes2.osm"
+    r = next(r for r in extract_routes(p, (28.9, 40.9, 29.1, 41.1)) if r.rel_id == 201)
+    assert len(r.stops) == 2 and r.stops[0].osm_id != r.stops[1].osm_id
+    proj = LocalProjection((28.9, 40.9, 29.1, 41.1))
+    from citybuilder.transit import LineDraft
+    stations, _ = merge_stations([LineDraft("t", "T1", "Tram", "Surface", "", None, r.stops)], proj)
+    assert len(stations) == 2

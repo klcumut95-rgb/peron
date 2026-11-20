@@ -165,8 +165,10 @@ def extract_routes(pbf_path: Path, bbox) -> list[Route]:
         elif tags.get("type") == "route" and tags.get("route") in ROUTE_VALUES:
             if tags["route"] == "bus" and not is_metrobus_text(tags.get("name", ""), tags.get("network", "")):
                 continue
-            rels.append((obj.id, tags, [(t, ref) for t, ref, role in members
-                                        if role.startswith(("stop", "platform"))]))
+            stop_m = [(t, ref) for t, ref, role in members if role.startswith("stop")]
+            plat_m = [(t, ref) for t, ref, role in members if role.startswith("platform")]
+            # stop_position varsa onlar (sıradan bağımsız); yoksa platform üyeleri
+            rels.append((obj.id, tags, stop_m or plat_m))
     needed = {m for _, _, ms in rels for m in ms}
 
     # Geçiş 2: gerekli düğümlerin / yolların konum ve adları
@@ -201,7 +203,8 @@ def extract_routes(pbf_path: Path, bbox) -> list[Route]:
                 if stops[-1].stop_area is None:
                     stops[-1].stop_area = area
                 continue
-            stops.append(Stop(key[1], name, lon, lat, area))
+            # düğüm ve yol kimlikleri çakışmasın: yol kimliği negatif saklanır
+            stops.append(Stop(key[1] if key[0] == "n" else -key[1], name, lon, lat, area))
         if len(stops) >= 2:
             routes.append(Route(rel_id, tags["route"], tags.get("ref", ""), tags.get("name", ""),
                                 tags.get("network", ""), tags.get("colour"), _interval(tags),

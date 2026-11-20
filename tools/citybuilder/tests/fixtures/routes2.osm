@@ -1,0 +1,18 @@
+<?xml version="1.0"?><osm version="0.6">
+<node id="1" lat="41.01" lon="29.01"><tag k="name" v="A"/></node>
+<node id="2" lat="41.02" lon="29.02"><tag k="name" v="B"/></node>
+<node id="3" lat="41.03" lon="29.03"><tag k="name" v="C"/></node>
+<node id="11" lat="41.0101" lon="29.0101"/>
+<node id="12" lat="41.0201" lon="29.0201"/>
+<node id="13" lat="41.0301" lon="29.0301"/>
+<node id="20" lat="41.05" lon="29.05"><tag k="name" v="Dügüm"/></node>
+<node id="21" lat="41.06" lon="29.06"/>
+<node id="22" lat="41.0601" lon="29.0601"/>
+<way id="20"><nd ref="21"/><nd ref="22"/><tag k="name" v="Yol"/></way>
+<relation id="200"><member type="node" ref="1" role="stop"/><member type="node" ref="2" role="stop"/>
+<member type="node" ref="3" role="stop"/><member type="node" ref="11" role="platform"/>
+<member type="node" ref="12" role="platform"/><member type="node" ref="13" role="platform"/>
+<tag k="type" v="route"/><tag k="route" v="subway"/><tag k="ref" v="M1"/></relation>
+<relation id="201"><member type="node" ref="20" role="stop"/><member type="way" ref="20" role="stop"/>
+<tag k="type" v="route"/><tag k="route" v="tram"/><tag k="ref" v="T1"/></relation>
+</osm>
