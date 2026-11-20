@@ -25,6 +25,14 @@ namespace Peron.Presentation
             Hex("#1B998B"), Hex("#ED6A5A"), Hex("#4C6EF5"), Hex("#9C6644"), Hex("#F25F5C"), Hex("#2D3047"),
         };
 
+        /// <summary>Tür renkleri (depo binası). Sıra TransitMode ile aynı.</summary>
+        public static readonly Color[] ModeColors =
+        {
+            Hex("#C8102E"), Hex("#E87722"), Hex("#7A3E9D"), Hex("#0072CE"), Hex("#6A8E23"), Hex("#00839A"),
+        };
+
+        public static Color ModeColor(Peron.Simulation.TransitMode m) => ModeColors[(int)m];
+
         public static Color LineColor(int lineId) => LineColors[(lineId % LineColors.Length + LineColors.Length) % LineColors.Length];
 
         static Color Hex(string hex)
