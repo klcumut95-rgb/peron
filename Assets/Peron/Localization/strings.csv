@@ -84,3 +84,21 @@ credits.map,Harita ve nüfus verisi,Map and population data,
 credits.font,Inter yazı tipi — SIL Open Font License 1.1,Inter typeface — SIL Open Font License 1.1,
 credits.engine,Unity ile yapıldı,Made with Unity,
 attrib.osm,© OpenStreetMap katkıda bulunanlar,© OpenStreetMap contributors,
+vehicle.metro.lodos,Lodos,Lodos,araç modeli (özgün ad)
+vehicle.metro.poyraz,Poyraz,Poyraz,araç modeli (özgün ad)
+vehicle.metro.karayel,Karayel,Karayel,araç modeli (özgün ad)
+vehicle.tram.serce,Serçe,Serce,araç modeli (özgün ad)
+vehicle.tram.kumru,Kumru,Kumru,araç modeli (özgün ad)
+vehicle.tram.leylek,Leylek,Leylek,araç modeli (özgün ad)
+vehicle.metrobus.imbat,İmbat,Imbat,araç modeli (özgün ad)
+vehicle.metrobus.meltem,Meltem,Meltem,araç modeli (özgün ad)
+vehicle.metrobus.kible,Kıble,Kible,araç modeli (özgün ad)
+vehicle.rail.turna,Turna,Turna,araç modeli (özgün ad)
+vehicle.rail.kartal,Kartal,Kartal,araç modeli (özgün ad)
+vehicle.rail.dogan,Doğan,Dogan,araç modeli (özgün ad)
+vehicle.funicular.keklik,Keklik,Keklik,araç modeli (özgün ad)
+vehicle.funicular.guvercin,Güvercin,Guvercin,araç modeli (özgün ad)
+vehicle.funicular.akbaba,Akbaba,Akbaba,araç modeli (özgün ad)
+vehicle.ferry.marti,Martı,Marti,araç modeli (özgün ad)
+vehicle.ferry.karabatak,Karabatak,Karabatak,araç modeli (özgün ad)
+vehicle.ferry.albatros,Albatros,Albatros,araç modeli (özgün ad)

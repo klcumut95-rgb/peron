@@ -358,6 +358,78 @@ MonoBehaviour:
     m_Localized: "\xA9 OpenStreetMap katk\u0131da bulunanlar"
     m_Metadata:
       m_Items: []
+  - m_Id: 304300703715328
+    m_Localized: Lodos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852672
+    m_Localized: Poyraz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852673
+    m_Localized: Karayel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852674
+    m_Localized: "Ser\xE7e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852675
+    m_Localized: Kumru
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852676
+    m_Localized: Leylek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852677
+    m_Localized: "\u0130mbat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852678
+    m_Localized: Meltem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852679
+    m_Localized: "K\u0131ble"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852680
+    m_Localized: Turna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852681
+    m_Localized: Kartal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852682
+    m_Localized: "Do\u011Fan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852683
+    m_Localized: Keklik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852684
+    m_Localized: "G\xFCvercin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852685
+    m_Localized: Akbaba
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852686
+    m_Localized: "Mart\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852687
+    m_Localized: Karabatak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852688
+    m_Localized: Albatros
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
