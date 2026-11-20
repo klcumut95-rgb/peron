@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Peron.UI::Peron.UI.UiCatalog
   Panel: {fileID: 11400000, guid: 514f6deec8d7c1340b29ee145f2c1b1a, type: 2}
   Hud: {fileID: 9197481963319205126, guid: 67a099bfc312c7044b19a0277a8482bc, type: 3}
-  LinePanel: {fileID: 0}
+  LinePanel: {fileID: 9197481963319205126, guid: 2ead5449fd9e93f43bb8652eae794b32, type: 3}
   YearReport: {fileID: 0}
   MainMenu: {fileID: 0}
   PauseMenu: {fileID: 0}

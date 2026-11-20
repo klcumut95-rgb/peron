@@ -1,0 +1,36 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="LinePanel.uss" />
+    <ui:VisualElement name="lines-root" class="lines-root" picking-mode="Ignore">
+        <ui:VisualElement name="line-list" class="line-list" picking-mode="Ignore" />
+        <ui:VisualElement name="line-panel" class="panel line-panel line-panel--hidden">
+            <ui:VisualElement class="row line-head">
+                <ui:VisualElement name="line-color" class="line-color" />
+                <ui:Label name="line-title" class="value" />
+                <ui:Button name="line-close" class="btn line-close" />
+            </ui:VisualElement>
+            <ui:Label name="line-kind" class="label" />
+            <ui:VisualElement class="line-grid">
+                <ui:VisualElement class="line-cell">
+                    <ui:Label name="line-length-label" class="label" />
+                    <ui:Label name="line-length" class="value value--small" />
+                </ui:VisualElement>
+                <ui:VisualElement class="line-cell">
+                    <ui:Label name="line-stops-label" class="label" />
+                    <ui:Label name="line-stops" class="value value--small" />
+                </ui:VisualElement>
+                <ui:VisualElement class="line-cell">
+                    <ui:Label name="line-vehicles-label" class="label" />
+                    <ui:Label name="line-vehicles" class="value value--small" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="line-headway-label" class="label" />
+            <ui:VisualElement class="row">
+                <ui:Button name="line-headway-minus" class="btn step" text="−" />
+                <ui:Label name="line-headway" class="value headway" />
+                <ui:Button name="line-headway-plus" class="btn step" text="+" />
+            </ui:VisualElement>
+            <ui:Button name="line-delete" class="btn line-delete" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

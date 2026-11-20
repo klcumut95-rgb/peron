@@ -1,7 +1,10 @@
+using System.Collections.Generic;
+using System.Linq;
 using Peron.Game;
 using Peron.Presentation;
 using Peron.Simulation;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Peron.UI
@@ -17,6 +20,8 @@ namespace Peron.UI
         UIDocument _doc;
 
         public HudView Hud { get; private set; }
+        public LinePanelView Lines { get; private set; }
+        int _listedVersion = -1;
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
 
@@ -40,7 +45,18 @@ namespace Peron.UI
             Hud.ModeClicked += m => _input.SelectMode(m);
             Hud.ElevationClicked += e => _input.SetElevation(e);
             Hud.HeatmapClicked += () => _session.CycleHeatmap();
-            if (_input != null) _input.PointerBlocked = Hud.BlocksScreenPoint;
+
+            var lines = catalog.LinePanel.Instantiate();
+            lines.pickingMode = PickingMode.Ignore;
+            lines.style.position = Position.Absolute;
+            lines.style.left = 0; lines.style.top = 0; lines.style.right = 0; lines.style.bottom = 0;
+            _doc.rootVisualElement.Add(lines);
+            Lines = new LinePanelView(lines);
+            Lines.LineSelected += ShowLine;
+            Lines.HeadwayStepped += StepHeadway;
+            Lines.DeleteConfirmed += DeleteShownLine;
+
+            if (_input != null) _input.PointerBlocked = p => Hud.BlocksScreenPoint(p) || Lines.BlocksScreenPoint(p);
             Current = this;
         }
 
@@ -65,11 +81,53 @@ namespace Peron.UI
             Hud.Render(HudState.From(_session.State, _session.Treasury, _session.Clock, _session.Editor));
             Hud.RenderToasts(_session.Toasts.Visible(Time.unscaledTimeAsDouble));
             Hud.SetHeatmap(_session.Heatmap);
+
+            var net = _session.Network;
+            if (_listedVersion != net.Version)
+            {
+                _listedVersion = net.Version;
+                Lines.RenderList(net.Lines.OrderBy(l => l.Id.Value)
+                    .Select(l => new LineChip(l.Id, l.Mode, Palette.LineColor(l.Id.Value))).ToList());
+                if (Lines.Shown is LineId shown)
+                {
+                    if (net.Lines.Any(l => l.Id == shown)) ShowLine(shown);
+                    else Lines.Hide();
+                }
+            }
+            if (Lines.IsOpen && _session.Editor.IsDrawing) Lines.Hide();
+            var kb = Keyboard.current;
+            if (Lines.IsOpen && kb != null && kb.escapeKey.wasPressedThisFrame) Lines.Hide();
+        }
+
+        void ShowLine(LineId id)
+        {
+            var line = _session.Network.GetLine(id);
+            Lines.Show(LinePanelModel.From(line, _session.Network), Palette.LineColor(id.Value));
+        }
+
+        void StepHeadway(int direction)
+        {
+            if (!(Lines.Shown is LineId id)) return;
+            var m = LinePanelModel.From(_session.Network.GetLine(id), _session.Network);
+            double next = LinePanelModel.StepHeadway(m.HeadwayMinutes, direction, m.MinHeadway);
+            if (System.Math.Abs(next - m.HeadwayMinutes) < 1e-9) return;
+            _session.Network.SetHeadway(id, next);
+            _session.Notify(TextKeys.HeadwaySet, Loc.Get("line.minutes", Fmt.Count((long)System.Math.Round(next), Loc.Language)));
+        }
+
+        void DeleteShownLine()
+        {
+            if (!(Lines.Shown is LineId id)) return;
+            _session.Network.RemoveLine(id);
+            _session.Network.RemoveUnusedStations();
+            Lines.Hide();
+            _session.Notify(TextKeys.LineRemoved);
         }
 
         void OnDestroy()
         {
             Hud?.Dispose();
+            Lines?.Dispose();
             if (Current == this) Current = null;
         }
     }

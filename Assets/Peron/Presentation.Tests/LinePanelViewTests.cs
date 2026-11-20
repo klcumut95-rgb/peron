@@ -1,0 +1,116 @@
+using System.IO;
+using NUnit.Framework;
+using Peron.Game;
+using Peron.Simulation;
+using Peron.UI;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Peron.Presentation.Tests
+{
+    public class LinePanelViewTests
+    {
+        LinePanelView _view;
+        VisualElement _root;
+        double _now;
+        TransitNetwork _net;
+        LineId _line;
+
+        [SetUp]
+        public void SetUp()
+        {
+            Loc.UseCatalog(StringCatalog.Parse(File.ReadAllText(Loc.CsvPath)), "tr");
+            var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/Peron/UI/LinePanel.uxml");
+            Assert.IsNotNull(tree);
+            _root = tree.Instantiate();
+            _view = new LinePanelView(_root) { Clock = () => _now };
+            _net = new TransitNetwork();
+            var a = _net.AddStation(new Float2(0, 0));
+            var b = _net.AddStation(new Float2(2500, 0));
+            _line = _net.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 5, 4);
+        }
+
+        [TearDown]
+        public void TearDown() => _view.Dispose();
+
+        LinePanelModel Model() => LinePanelModel.From(_net.GetLine(_line), _net);
+        string Text(string name) => _root.Q<TextElement>(name).text;
+
+        [Test]
+        public void LinePanelView_ShowsHeadwayInMinutes_TrAndEn()
+        {
+            _view.Show(Model(), Color.red);
+            Assert.IsTrue(_view.IsOpen);
+            Assert.AreEqual("5 dk", Text("line-headway"));
+            Assert.AreEqual("Metro hattı", Text("line-title"));
+            Assert.AreEqual("2,5 km", Text("line-length"));
+            Loc.SetLanguage("en");
+            Assert.AreEqual("5 min", Text("line-headway"));
+            Assert.AreEqual("2.5 km", Text("line-length"));
+        }
+
+        [Test]
+        public void LinePanelView_DeleteNeedsTwoClicks()
+        {
+            _view.Show(Model(), Color.red);
+            int deleted = 0;
+            _view.DeleteConfirmed += () => deleted++;
+            _now = 10;
+            Assert.IsTrue(_view.Press("line-delete"));
+            Assert.AreEqual(0, deleted);
+            Assert.AreEqual(Loc.Get("line.delete_confirm"), Text("line-delete"));
+            _now = 11;
+            _view.Press("line-delete");
+            Assert.AreEqual(1, deleted);
+        }
+
+        [Test]
+        public void LinePanelView_DeleteConfirmExpiresAfter3s()
+        {
+            _view.Show(Model(), Color.red);
+            int deleted = 0;
+            _view.DeleteConfirmed += () => deleted++;
+            _now = 10;
+            _view.Press("line-delete");
+            _now = 13.5;
+            _view.Press("line-delete");                 // süre doldu: yeniden onay ister
+            Assert.AreEqual(0, deleted);
+            Assert.AreEqual(Loc.Get("line.delete_confirm"), Text("line-delete"));
+        }
+
+        [Test]
+        public void LinePanelView_HeadwayButtons_RaiseStep()
+        {
+            _view.Show(Model(), Color.red);
+            int got = 0;
+            _view.HeadwayStepped += d => got += d;
+            _view.Press("line-headway-plus");
+            _view.Press("line-headway-minus");
+            _view.Press("line-headway-minus");
+            Assert.AreEqual(-1, got);
+        }
+
+        [Test]
+        public void LineList_ChipSelectsLine()
+        {
+            _view.RenderList(new[] { new LineChip(_line, TransitMode.Metro, Color.red), new LineChip(new LineId(7), TransitMode.Ferry, Color.blue) });
+            Assert.AreEqual(2, _root.Q("line-list").childCount);
+            LineId? got = null;
+            _view.LineSelected += id => got = id;
+            Assert.IsTrue(_view.Press("line-chip-7"));
+            Assert.AreEqual(7, got.Value.Value);
+        }
+
+        [Test]
+        public void LinePanelView_Hide_ClosesAndResetsConfirm()
+        {
+            _view.Show(Model(), Color.red);
+            _view.Press("line-delete");
+            _view.Hide();
+            Assert.IsFalse(_view.IsOpen);
+            _view.Show(Model(), Color.red);
+            Assert.AreEqual(Loc.Get("line.delete"), Text("line-delete"));
+        }
+    }
+}

@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+using Peron.Game;
+using Peron.Presentation;
+using Peron.Simulation;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Peron.UI
+{
+    public readonly struct LineChip
+    {
+        public LineId Id { get; }
+        public TransitMode Mode { get; }
+        public Color Color { get; }
+        public LineChip(LineId id, TransitMode mode, Color color) { Id = id; Mode = mode; Color = color; }
+    }
+
+    /// <summary>
+    /// Sol üstte hat listesi (renkli çipler), sağda kayarak açılan hat paneli: uzunluk, durak, araç, sefer sıklığı −/+,
+    /// iki tıklamalı silme (ikinci tıklama 3 sn içinde gelmeli).
+    /// </summary>
+    public sealed class LinePanelView : IDisposable
+    {
+        public const double DeleteConfirmSeconds = 3.0;
+
+        readonly VisualElement _root, _panel, _list, _color;
+        readonly Label _title, _kind, _length, _stops, _vehicles, _headway, _lengthLabel, _stopsLabel, _vehiclesLabel, _headwayLabel;
+        readonly Button _delete, _close;
+        readonly Dictionary<string, Action> _actions = new Dictionary<string, Action>();
+        readonly List<LineChip> _chips = new List<LineChip>();
+
+        LinePanelModel? _model;
+        double _armedAt = double.NegativeInfinity;
+
+        public Func<double> Clock { get; set; } = () => Time.unscaledTimeAsDouble;
+        public bool IsOpen { get; private set; }
+        public LineId? Shown => IsOpen && _model.HasValue ? _model.Value.Id : (LineId?)null;
+        public VisualElement[] PointerBlockers { get; }
+
+        public event Action<int> HeadwayStepped;
+        public event Action DeleteConfirmed;
+        public event Action Closed;
+        public event Action<LineId> LineSelected;
+
+        public LinePanelView(VisualElement root)
+        {
+            _root = root ?? throw new ArgumentNullException(nameof(root));
+            _panel = Q<VisualElement>("line-panel");
+            _list = Q<VisualElement>("line-list");
+            _color = Q<VisualElement>("line-color");
+            _title = Q<Label>("line-title");
+            _kind = Q<Label>("line-kind");
+            _length = Q<Label>("line-length");
+            _stops = Q<Label>("line-stops");
+            _vehicles = Q<Label>("line-vehicles");
+            _headway = Q<Label>("line-headway");
+            _lengthLabel = Q<Label>("line-length-label");
+            _stopsLabel = Q<Label>("line-stops-label");
+            _vehiclesLabel = Q<Label>("line-vehicles-label");
+            _headwayLabel = Q<Label>("line-headway-label");
+            _delete = Q<Button>("line-delete");
+            _close = Q<Button>("line-close");
+
+            Bind(Q<Button>("line-headway-minus"), () => HeadwayStepped?.Invoke(-1));
+            Bind(Q<Button>("line-headway-plus"), () => HeadwayStepped?.Invoke(+1));
+            Bind(_delete, OnDelete);
+            Bind(_close, () => { Hide(); Closed?.Invoke(); });
+
+            PointerBlockers = new[] { _panel, _list };
+            Loc.Changed += Refresh;
+            Refresh();
+        }
+
+        T Q<T>(string name) where T : VisualElement =>
+            _root.Q<T>(name) ?? throw new InvalidOperationException("LinePanel.uxml öğesi eksik: " + name);
+
+        void Bind(Button b, Action a)
+        {
+            _actions[b.name] = a;
+            string n = b.name;
+            b.clicked += () => Press(n);
+        }
+
+        public bool Press(string name)
+        {
+            if (!_actions.TryGetValue(name, out var a)) return false;
+            a();
+            return true;
+        }
+
+        public void Dispose() => Loc.Changed -= Refresh;
+
+        public void Show(LinePanelModel m, Color color)
+        {
+            bool sameLine = _model.HasValue && IsOpen && _model.Value.Id == m.Id;
+            _model = m;
+            _color.style.backgroundColor = color;
+            if (!sameLine) _armedAt = double.NegativeInfinity;
+            IsOpen = true;
+            _panel.RemoveFromClassList("line-panel--hidden");
+            Refresh();
+        }
+
+        public void Hide()
+        {
+            IsOpen = false;
+            _armedAt = double.NegativeInfinity;
+            _panel.AddToClassList("line-panel--hidden");
+            Refresh();
+        }
+
+        void OnDelete()
+        {
+            if (!IsOpen) return;
+            double now = Clock();
+            if (now - _armedAt <= DeleteConfirmSeconds)
+            {
+                _armedAt = double.NegativeInfinity;
+                DeleteConfirmed?.Invoke();
+            }
+            else _armedAt = now;
+            Refresh();
+        }
+
+        public void RenderList(IReadOnlyList<LineChip> chips)
+        {
+            _chips.Clear();
+            _chips.AddRange(chips);
+            foreach (var key in new List<string>(_actions.Keys))
+                if (key.StartsWith("line-chip-")) _actions.Remove(key);
+            _list.Clear();
+            foreach (var c in chips)
+            {
+                var b = new Button { name = "line-chip-" + c.Id.Value };
+                b.AddToClassList("btn");
+                b.AddToClassList("line-chip");
+                var dot = new VisualElement { pickingMode = PickingMode.Ignore };
+                dot.AddToClassList("line-chip-dot");
+                dot.style.backgroundColor = c.Color;
+                b.Add(dot);
+                b.Add(new Label { name = "chip-label", pickingMode = PickingMode.Ignore });
+                var id = c.Id;
+                Bind(b, () => LineSelected?.Invoke(id));
+                _list.Add(b);
+            }
+            Refresh();
+        }
+
+        void Refresh()
+        {
+            _lengthLabel.text = Loc.Get("line.length");
+            _stopsLabel.text = Loc.Get("line.stops");
+            _vehiclesLabel.text = Loc.Get("line.vehicles");
+            _headwayLabel.text = Loc.Get("line.headway");
+            _close.text = "×";
+            bool armed = Clock() - _armedAt <= DeleteConfirmSeconds;
+            _delete.text = Loc.Get(armed ? "line.delete_confirm" : "line.delete");
+            _delete.EnableInClassList("line-delete--armed", armed);
+
+            for (int i = 0; i < _chips.Count && i < _list.childCount; i++)
+            {
+                var label = _list[i].Q<Label>("chip-label");
+                if (label != null) label.text = Loc.Get(TextKeys.For(_chips[i].Mode)) + " " + (_chips[i].Id.Value + 1);
+            }
+
+            if (!_model.HasValue) return;
+            var m = _model.Value;
+            string lang = Loc.Language;
+            _title.text = Loc.Get("line.title", Loc.Get(TextKeys.For(m.Mode)));
+            _kind.text = Loc.Get(TextKeys.For(m.Elevation)) + (m.IsLoop ? " · " + Loc.Get("line.loop") : "");
+            _length.text = Loc.Get("line.km", Fmt.Decimal(m.LengthKm, lang));
+            _stops.text = Fmt.Count(m.StopCount, lang);
+            _vehicles.text = Fmt.Count(m.Vehicles, lang);
+            _headway.text = Loc.Get("line.minutes", Minutes(m.HeadwayMinutes, lang));
+        }
+
+        static string Minutes(double v, string lang) =>
+            Math.Abs(v - Math.Round(v)) < 1e-6 ? Fmt.Count((long)Math.Round(v), lang) : Fmt.Decimal(v, lang);
+
+        public bool BlocksScreenPoint(Vector2 screen)
+        {
+            var panel = _root.panel;
+            if (panel == null) return false;
+            var p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y));
+            if (IsOpen && _panel.worldBound.Contains(p)) return true;
+            foreach (var chip in _list.Children()) if (chip.worldBound.Contains(p)) return true;
+            return false;
+        }
+    }
+}
