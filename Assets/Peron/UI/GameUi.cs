@@ -18,6 +18,7 @@ namespace Peron.UI
     public sealed class GameUi : MonoBehaviour
     {
         GameSession _session;
+        readonly ModalGate _modal = new ModalGate();
         GameInput _input;
         UIDocument _doc;
 
@@ -79,7 +80,7 @@ namespace Peron.UI
             Settings.Back += () => Settings.Hide();
             UiScale.Bind(SettingsService.Current, catalog.Panel);
 
-            if (_input != null) _input.Suspended = () => Report.IsOpen || Pause.IsOpen;
+            if (_input != null) _input.Suspended = () => _modal.Blocks(Time.frameCount, Report.IsOpen || Pause.IsOpen);
             if (_input != null)
                 _input.PointerBlocked = p => Report.IsOpen || Hud.BlocksScreenPoint(p) || Lines.BlocksScreenPoint(p);
             Current = this;
@@ -125,7 +126,10 @@ namespace Peron.UI
             {
                 Report.Tick(Time.unscaledDeltaTime);
                 if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
+                {
                     Report.Close();
+                    _modal.MarkClosed(Time.frameCount);   // aynı tuş GameInput'ta taslağı açmasın/silmesin
+                }
                 return;
             }
             bool esc = kb != null && kb.escapeKey.wasPressedThisFrame;
@@ -135,6 +139,7 @@ namespace Peron.UI
                 {
                     if (Settings.Visible) Settings.Hide();
                     else Pause.Close();
+                    _modal.MarkClosed(Time.frameCount);
                 }
                 return;
             }

@@ -31,6 +31,7 @@ namespace Peron.Presentation
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             _unity = false;
             _table = null;
+            Warned.Clear();   // yeni metin kaynağı: eksikler yeniden bir kez uyarılsın
             Language = Normalize(language ?? Language);
         }
 
@@ -69,7 +70,11 @@ namespace Peron.Presentation
             }
             if (args == null || args.Length == 0) return raw;
             try { return string.Format(raw, args); }
-            catch (FormatException) { return raw; }
+            catch (FormatException)
+            {
+                if (Warned.Add("args:" + key)) Debug.LogWarning($"[Loc] eksik yer tutucu argümanı: {key} ({Language})");
+                return "⟦" + key + "⟧";
+            }
         }
 
         public static bool Has(string key) => Raw(key) != null;

@@ -48,6 +48,15 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void Loc_MissingArgument_ShowsMarkerAndWarnsOnce()
+        {
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("hud.date"));
+            Assert.AreEqual("⟦hud.date⟧", Loc.Get("hud.date", 3));
+            Assert.AreEqual("⟦hud.date⟧", Loc.Get("hud.date", 3));    // ikinci kez uyarı yok
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
         public void Loc_UnsupportedLanguage_FallsBackToTr()
         {
             Loc.SetLanguage("de");
