@@ -31,5 +31,15 @@ namespace Peron.Presentation.Tests
             Assert.IsNotNull(p.textSettings);
             Assert.AreSame(Resources.Load<FontAsset>("PeronUI/PeronFont"), p.textSettings.defaultFontAsset);
         }
+    
+        [Test]
+        public void Catalog_ReferencesHudTree()
+        {
+            UiSetup.EnsureUiAssets();
+            var c = Peron.UI.UiCatalog.Load();
+            Assert.IsNotNull(c);
+            Assert.IsNotNull(c.Panel);
+            Assert.IsNotNull(c.Hud);
+        }
     }
 }

@@ -20,6 +20,9 @@ namespace Peron.Presentation
         GameSession _session;
         bool _smokeFailed;
 
+        /// <summary>Oturum ve girdi kurulduktan sonra çağrılır; arayüz katmanı (Peron.UI) kendini buradan bağlar.</summary>
+        public static event Action<GameSession> SessionCreated;
+
         void Start()
         {
             var args = Environment.GetCommandLineArgs();
@@ -37,7 +40,7 @@ namespace Peron.Presentation
                 Loc.UseUnityLocalization();
                 _session = GameSession.Create(city);
                 _session.gameObject.AddComponent<GameInput>().Init(_session);
-                _session.gameObject.AddComponent<DebugHud>().Init(_session);
+                SessionCreated?.Invoke(_session);
             }
             catch (Exception e)
             {

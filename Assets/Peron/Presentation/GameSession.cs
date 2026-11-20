@@ -14,7 +14,7 @@ namespace Peron.Presentation
     /// </summary>
     public sealed class GameSession : MonoBehaviour
     {
-        public const float HeatmapY = 1.6f, HeatmapFadeSeconds = 0.2f, MessageSeconds = 3f;
+        public const float HeatmapY = 1.6f, HeatmapFadeSeconds = 0.2f;
 
         readonly Dictionary<int, LineVisual> _lineVisuals = new Dictionary<int, LineVisual>();
         readonly Dictionary<int, StationVisual> _stationVisuals = new Dictionary<int, StationVisual>();
@@ -40,10 +40,8 @@ namespace Peron.Presentation
         public WorldStyle Style { get; private set; }
         public HeatmapMode Heatmap { get; private set; }
         public Rect CityBounds { get; private set; }
-        /// <summary>Son bildirimin strings.csv anahtarı ve argümanları (metin gösterimde Loc ile çözülür).</summary>
-        public string MessageKey { get; private set; }
-        public object[] MessageArgs { get; private set; }
-        public float MessageUntil { get; private set; }
+        /// <summary>Bildirimler: strings.csv anahtarı + argüman; metin gösterimde Loc ile çözülür.</summary>
+        public ToastQueue Toasts { get; } = new ToastQueue();
 
         public static GameSession Create(string cityId)
         {
@@ -102,9 +100,7 @@ namespace Peron.Presentation
 
         public void Notify(string key, params object[] args)
         {
-            MessageKey = key;
-            MessageArgs = args;
-            MessageUntil = Time.unscaledTime + MessageSeconds;
+            Toasts.Push(key, args, Time.unscaledTimeAsDouble);
         }
 
         public void SyncVisuals()

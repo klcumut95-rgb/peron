@@ -52,8 +52,28 @@ namespace Peron.EditorTools
             panel.textSettings = text;
             panel.clearColor = false;
             EditorUtility.SetDirty(panel);
+
+            string catPath = Dir + "/UiCatalog.asset";
+            var cat = AssetDatabase.LoadAssetAtPath<Peron.UI.UiCatalog>(catPath);
+            if (cat == null)
+            {
+                cat = ScriptableObject.CreateInstance<Peron.UI.UiCatalog>();
+                AssetDatabase.CreateAsset(cat, catPath);
+            }
+            cat.Panel = panel;
+            cat.Hud = Tree("Hud");
+            cat.LinePanel = Tree("LinePanel");
+            cat.YearReport = Tree("YearReport");
+            cat.MainMenu = Tree("MainMenu");
+            cat.PauseMenu = Tree("PauseMenu");
+            cat.Settings = Tree("Settings");
+            cat.Credits = Tree("Credits");
+            EditorUtility.SetDirty(cat);
             AssetDatabase.SaveAssets();
         }
+
+        public const string UiDir = "Assets/Peron/UI";
+        static VisualTreeAsset Tree(string name) => AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UiDir + "/" + name + ".uxml");
 
         static FontAsset EnsureFont(string name, string ttf)
         {
