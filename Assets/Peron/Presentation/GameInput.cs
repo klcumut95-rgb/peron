@@ -121,6 +121,9 @@ namespace Peron.Presentation
         /// <summary>True iken harita girdisi tamamen yok sayılır (ör. kalıcı pencere açıkken).</summary>
         public Func<bool> Suspended { get; set; }
 
+        /// <summary>Taslak hat olarak açıldı (henüz araçsız).</summary>
+        public event Action<LineId> LineBuilt;
+
         /// <summary>Çizim yokken haritadaki depo binasına tıklandı.</summary>
         public event Action<DepotId> DepotClicked;
 
@@ -161,7 +164,13 @@ namespace Peron.Presentation
 
         void Commit()
         {
-            var result = _session.Editor.Commit(out _);
+            var result = _session.Editor.Commit(out var id);
+            if (result == CommitResult.Built)
+            {
+                _session.Notify(TextKeys.BuiltNeedsVehicles);
+                LineBuilt?.Invoke(id);
+                return;
+            }
             var issue = _session.Editor.PreviewIssue;
             _session.Notify(result == CommitResult.Geography ? TextKeys.For(issue) : TextKeys.For(result));
         }

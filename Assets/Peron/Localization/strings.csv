@@ -112,3 +112,28 @@ fleet.not_idle,Yeterli araç yok,Not enough vehicles,
 fleet.wrong_mode,Bu depo bu hattın türüne ait değil,This depot belongs to another mode,
 fleet.not_served,Hat bu depodan geçmiyor,The line doesn't pass this depot,
 fleet.invalid_count,Geçersiz adet,Invalid quantity,
+commit.built_needs_vehicles,Hat açıldı — araç ata,Line opened — assign vehicles,
+depot.title,{0} deposu {1},{0} depot {1},0=tür 1=depo no
+depot.count,{0}/{1} araç,{0}/{1} vehicles,0=araç 1=kapasite
+depot.level,Boyut {0}/{1},Size {0}/{1},0=seviye 1=en büyük
+depot.upgrade,Depoyu büyüt · {0},Expand depot · {0},0=para
+depot.remove,Depoyu kaldır,Remove depot,
+depot.lines,Bu depodan geçen hatlar,Lines through this depot,
+depot.no_lines,Bu depodan geçen hat yok,No lines pass this depot,
+depot.models,Araç modelleri,Vehicle models,
+depot.model_stats,{0} kişi · {1} km/sa · {2}/gün,{0} riders · {1} km/h · {2}/day,0=kapasite 1=hız 2=günlük gider
+depot.idle,Boşta: {0},Idle: {0},0=sayı
+depot.buy,Al · {0},Buy · {0},0=para
+depot.sell,Sat,Sell,
+depot.built,Depo kuruldu,Depot built,
+depot.upgraded,Depo büyütüldü,Depot expanded,
+depot.removed,Depo kaldırıldı,Depot removed,
+fleet.bought,{0} alındı,{0} bought,0=model
+fleet.sold,{0} satıldı,{0} sold,0=model
+line.speed,Hız,Speed,
+line.km_h,{0} km/sa,{0} km/h,0=hız
+line.headway_target,Hedef {0} · şu an {1},Target {0} · now {1},0=hedef 1=gerçekleşen
+line.no_vehicles,Araç yok — yolcu taşımıyor,No vehicles — carrying no riders,
+line.open_depot,Depo {0}: araç ata,Depot {0}: assign vehicles,0=depo no
+line.build_depot_at,Depo kur: {0}. durak,Build depot: stop {0},0=durak sırası
+line.headway_limited,{0}: araç yetersiz — sefer aralığı {1},{0}: not enough vehicles — headway {1},0=hat 1=line.minutes

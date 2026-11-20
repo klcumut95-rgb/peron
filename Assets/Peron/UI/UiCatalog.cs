@@ -11,6 +11,7 @@ namespace Peron.UI
         public PanelSettings Panel;
         public VisualTreeAsset Hud;
         public VisualTreeAsset LinePanel;
+        public VisualTreeAsset DepotPanel;
         public VisualTreeAsset YearReport;
         public VisualTreeAsset MainMenu;
         public VisualTreeAsset PauseMenu;

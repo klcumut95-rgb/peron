@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections;
 using System.IO;
@@ -92,7 +93,8 @@ namespace Peron.Presentation
 
             long riders = s.State.LastRiders.TotalDailyRiders;
             int lines = s.Network.Lines.Count;
-            string summary = $"riders={riders} lines={lines}/{expected} days={s.State.Day} frame_ms={frameMs:0.0}";
+            int vehicles = s.Network.Lines.Sum(l => s.Network.Fleet.Service(l.Id).Vehicles);
+            string summary = $"riders={riders} lines={lines}/{expected} vehicles={vehicles} depots={s.Network.Fleet.Depots.Count} days={s.State.Day} frame_ms={frameMs:0.0}";
             if (_smokeFailed) yield break;
             if (riders > 0 && lines == expected)
             {
@@ -115,8 +117,14 @@ namespace Peron.Presentation
             s.Editor.Click(a, 1);
             s.Editor.Click(b, 1);
             var issue = s.Editor.PreviewIssue;
-            var result = s.Editor.Commit(out _);
-            if (result == CommitResult.Built) return true;
+            var result = s.Editor.Commit(out var id);
+            if (result == CommitResult.Built)
+            {
+                // Hat araçsız açılır; oyuncunun yapacağı gibi ilk durağa depo kurup araç ata.
+                try { SmokeTest.Equip(s.Network, s.Treasury, id, 4); }
+                catch (InvalidOperationException ex) { Fail($"{mode} hattına araç verilemedi: {ex.Message}"); return false; }
+                return true;
+            }
             Fail($"{mode} hattı kurulamadı: {result} {issue}");
             return false;
         }

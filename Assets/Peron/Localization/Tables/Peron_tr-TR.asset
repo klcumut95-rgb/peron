@@ -470,6 +470,106 @@ MonoBehaviour:
     m_Localized: "Ge\xE7ersiz adet"
     m_Metadata:
       m_Items: []
+  - m_Id: 309669328949248
+    m_Localized: "Hat a\xE7\u0131ld\u0131 \u2014 ara\xE7 ata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086592
+    m_Localized: '{0} deposu {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086593
+    m_Localized: "{0}/{1} ara\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086594
+    m_Localized: Boyut {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086595
+    m_Localized: "Depoyu b\xFCy\xFCt \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086596
+    m_Localized: "Depoyu kald\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086597
+    m_Localized: "Bu depodan ge\xE7en hatlar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086598
+    m_Localized: "Bu depodan ge\xE7en hat yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086599
+    m_Localized: "Ara\xE7 modelleri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086600
+    m_Localized: "{0} ki\u015Fi \xB7 {1} km/sa \xB7 {2}/g\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086601
+    m_Localized: "Bo\u015Fta: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086602
+    m_Localized: "Al \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086603
+    m_Localized: Sat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086604
+    m_Localized: Depo kuruldu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086605
+    m_Localized: "Depo b\xFCy\xFCt\xFCld\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086606
+    m_Localized: "Depo kald\u0131r\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086607
+    m_Localized: "{0} al\u0131nd\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086608
+    m_Localized: "{0} sat\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086609
+    m_Localized: "H\u0131z"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086610
+    m_Localized: '{0} km/sa'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086611
+    m_Localized: "Hedef {0} \xB7 \u015Fu an {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086612
+    m_Localized: "Ara\xE7 yok \u2014 yolcu ta\u015F\u0131m\u0131yor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086613
+    m_Localized: "Depo {0}: ara\xE7 ata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086614
+    m_Localized: 'Depo kur: {0}. durak'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086615
+    m_Localized: "{0}: ara\xE7 yetersiz \u2014 sefer aral\u0131\u011F\u0131 {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

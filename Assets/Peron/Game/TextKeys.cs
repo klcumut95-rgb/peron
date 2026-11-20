@@ -11,9 +11,20 @@ namespace Peron.Game
         public const string ModeSelected = "msg.mode_selected";
         public const string HeadwaySet = "msg.headway_set";
         public const string LanguageChanged = "msg.language_changed";
+        public const string BuiltNeedsVehicles = "commit.built_needs_vehicles";
+        public const string DepotBuilt = "depot.built";
+        public const string DepotUpgraded = "depot.upgraded";
+        public const string DepotRemoved = "depot.removed";
+        public const string VehicleBought = "fleet.bought";
+        public const string VehicleSold = "fleet.sold";
+        public const string HeadwayLimited = "line.headway_limited";
 
         /// <summary>Kodda doğrudan kullanılan sabit anahtarlar (katalog testi hepsinin var olduğunu denetler).</summary>
-        public static readonly string[] Fixed = { LineRemoved, NoLineHere, ModeSelected, HeadwaySet, LanguageChanged };
+        public static readonly string[] Fixed =
+        {
+            LineRemoved, NoLineHere, ModeSelected, HeadwaySet, LanguageChanged, BuiltNeedsVehicles, DepotBuilt, DepotUpgraded,
+            DepotRemoved, VehicleBought, VehicleSold, HeadwayLimited,
+        };
 
         public static string For(CommitResult r) => "commit." + Snake(r.ToString());
         public static string For(GeographyIssue g) => "geo." + Snake(g.ToString());

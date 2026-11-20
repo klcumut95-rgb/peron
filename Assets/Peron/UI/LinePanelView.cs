@@ -24,8 +24,9 @@ namespace Peron.UI
     {
         public const double DeleteConfirmSeconds = 3.0;
 
-        readonly VisualElement _root, _panel, _list, _color;
-        readonly Label _title, _kind, _length, _stops, _vehicles, _headway, _lengthLabel, _stopsLabel, _vehiclesLabel, _headwayLabel;
+        readonly VisualElement _root, _panel, _list, _color, _depots;
+        readonly Label _title, _kind, _length, _stops, _vehicles, _headway, _lengthLabel, _stopsLabel, _vehiclesLabel, _headwayLabel,
+            _speed, _speedLabel, _fleet, _noVehicles;
         readonly Button _delete, _close;
         readonly Dictionary<string, Action> _actions = new Dictionary<string, Action>();
         readonly List<LineChip> _chips = new List<LineChip>();
@@ -42,6 +43,8 @@ namespace Peron.UI
         public event Action DeleteConfirmed;
         public event Action Closed;
         public event Action<LineId> LineSelected;
+        public event Action<DepotId> DepotOpenRequested;
+        public event Action<StationId> DepotBuildRequested;
 
         public LinePanelView(VisualElement root)
         {
@@ -59,6 +62,11 @@ namespace Peron.UI
             _stopsLabel = Q<Label>("line-stops-label");
             _vehiclesLabel = Q<Label>("line-vehicles-label");
             _headwayLabel = Q<Label>("line-headway-label");
+            _speed = Q<Label>("line-speed");
+            _speedLabel = Q<Label>("line-speed-label");
+            _fleet = Q<Label>("line-fleet");
+            _noVehicles = Q<Label>("line-no-vehicles");
+            _depots = Q<VisualElement>("line-depots");
             _delete = Q<Button>("line-delete");
             _close = Q<Button>("line-close");
 
@@ -108,7 +116,41 @@ namespace Peron.UI
             if (!sameLine) _armedAt = double.NegativeInfinity;
             IsOpen = true;
             _panel.RemoveFromClassList("line-panel--hidden");
+            RebuildDepotButtons(m);
             Refresh();
+        }
+
+        /// <summary>Araç gelmesi için: servis eden depo varsa "depoyu aç", yoksa her durak için "depo kur".</summary>
+        void RebuildDepotButtons(LinePanelModel m)
+        {
+            foreach (var key in new List<string>(_actions.Keys))
+                if (key.StartsWith("line-depot-")) _actions.Remove(key);
+            _depots.Clear();
+            if (m.HasServingDepot)
+            {
+                foreach (var d in m.ServingDepots)
+                {
+                    var b = new Button { name = "line-depot-open-" + d.Value };
+                    b.AddToClassList("btn");
+                    b.AddToClassList("line-depot-btn");
+                    var id = d;
+                    Bind(b, () => DepotOpenRequested?.Invoke(id));
+                    _depots.Add(b);
+                }
+            }
+            else
+            {
+                foreach (var s in m.DepotCandidates)
+                {
+                    var b = new Button { name = "line-depot-build-" + s.Value };
+                    b.AddToClassList("btn");
+                    b.AddToClassList("line-depot-btn");
+                    var id = s;
+                    Bind(b, () => DepotBuildRequested?.Invoke(id));
+                    _depots.Add(b);
+                }
+            }
+            _root.Query<Button>().ForEach(x => x.focusable = false);
         }
 
         public void Hide()
@@ -163,6 +205,7 @@ namespace Peron.UI
             _stopsLabel.text = Loc.Get("line.stops");
             _vehiclesLabel.text = Loc.Get("line.vehicles");
             _headwayLabel.text = Loc.Get("line.headway");
+            _speedLabel.text = Loc.Get("line.speed");
             _close.text = "×";
             bool armed = Clock() - _armedAt <= DeleteConfirmSeconds;
             _delete.text = Loc.Get(armed ? "line.delete_confirm" : "line.delete");
@@ -182,7 +225,29 @@ namespace Peron.UI
             _length.text = Loc.Get("line.km", Fmt.Decimal(m.LengthKm, lang));
             _stops.text = Fmt.Count(m.StopCount, lang);
             _vehicles.text = Fmt.Count(m.Vehicles, lang);
-            _headway.text = Loc.Get("line.minutes", Minutes(m.TargetHeadway, lang));
+            _speed.text = m.Running ? Loc.Get("line.km_h", Fmt.Count((long)Math.Round(m.SpeedKmh), lang)) : "—";
+            var parts = new List<string>();
+            foreach (var (modelId, count) in m.Models)
+                parts.Add(Loc.Get(VehicleCatalog.Get(modelId).NameKey) + " × " + Fmt.Count(count, lang));
+            _fleet.text = parts.Count > 0 ? string.Join(" · ", parts) : "";
+            _fleet.style.display = parts.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            _noVehicles.text = Loc.Get("line.no_vehicles");
+            _noVehicles.style.display = m.Running ? DisplayStyle.None : DisplayStyle.Flex;
+            string target = Loc.Get("line.minutes", Minutes(m.TargetHeadway, lang));
+            _headway.text = m.HeadwayLimitedByFleet
+                ? Loc.Get("line.headway_target", target, Loc.Get("line.minutes", Minutes(Math.Round(m.EffectiveHeadway), lang)))
+                : target;
+            var stops = m.DepotCandidates;
+            for (int i = 0; i < stops.Count; i++)
+            {
+                var b = _depots.Q<Button>("line-depot-build-" + stops[i].Value);
+                if (b != null) b.text = Loc.Get("line.build_depot_at", i + 1);
+            }
+            foreach (var d in m.ServingDepots)
+            {
+                var b = _depots.Q<Button>("line-depot-open-" + d.Value);
+                if (b != null) b.text = Loc.Get("line.open_depot", d.Value + 1);
+            }
         }
 
         static string Minutes(double v, string lang) =>

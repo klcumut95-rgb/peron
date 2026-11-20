@@ -467,6 +467,106 @@ MonoBehaviour:
     m_Key: fleet.invalid_count
     m_Metadata:
       m_Items: []
+  - m_Id: 309669328949248
+    m_Key: commit.built_needs_vehicles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086592
+    m_Key: depot.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086593
+    m_Key: depot.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086594
+    m_Key: depot.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086595
+    m_Key: depot.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086596
+    m_Key: depot.remove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086597
+    m_Key: depot.lines
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086598
+    m_Key: depot.no_lines
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086599
+    m_Key: depot.models
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086600
+    m_Key: depot.model_stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086601
+    m_Key: depot.idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086602
+    m_Key: depot.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086603
+    m_Key: depot.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086604
+    m_Key: depot.built
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086605
+    m_Key: depot.upgraded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086606
+    m_Key: depot.removed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086607
+    m_Key: fleet.bought
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086608
+    m_Key: fleet.sold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086609
+    m_Key: line.speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086610
+    m_Key: line.km_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086611
+    m_Key: line.headway_target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086612
+    m_Key: line.no_vehicles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086613
+    m_Key: line.open_depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086614
+    m_Key: line.build_depot_at
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086615
+    m_Key: line.headway_limited
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

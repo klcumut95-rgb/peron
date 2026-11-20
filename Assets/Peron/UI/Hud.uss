@@ -7,7 +7,7 @@
 .top-bar { flex-direction: row; justify-content: space-between; align-items: flex-start; }
 .stats { flex-direction: row; }
 .stat { margin-right: 28px; justify-content: flex-end; min-width: 120px; }
-.stat:last-child { margin-right: 0; }
+.stat--last { margin-right: 0; }
 .value--small { font-size: 17px; }
 /* max-width olmadan ellipsis hiç devreye girmez: çok büyük/negatif bütçe %125 ölçekte satırı sağdaki kontrollere iterdi. */
 #hud-budget { min-width: 200px; max-width: 260px; white-space: nowrap; -unity-text-overflow-position: end; text-overflow: ellipsis; overflow: hidden; }
@@ -22,9 +22,9 @@
     align-items: flex-end;
     width: 520px;
 }
-/* Hat paneli (sağda 20 + 340 px) açıkken bildirimler arkasında kalmasın. */
+/* Hat paneli (sağda 20 + 380 px) açıkken bildirimler arkasında kalmasın. */
 .toasts--beside-panel {
-    right: 380px;
+    right: 420px;
 }
 .toast-item {
     background-color: var(--c-ink);

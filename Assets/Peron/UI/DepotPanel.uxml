@@ -1,0 +1,28 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="DepotPanel.uss" />
+    <ui:VisualElement name="depot-root" class="depot-root" picking-mode="Ignore">
+        <ui:VisualElement name="depot-panel" class="panel depot-panel depot-panel--hidden">
+            <ui:VisualElement class="row depot-head">
+                <ui:VisualElement name="depot-color" class="depot-color" />
+                <ui:Label name="depot-title" class="value" />
+                <ui:Button name="depot-close" class="btn depot-close" />
+            </ui:VisualElement>
+            <ui:VisualElement class="row depot-summary">
+                <ui:Label name="depot-count" class="value value--small" />
+                <ui:Label name="depot-level" class="label depot-level" />
+            </ui:VisualElement>
+            <ui:VisualElement name="depot-fill" class="depot-fill">
+                <ui:VisualElement name="depot-fill-bar" class="depot-fill-bar" />
+            </ui:VisualElement>
+            <ui:Label name="depot-lines-label" class="label depot-section" />
+            <ui:VisualElement name="depot-lines" class="depot-lines" />
+            <ui:Label name="depot-models-label" class="label depot-section" />
+            <ui:VisualElement name="depot-models" class="depot-models" />
+            <ui:VisualElement class="row depot-actions">
+                <ui:Button name="depot-upgrade" class="btn depot-upgrade" />
+                <ui:Button name="depot-remove" class="btn depot-remove" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

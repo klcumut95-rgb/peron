@@ -1,0 +1,45 @@
+.depot-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+/* Sol üstte, hat çiplerinin sağında; hat paneli sağda kaldığı için ikisi birlikte açık durabilir. */
+.depot-panel {
+    position: absolute;
+    left: 196px; top: 104px;
+    width: 400px;
+    max-height: 80%;
+    opacity: 1;
+    translate: 0 0;
+    transition-property: opacity, translate;
+    transition-duration: 260ms;
+    transition-timing-function: ease-out-cubic;
+}
+.depot-panel--hidden { opacity: 0; translate: -440px 0; }
+.row { flex-direction: row; align-items: center; }
+.depot-head { justify-content: space-between; }
+.depot-color { width: 18px; height: 18px; margin-right: 10px; border-top-left-radius: 4px; border-top-right-radius: 4px; border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; }
+#depot-title { flex-grow: 1; }
+.depot-close { min-width: 36px; }
+.depot-summary { justify-content: space-between; margin-top: 6px; }
+.depot-fill { height: 6px; margin: 6px 0 4px 0; background-color: rgba(46, 48, 71, 0.12); border-top-left-radius: 3px; border-top-right-radius: 3px; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; }
+.depot-fill-bar { height: 6px; width: 0; background-color: var(--c-accent); border-top-left-radius: 3px; border-top-right-radius: 3px; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; }
+.depot-fill-bar--full { background-color: var(--c-error); }
+.depot-section { margin-top: 10px; margin-bottom: 2px; }
+
+.depot-line { margin-bottom: 4px; }
+.depot-line-name { -unity-font-style: bold; font-size: 15px; }
+.depot-line-model { flex-direction: row; align-items: center; justify-content: space-between; }
+.depot-line-model-text { font-size: 15px; flex-grow: 1; }
+.depot-step { min-width: 34px; padding: 2px 6px; font-size: 18px; }
+
+.depot-model { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.depot-model-info { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 6px; }
+.depot-model-name { -unity-font-style: bold; font-size: 15px; }
+.depot-model-stats { color: var(--c-ink-soft); font-size: 13px; white-space: normal; }
+.depot-model-idle { color: var(--c-ink-soft); font-size: 13px; }
+.depot-buy { flex-shrink: 0; font-size: 15px; }
+.depot-sell { flex-shrink: 0; min-width: 52px; font-size: 15px; }
+
+.depot-actions { justify-content: space-between; margin-top: 10px; }
+.depot-remove { color: var(--c-error); }

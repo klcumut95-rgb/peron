@@ -200,6 +200,8 @@ namespace Peron.Presentation
             return found;
         }
 
+        public int DepotVisualCount => _depotVisuals.Count;
+
         /// <summary>İmlecin altındaki depo binası (kutu alanı radius kadar genişletilmiş; en yakın merkez kazanır).</summary>
         public bool TryFindDepot(Float2 p, double radius, out DepotId depot)
         {

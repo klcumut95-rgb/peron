@@ -470,6 +470,106 @@ MonoBehaviour:
     m_Localized: Invalid quantity
     m_Metadata:
       m_Items: []
+  - m_Id: 309669328949248
+    m_Localized: "Line opened \u2014 assign vehicles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086592
+    m_Localized: '{0} depot {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086593
+    m_Localized: '{0}/{1} vehicles'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086594
+    m_Localized: Size {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086595
+    m_Localized: "Expand depot \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086596
+    m_Localized: Remove depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086597
+    m_Localized: Lines through this depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086598
+    m_Localized: No lines pass this depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086599
+    m_Localized: Vehicle models
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086600
+    m_Localized: "{0} riders \xB7 {1} km/h \xB7 {2}/day"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086601
+    m_Localized: 'Idle: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086602
+    m_Localized: "Buy \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086603
+    m_Localized: Sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086604
+    m_Localized: Depot built
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086605
+    m_Localized: Depot expanded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086606
+    m_Localized: Depot removed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086607
+    m_Localized: '{0} bought'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086608
+    m_Localized: '{0} sold'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086609
+    m_Localized: Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086610
+    m_Localized: '{0} km/h'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086611
+    m_Localized: "Target {0} \xB7 now {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086612
+    m_Localized: "No vehicles \u2014 carrying no riders"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086613
+    m_Localized: 'Depot {0}: assign vehicles'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086614
+    m_Localized: 'Build depot: stop {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086615
+    m_Localized: "{0}: not enough vehicles \u2014 headway {1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

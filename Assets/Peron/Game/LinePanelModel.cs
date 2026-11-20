@@ -28,20 +28,22 @@ namespace Peron.Game
         public double EffectiveHeadway { get; }
         /// <summary>Hattaki modeller ve sayıları, katalog (Tier) sırasıyla.</summary>
         public IReadOnlyList<(string modelId, int count)> Models { get; }
+        /// <summary>Hattın duraklarındaki aynı türde depolar.</summary>
+        public IReadOnlyList<DepotId> ServingDepots { get; }
         /// <summary>Hattın duraklarında aynı türde en az bir depo var mı.</summary>
-        public bool HasServingDepot { get; }
+        public bool HasServingDepot => ServingDepots.Count > 0;
         /// <summary>Depo kurulabilecek duraklar: hattın benzersiz durakları, sırasıyla.</summary>
         public IReadOnlyList<StationId> DepotCandidates { get; }
         public bool HeadwayLimitedByFleet => Running && EffectiveHeadway > TargetHeadway + Eps;
 
-        LinePanelModel(Line line, bool loop, LineService service, IReadOnlyList<(string, int)> models, bool hasDepot)
+        LinePanelModel(Line line, bool loop, LineService service, IReadOnlyList<(string, int)> models, IReadOnlyList<DepotId> depots)
         {
             Id = line.Id; Mode = line.Mode; Elevation = line.Elevation; LengthKm = line.LengthMeters / 1000.0;
             IsLoop = loop;
             StopCount = loop ? line.Stops.Count - 1 : line.Stops.Count;
             Vehicles = service.Vehicles; SpeedKmh = service.SpeedKmh;
             TargetHeadway = line.TargetHeadwayMinutes; EffectiveHeadway = service.HeadwayMinutes;
-            Models = models; HasServingDepot = hasDepot;
+            Models = models; ServingDepots = depots;
             DepotCandidates = line.Stops.Distinct().ToList();
         }
 
@@ -56,7 +58,7 @@ namespace Peron.Game
                 .Where(s => service.Models.ContainsKey(s.Id))
                 .Select(s => (s.Id, service.Models[s.Id]))
                 .ToList();
-            return new LinePanelModel(line, loop, service, models, net.Fleet.DepotsServing(line.Id).Any());
+            return new LinePanelModel(line, loop, service, models, net.Fleet.DepotsServing(line.Id).ToList());
         }
 
         /// <summary>Bir basamak sık (-1) ya da seyrek (+1); uçlarda değer aynı kalır. Hedef serbesttir: filo yetmezse
