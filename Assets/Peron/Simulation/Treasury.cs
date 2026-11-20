@@ -5,7 +5,7 @@ namespace Peron.Simulation
     /// <summary>Oyuncunun bütçesi (tam ₺).</summary>
     public sealed class Treasury
     {
-        public const long DefaultStartingBalance = 20_000_000_000;
+        public const long DefaultStartingBalance = 50_000_000_000;
 
         public long Balance { get; private set; }
 

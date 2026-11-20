@@ -104,7 +104,12 @@ namespace Peron.Presentation
             if (_elev3.WasPressedThisFrame()) SetElevation(Elevation.Underground);
             if (_delete.WasPressedThisFrame() && rig.ScreenToGround(_point.ReadValue<Vector2>(), out var at)
                 && _session.TryFindStation(new Float2(at.x, at.y), rig.SnapRadiusMeters(), out var station))
-                _session.Notify(editor.RemoveLatestLineAt(station) ? TextKeys.LineRemoved : TextKeys.NoLineHere);
+            {
+                if (editor.RemoveLatestLineAt(station, out var refund))
+                    _session.Notify(TextKeys.LineRemoved, Fmt.Count(refund, Loc.Language));
+                else
+                    _session.Notify(TextKeys.NoLineHere);
+            }
 
             // Oturum
             if (_pause.WasPressedThisFrame()) TogglePause();

@@ -10,6 +10,8 @@ namespace Peron.Simulation
         public IReadOnlyList<StationId> Stops { get; }
         /// <summary>Oyuncunun hedef sefer aralığı; gerçekleşen aralık filoya bağlıdır (Fleet.Service).</summary>
         public double TargetHeadwayMinutes { get; internal set; }
+        /// <summary>Hat açılırken ödenen inşaat parası; ödemesiz eklenen hatlarda 0. İade bunun üzerinden hesaplanır.</summary>
+        public long PaidCost { get; internal set; }
         public double LengthMeters { get; }
 
         internal Line(LineId id, TransitMode mode, Elevation elevation, IReadOnlyList<StationId> stops,

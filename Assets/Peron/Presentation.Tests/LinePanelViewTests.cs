@@ -84,7 +84,7 @@ namespace Peron.Presentation.Tests
             Assert.AreEqual(Loc.Get("line.delete_confirm"), Text("line-delete"));
             _now = 13.5;
             _view.Tick();                               // süre doldu: buton kendiliğinden "Sil"e döner
-            Assert.AreEqual(Loc.Get("line.delete"), Text("line-delete"));
+            Assert.AreEqual(Loc.Get("line.delete", "0"), Text("line-delete"));
         }
 
         [Test]
@@ -141,7 +141,7 @@ namespace Peron.Presentation.Tests
             _view.Hide();
             Assert.IsFalse(_view.IsOpen);
             _view.Show(Model(), Color.red);
-            Assert.AreEqual(Loc.Get("line.delete"), Text("line-delete"));
+            Assert.AreEqual(Loc.Get("line.delete", "0"), Text("line-delete"));
         }
 
         [Test]
@@ -196,6 +196,20 @@ namespace Peron.Presentation.Tests
             _view.Show(Model(), Color.red);
             // 5 dk, 4 Poyraz: 18·60/5·1500·2 = 648.000
             Assert.AreEqual("Kapasite: 648.000 yolcu/gün", Text("line-capacity"));
+        }
+
+        [Test]
+        public void LinePanelView_DeleteShowsRefund()
+        {
+            var a = _net.AddStation(new Float2(0, 9000));
+            var b = _net.AddStation(new Float2(3000, 9000));
+            Assert.IsTrue(Construction.TryBuildLine(_net, new Treasury(100_000_000_000), TransitMode.Metro,
+                Elevation.Underground, new[] { a, b }, 2, out var id));
+            long refund = _net.GetLine(id).PaidCost * 70 / 100;
+            _view.Show(LinePanelModel.From(_net.GetLine(id), _net), Color.red);
+            Assert.AreEqual("Hattı kaldır · +" + Fmt.Count(refund, "tr") + " ₺", Text("line-delete"));
+            _view.Press("line-delete");
+            Assert.AreEqual(Loc.Get("line.delete_confirm"), Text("line-delete"));
         }
     }
 }

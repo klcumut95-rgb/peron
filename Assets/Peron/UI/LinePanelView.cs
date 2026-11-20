@@ -209,7 +209,8 @@ namespace Peron.UI
             _speedLabel.text = Loc.Get("line.speed");
             _close.text = "×";
             bool armed = Clock() - _armedAt <= DeleteConfirmSeconds;
-            _delete.text = Loc.Get(armed ? "line.delete_confirm" : "line.delete");
+            _delete.text = armed ? Loc.Get("line.delete_confirm")
+                : Loc.Get("line.delete", Fmt.Count(_model.HasValue ? _model.Value.Refund : 0, Loc.Language));
             _delete.EnableInClassList("line-delete--armed", armed);
 
             for (int i = 0; i < _chips.Count && i < _list.childCount; i++)
