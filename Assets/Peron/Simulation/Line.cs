@@ -8,15 +8,15 @@ namespace Peron.Simulation
         public TransitMode Mode { get; }
         public Elevation Elevation { get; }
         public IReadOnlyList<StationId> Stops { get; }
-        public double HeadwayMinutes { get; internal set; }
-        public int Vehicles { get; }
+        /// <summary>Oyuncunun hedef sefer aralığı; gerçekleşen aralık filoya bağlıdır (Fleet.Service).</summary>
+        public double TargetHeadwayMinutes { get; internal set; }
         public double LengthMeters { get; }
 
         internal Line(LineId id, TransitMode mode, Elevation elevation, IReadOnlyList<StationId> stops,
-            double headwayMinutes, int vehicles, double lengthMeters)
+            double targetHeadwayMinutes, double lengthMeters)
         {
             Id = id; Mode = mode; Elevation = elevation; Stops = stops;
-            HeadwayMinutes = headwayMinutes; Vehicles = vehicles; LengthMeters = lengthMeters;
+            TargetHeadwayMinutes = targetHeadwayMinutes; LengthMeters = lengthMeters;
         }
     }
 }

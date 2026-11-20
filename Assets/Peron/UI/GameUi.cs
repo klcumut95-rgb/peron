@@ -24,6 +24,8 @@ namespace Peron.UI
 
         public HudView Hud { get; private set; }
         public LinePanelView Lines { get; private set; }
+        public DepotPanelView Depot { get; private set; }
+        readonly HashSet<int> _limitedWarned = new HashSet<int>();
         public YearReportView Report { get; private set; }
         public PauseMenuView Pause { get; private set; }
         public SettingsView Settings { get; private set; }
@@ -61,6 +63,31 @@ namespace Peron.UI
             Lines.LineSelected += ShowLine;
             Lines.HeadwayStepped += StepHeadway;
             Lines.DeleteConfirmed += DeleteShownLine;
+            Lines.DepotOpenRequested += ShowDepot;
+            Lines.DepotBuildRequested += BuildDepotForShownLine;
+
+            var depot = catalog.DepotPanel.Instantiate();
+            depot.pickingMode = PickingMode.Ignore;
+            depot.style.position = Position.Absolute;
+            depot.style.left = 0; depot.style.top = 0; depot.style.right = 0; depot.style.bottom = 0;
+            _doc.rootVisualElement.Add(depot);
+            Depot = new DepotPanelView(depot);
+            Depot.Buy += (model, count) => OnFleet((f, d) => f.Buy(d, model, count, _session.Treasury),
+                TextKeys.VehicleBought, Loc.Get(VehicleCatalog.Get(model).NameKey) + " × " + count);
+            Depot.Sell += model => OnFleet((f, d) => f.Sell(d, model, 1, _session.Treasury),
+                TextKeys.VehicleSold, Loc.Get(VehicleCatalog.Get(model).NameKey));
+            Depot.Assign += (line, model, delta) => OnFleet((f, d) => f.Assign(d, line, model, delta), null);
+            Depot.Move += (from, to, model) => OnFleet((f, d) => f.Move(d, from, to, model, 1), null);
+            Depot.Upgrade += () => OnFleet((f, d) => f.UpgradeDepot(d, _session.Treasury), TextKeys.DepotUpgraded);
+            Depot.Remove += () =>
+            {
+                if (OnFleet((f, d) => f.RemoveDepot(d, _session.Treasury), TextKeys.DepotRemoved)) Depot.Hide();
+            };
+            if (_input != null)
+            {
+                _input.DepotClicked += ShowDepot;
+                _input.LineBuilt += ShowLine;
+            }
 
             var report = catalog.YearReport.Instantiate();
             report.pickingMode = PickingMode.Ignore;
@@ -82,7 +109,8 @@ namespace Peron.UI
 
             if (_input != null) _input.Suspended = () => _modal.Blocks(Time.frameCount, Report.IsOpen || Pause.IsOpen);
             if (_input != null)
-                _input.PointerBlocked = p => Report.IsOpen || Hud.BlocksScreenPoint(p) || Lines.BlocksScreenPoint(p);
+                _input.PointerBlocked = p => Report.IsOpen || Hud.BlocksScreenPoint(p) || Lines.BlocksScreenPoint(p)
+                                             || Depot.BlocksScreenPoint(p);
             Current = this;
         }
 
@@ -119,8 +147,15 @@ namespace Peron.UI
                     if (net.Lines.Any(l => l.Id == shown)) ShowLine(shown);
                     else Lines.Hide();
                 }
+                if (Depot.Shown is DepotId shownDepot)
+                {
+                    if (net.Fleet.Depots.Any(d => d.Id == shownDepot)) ShowDepot(shownDepot);
+                    else Depot.Hide();
+                }
+                WarnFleetLimited();
             }
             if (Lines.IsOpen && _session.Editor.IsDrawing) Lines.Hide();
+            if (Depot.IsOpen && _session.Editor.IsDrawing) Depot.Hide();
             Lines.Tick();
             Hud.SetLinePanelOpen(Lines.IsOpen);
             var kb = Keyboard.current;
@@ -146,11 +181,68 @@ namespace Peron.UI
                 return;
             }
             if (!esc) return;
-            if (Lines.IsOpen) Lines.Hide();
+            if (Depot.IsOpen) Depot.Hide();
+            else if (Lines.IsOpen) Lines.Hide();
             else if (!_session.Editor.IsDrawing) Pause.Open();   // çizim varken Esc taslağı iptal eder (GameInput)
         }
 
-        void ShowLine(LineId id)
+        public void ShowDepot(DepotId id)
+        {
+            Depot.Show(DepotPanelModel.From(_session.Network.Fleet, _session.Network, id));
+        }
+
+        void BuildDepotForShownLine(StationId station)
+        {
+            if (!(Lines.Shown is LineId id)) return;
+            var mode = _session.Network.GetLine(id).Mode;
+            var r = _session.Network.Fleet.BuildDepot(station, mode, _session.Treasury, out var depot);
+            if (r == FleetResult.AlreadyExists && _session.Network.Fleet.TryGetDepotAt(station, mode, out var existing))
+            {
+                ShowDepot(existing.Id);
+                return;
+            }
+            if (r != FleetResult.Ok)
+            {
+                _session.Notify(TextKeys.For(r));
+                return;
+            }
+            _session.Notify(TextKeys.DepotBuilt);
+            ShowDepot(depot);
+        }
+
+        /// <summary>Filo işlemini uygular; başarıda okKey'i (varsa), başarısızlıkta nedeni bildirir.</summary>
+        bool OnFleet(System.Func<Fleet, DepotId, FleetResult> op, string okKey, params object[] args)
+        {
+            if (!(Depot.Shown is DepotId depot)) return false;   // panel kapalıyken gelen tıklama
+            var r = op(_session.Network.Fleet, depot);
+            if (r == FleetResult.Ok)
+            {
+                if (okKey != null) _session.Notify(okKey, args);
+                return true;
+            }
+            _session.Notify(TextKeys.For(r));
+            return false;
+        }
+
+        /// <summary>Gerçekleşen sefer aralığı hedefin üstüne çıkan hat için bir kez uyarı (düzelince yeniden kurulur).</summary>
+        void WarnFleetLimited()
+        {
+            var net = _session.Network;
+            var live = new HashSet<int>();
+            foreach (var l in net.Lines)
+            {
+                live.Add(l.Id.Value);
+                var s = net.Fleet.Service(l.Id);
+                bool limited = s.Running && s.HeadwayMinutes > l.TargetHeadwayMinutes + 1e-9;
+                if (!limited) { _limitedWarned.Remove(l.Id.Value); continue; }
+                if (!_limitedWarned.Add(l.Id.Value)) continue;
+                _session.Notify(TextKeys.HeadwayLimited, Loc.Get(TextKeys.For(l.Mode)) + " " + (l.Id.Value + 1),
+                    Loc.Get("line.minutes", Fmt.Count((long)System.Math.Round(s.HeadwayMinutes), Loc.Language)));
+            }
+            _limitedWarned.RemoveWhere(id => !live.Contains(id));
+        }
+
+        public void ShowLine(LineId id)
         {
             var line = _session.Network.GetLine(id);
             Lines.Show(LinePanelModel.From(line, _session.Network), Palette.LineColor(id.Value));
@@ -160,8 +252,8 @@ namespace Peron.UI
         {
             if (!(Lines.Shown is LineId id)) return;
             var m = LinePanelModel.From(_session.Network.GetLine(id), _session.Network);
-            double next = LinePanelModel.StepHeadway(m.HeadwayMinutes, direction, m.MinHeadway);
-            if (System.Math.Abs(next - m.HeadwayMinutes) < 1e-9) return;
+            double next = LinePanelModel.StepHeadway(m.TargetHeadway, direction);
+            if (System.Math.Abs(next - m.TargetHeadway) < 1e-9) return;
             _session.Network.SetHeadway(id, next);
             _session.Notify(TextKeys.HeadwaySet, Loc.Get("line.minutes", Fmt.Count((long)System.Math.Round(next), Loc.Language)));
         }
@@ -179,6 +271,7 @@ namespace Peron.UI
         {
             Hud?.Dispose();
             Lines?.Dispose();
+            Depot?.Dispose();
             Report?.Dispose();
             Pause?.Dispose();
             Settings?.Dispose();

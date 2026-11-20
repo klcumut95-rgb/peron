@@ -31,23 +31,31 @@ namespace Peron.Presentation
 
         public int LineCount => _entries.Count;
 
-        public void Register(LineVisual visual, Line line)
+        /// <summary>Hattı kaydeder ya da kayıtlıysa araç sayısını/hızını günceller. Araçsız hatta araç çizilmez.</summary>
+        public void Register(LineVisual visual, Line line, LineService service)
         {
-            Unregister(visual);
-            var stops = new float[visual.StopDistances.Count];
-            for (int i = 0; i < stops.Length; i++) stops[i] = visual.StopDistances[i];
-            int vehicles = Mathf.Clamp(line.Vehicles, 1, 512);
-            _entries.Add(new Entry
+            int vehicles = Mathf.Clamp(service.Vehicles, 0, 512);
+            float speed = (float)(service.SpeedKmh / 3.6) * VehicleSchedule.VisualSpeedFactor;
+            var e = _entries.Find(x => x.Visual == visual);
+            if (e == null)
             {
-                Visual = visual,
-                Stops = stops,
-                Vehicles = vehicles,
-                Speed = (float)(ModeCatalog.Get(line.Mode).SpeedKmh / 3.6) * VehicleSchedule.VisualSpeedFactor,
-                Loop = line.Stops.Count >= 4 && line.Stops[0] == line.Stops[line.Stops.Count - 1],
-                Material = Materials.Lit(Color.Lerp(visual.Color, Color.white, 0.45f)),
-                Matrices = new Matrix4x4[vehicles],
-            });
+                var stops = new float[visual.StopDistances.Count];
+                for (int i = 0; i < stops.Length; i++) stops[i] = visual.StopDistances[i];
+                e = new Entry
+                {
+                    Visual = visual,
+                    Stops = stops,
+                    Loop = line.Stops.Count >= 4 && line.Stops[0] == line.Stops[line.Stops.Count - 1],
+                    Material = Materials.Lit(Color.Lerp(visual.Color, Color.white, 0.45f)),
+                };
+                _entries.Add(e);
+            }
+            e.Vehicles = vehicles;
+            e.Speed = speed;
+            if (e.Matrices == null || e.Matrices.Length != vehicles) e.Matrices = new Matrix4x4[vehicles];
         }
+
+        public int VehiclesOf(LineVisual visual) => _entries.Find(x => x.Visual == visual)?.Vehicles ?? 0;
 
         public void Unregister(LineVisual visual) => _entries.RemoveAll(e => e.Visual == visual || e.Visual == null);
 
@@ -58,7 +66,7 @@ namespace Peron.Presentation
             _entries.RemoveAll(e => e.Visual == null);
             foreach (var e in _entries)
             {
-                if (e.Visual.GrowProgress < 1f) continue;
+                if (e.Visual.GrowProgress < 1f || e.Vehicles == 0) continue;
                 for (int i = 0; i < e.Vehicles; i++)
                 {
                     var (d, dir) = VehicleSchedule.PositionAt(e.Stops, e.Vehicles, i, _time, e.Speed, e.Loop);

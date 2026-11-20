@@ -26,7 +26,7 @@ namespace Peron.Game
     /// </summary>
     public sealed class LineEditor
     {
-        public const double DefaultHeadwayMinutes = 5;
+        public const double DefaultHeadwayMinutes = 2;
 
         readonly TransitNetwork _network;
         readonly Treasury _treasury;
@@ -120,7 +120,7 @@ namespace Peron.Game
             {
                 if (_draft.Count < 2) return 0;
                 double length = Length();
-                return CostCalculator.LineCost(Mode, Elevation, length, _draft.Count, VehiclesFor(length));
+                return CostCalculator.LineCost(Mode, Elevation, length, _draft.Count);
             }
         }
 
@@ -144,9 +144,8 @@ namespace Peron.Game
             }
             try
             {
-                double length = Length();
                 if (!Construction.TryBuildLine(_network, _treasury, Mode, Elevation, stops,
-                        DefaultHeadwayMinutes, VehiclesFor(length), out id))
+                        DefaultHeadwayMinutes, out id))
                     return CommitResult.NotEnoughMoney;
             }
             catch (ArgumentException)
@@ -172,10 +171,6 @@ namespace Peron.Game
                     _draft[i] = new DraftStop(null, _draft[i].Position);
             return true;
         }
-
-        int VehiclesFor(double length) =>
-            Math.Max(1, (int)Math.Ceiling(
-                TransitNetwork.MinHeadwayMinutes(Mode, length, _draft.Count, 1) / DefaultHeadwayMinutes - 1e-9));
 
         double Length()
         {

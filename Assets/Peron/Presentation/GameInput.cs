@@ -121,7 +121,14 @@ namespace Peron.Presentation
         /// <summary>True iken harita girdisi tamamen yok sayılır (ör. kalıcı pencere açıkken).</summary>
         public Func<bool> Suspended { get; set; }
 
-        /// <summary>Ekran noktasına (sol alt orijin) sol tık: arayüz kaplıyorsa yok sayılır; çift tık hattı açar.</summary>
+        /// <summary>Taslak hat olarak açıldı (henüz araçsız).</summary>
+        public event Action<LineId> LineBuilt;
+
+        /// <summary>Çizim yokken haritadaki depo binasına tıklandı.</summary>
+        public event Action<DepotId> DepotClicked;
+
+        /// <summary>Ekran noktasına (sol alt orijin) sol tık: arayüz kaplıyorsa yok sayılır; çift tık hattı açar.
+        /// Çizim yokken depo binası duraktan önce gelir; çizim sürerken depolar yok sayılır.</summary>
         public bool HandleClick(Vector2 pointer)
         {
             if (PointerBlocked != null && PointerBlocked(pointer)) return false;
@@ -130,8 +137,14 @@ namespace Peron.Presentation
             bool doubleClick = IsDoubleClick(Time.unscaledTime - _lastClickTime, _lastClickPos, pointer);
             _lastClickTime = doubleClick ? -10f : Time.unscaledTime;
             _lastClickPos = pointer;
+            var at = new Float2(ground.x, ground.y);
             if (doubleClick && _session.Editor.IsDrawing) Commit();
-            else _session.Editor.Click(new Float2(ground.x, ground.y), rig.SnapRadiusMeters());
+            else if (!_session.Editor.IsDrawing && _session.TryFindDepot(at, rig.SnapRadiusMeters() * 0.25, out var depot))
+            {
+                _lastClickTime = -10f;
+                DepotClicked?.Invoke(depot);
+            }
+            else _session.Editor.Click(at, rig.SnapRadiusMeters());
             return true;
         }
 
@@ -151,7 +164,13 @@ namespace Peron.Presentation
 
         void Commit()
         {
-            var result = _session.Editor.Commit(out _);
+            var result = _session.Editor.Commit(out var id);
+            if (result == CommitResult.Built)
+            {
+                _session.Notify(TextKeys.BuiltNeedsVehicles);
+                LineBuilt?.Invoke(id);
+                return;
+            }
             var issue = _session.Editor.PreviewIssue;
             _session.Notify(result == CommitResult.Geography ? TextKeys.For(issue) : TextKeys.For(result));
         }

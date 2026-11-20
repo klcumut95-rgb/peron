@@ -166,7 +166,8 @@ namespace Peron.Simulation.Tests
             var line = _net.GetLine(id);
             Assert.AreEqual(existing, line.Stops[0]);
             Assert.AreEqual(3, line.Stops.Count);
-            Assert.AreEqual(5.0, line.HeadwayMinutes);
+            Assert.AreEqual(2.0, line.TargetHeadwayMinutes);
+            Assert.IsFalse(_net.Fleet.Service(id).Running);
             Assert.AreEqual(0, e.Draft.Count);
             Assert.IsFalse(e.IsDrawing);
         }

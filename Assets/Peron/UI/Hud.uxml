@@ -11,7 +11,7 @@
                 <ui:VisualElement class="stat">
                     <ui:Label name="hud-date" class="value value--small" />
                 </ui:VisualElement>
-                <ui:VisualElement class="stat">
+                <ui:VisualElement class="stat stat--last">
                     <ui:Label name="hud-riders-label" class="label" />
                     <ui:Label name="hud-riders" class="value" />
                 </ui:VisualElement>

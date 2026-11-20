@@ -14,6 +14,18 @@ namespace Peron.Simulation
         public override string ToString() => "S" + Value;
     }
 
+    public readonly struct DepotId : IEquatable<DepotId>
+    {
+        public readonly int Value;
+        public DepotId(int value) { Value = value; }
+        public bool Equals(DepotId o) => Value == o.Value;
+        public override bool Equals(object obj) => obj is DepotId o && Equals(o);
+        public override int GetHashCode() => Value;
+        public static bool operator ==(DepotId a, DepotId b) => a.Value == b.Value;
+        public static bool operator !=(DepotId a, DepotId b) => a.Value != b.Value;
+        public override string ToString() => "D" + Value;
+    }
+
     public readonly struct LineId : IEquatable<LineId>
     {
         public readonly int Value;

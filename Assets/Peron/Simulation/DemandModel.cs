@@ -72,8 +72,10 @@ namespace Peron.Simulation
             var overcrowded = new HashSet<LineId>();
             foreach (var l in n.Lines)
             {
-                double capacity = ServiceHoursPerDay * 60.0 / l.HeadwayMinutes
-                                  * ModeCatalog.Get(l.Mode).VehicleCapacity * 2;
+                var service = n.Fleet.Service(l.Id);
+                double capacity = service.Running
+                    ? ServiceHoursPerDay * 60.0 / service.HeadwayMinutes * service.AverageCapacity * 2
+                    : 0;
                 double load = lineLoad[l.Id];
                 if (load > capacity)
                 {

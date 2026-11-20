@@ -108,6 +108,32 @@ namespace Peron.UI
             session.Editor.Cancel();
             string gate = blocked && placed ? "ok" : $"fail(blocked={blocked} landFree={landFree} placed={placed})";
 
+            // 4b) Depo ve filo: API ile araçsız hat → depo → araç; haritadaki depoya tıklama paneli açar.
+            var (pa, pb) = SmokeTest.PickStations(session.Grid);
+            var net = session.Network;
+            var sa = net.AddStation(pa);
+            var sb = net.AddStation(pb);
+            string depotGate;
+            if (!Construction.TryBuildLine(net, session.Treasury, TransitMode.Metro, Elevation.Underground,
+                    new[] { sa, sb }, 2, out var demoLine))
+                depotGate = "fail(line)";
+            else
+            {
+                SmokeTest.Equip(net, session.Treasury, demoLine, 4);
+                session.SyncVisuals();
+                yield return null;
+                net.Fleet.TryGetDepotAt(sa, TransitMode.Metro, out var demoDepot);
+                var dc = DepotVisual.Center(pa, TransitMode.Metro);
+                var depotScreen = (Vector2)cam.WorldToScreenPoint(new Vector3((float)dc.X, DepotVisual.BoxHeight, (float)dc.Y));
+                bool clicked = input.HandleClick(depotScreen) && ui.Depot.IsOpen && ui.Depot.Shown == demoDepot.Id;
+                ui.ShowLine(demoLine);
+                yield return new WaitForSecondsRealtime(0.6f);   // panel kayma geçişi bitsin (görüntüler için)
+                missing += CountMissing(ui);
+                bool visual = session.DepotVisualCount == 1;
+                bool running = net.Fleet.Service(demoLine).Running;
+                depotGate = clicked && visual && running ? "ok" : $"fail(clicked={clicked} visual={visual} running={running})";
+            }
+
             // 5) Görüntüler: 16:9 ve 21:9; sonra açık bir yıl sonu raporu
             foreach (var (w, h) in Sizes) yield return Shot(cam, UiCatalog.RuntimePanel, $"{w}x{h}", w, h);
             session.Reports.Enqueue(new YearReport(1, 3_250_000_000, 2_100_000_000, 412_000, 21_150_000_000));
@@ -124,8 +150,8 @@ namespace Peron.UI
             ui.Pause.Close();
 
             int expectedShots = 2 + Sizes.Length;
-            bool ok = missing == 0 && gate == "ok" && _shots == expectedShots;
-            string line = $"PERON_UI_OK lang={_lang} sample={sample} pointer_gate={gate} missing={missing} shots={_shots}";
+            bool ok = missing == 0 && gate == "ok" && depotGate == "ok" && _shots == expectedShots;
+            string line = $"PERON_UI_OK lang={_lang} sample={sample} pointer_gate={gate} depot={depotGate} missing={missing} shots={_shots}";
             if (ok) Debug.Log(line);
             else Debug.LogError(line.Replace("PERON_UI_OK", "PERON_SMOKE_FAIL ui"));
             Application.Quit(ok ? 0 : 1);

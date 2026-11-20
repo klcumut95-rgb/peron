@@ -65,6 +65,7 @@ namespace Peron.EditorTools
             cat.Panel = panel;
             cat.Hud = Tree("Hud");
             cat.LinePanel = Tree("LinePanel");
+            cat.DepotPanel = Tree("DepotPanel");
             cat.YearReport = Tree("YearReport");
             cat.MainMenu = Tree("MainMenu");
             cat.PauseMenu = Tree("PauseMenu");

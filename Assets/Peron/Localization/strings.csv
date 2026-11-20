@@ -84,3 +84,59 @@ credits.map,Harita ve nüfus verisi,Map and population data,
 credits.font,Inter yazı tipi — SIL Open Font License 1.1,Inter typeface — SIL Open Font License 1.1,
 credits.engine,Unity ile yapıldı,Made with Unity,
 attrib.osm,© OpenStreetMap katkıda bulunanlar,© OpenStreetMap contributors,
+vehicle.metro.lodos,Lodos,Lodos,araç modeli (özgün ad)
+vehicle.metro.poyraz,Poyraz,Poyraz,araç modeli (özgün ad)
+vehicle.metro.karayel,Karayel,Karayel,araç modeli (özgün ad)
+vehicle.tram.serce,Serçe,Serce,araç modeli (özgün ad)
+vehicle.tram.kumru,Kumru,Kumru,araç modeli (özgün ad)
+vehicle.tram.leylek,Leylek,Leylek,araç modeli (özgün ad)
+vehicle.metrobus.imbat,İmbat,Imbat,araç modeli (özgün ad)
+vehicle.metrobus.meltem,Meltem,Meltem,araç modeli (özgün ad)
+vehicle.metrobus.kible,Kıble,Kible,araç modeli (özgün ad)
+vehicle.rail.turna,Turna,Turna,araç modeli (özgün ad)
+vehicle.rail.kartal,Kartal,Kartal,araç modeli (özgün ad)
+vehicle.rail.dogan,Doğan,Dogan,araç modeli (özgün ad)
+vehicle.funicular.keklik,Keklik,Keklik,araç modeli (özgün ad)
+vehicle.funicular.guvercin,Güvercin,Guvercin,araç modeli (özgün ad)
+vehicle.funicular.akbaba,Akbaba,Akbaba,araç modeli (özgün ad)
+vehicle.ferry.marti,Martı,Marti,araç modeli (özgün ad)
+vehicle.ferry.karabatak,Karabatak,Karabatak,araç modeli (özgün ad)
+vehicle.ferry.albatros,Albatros,Albatros,araç modeli (özgün ad)
+fleet.not_enough_money,Bütçe yetmiyor,Not enough money,
+fleet.depot_full,Depo dolu — depoyu büyütün,Depot is full — expand it,
+fleet.already_exists,Bu durakta bu türün deposu zaten var,This stop already has a depot for this mode,
+fleet.not_found,Bulunamadı,Not found,
+fleet.not_empty,Depo boş değil — önce araçları satın,Depot isn't empty — sell its vehicles first,
+fleet.max_level,Depo en büyük boyutta,Depot is at its largest size,
+fleet.not_idle,Yeterli araç yok,Not enough vehicles,
+fleet.wrong_mode,Bu depo bu hattın türüne ait değil,This depot belongs to another mode,
+fleet.not_served,Hat bu depodan geçmiyor,The line doesn't pass this depot,
+fleet.invalid_count,Geçersiz adet,Invalid quantity,
+commit.built_needs_vehicles,Hat açıldı — araç ata,Line opened — assign vehicles,
+depot.title,{0} deposu {1},{0} depot {1},0=tür 1=depo no
+depot.count,{0}/{1} araç,{0}/{1} vehicles,0=araç 1=kapasite
+depot.level,Boyut {0}/{1},Size {0}/{1},0=seviye 1=en büyük
+depot.upgrade,Depoyu büyüt · {0},Expand depot · {0},0=para
+depot.remove,Depoyu kaldır,Remove depot,
+depot.lines,Bu depodan geçen hatlar,Lines through this depot,
+depot.no_lines,Bu depodan geçen hat yok,No lines pass this depot,
+depot.models,Araç modelleri,Vehicle models,
+depot.model_stats,{0} kişi · {1} km/sa · {2}/gün,{0} riders · {1} km/h · {2}/day,0=kapasite 1=hız 2=günlük gider
+depot.idle,Boşta: {0},Idle: {0},0=sayı
+depot.buy,Al · {0},Buy · {0},0=para
+depot.sell,Sat,Sell,
+depot.built,Depo kuruldu,Depot built,
+depot.upgraded,Depo büyütüldü,Depot expanded,
+depot.removed,Depo kaldırıldı,Depot removed,
+fleet.bought,{0} alındı,{0} bought,0=model
+fleet.sold,{0} satıldı,{0} sold,0=model
+line.speed,Hız,Speed,
+line.km_h,{0} km/sa,{0} km/h,0=hız
+line.headway_target,Hedef {0} · şu an {1},Target {0} · now {1},0=hedef 1=gerçekleşen
+line.no_vehicles,Araç yok — yolcu taşımıyor,No vehicles — carrying no riders,
+line.open_depot,Depo {0}: araç ata,Depot {0}: assign vehicles,0=depo no
+line.build_depot_at,Depo kur: {0}. durak,Build depot: stop {0},0=durak sırası
+line.headway_limited,{0}: araç yetersiz — sefer aralığı {1},{0}: not enough vehicles — headway {1},0=hat 1=line.minutes
+line.capacity,Kapasite: {0} yolcu/gün,Capacity: {0} riders/day,0=günlük kapasite
+depot.qty,Adet,Qty,
+depot.move,→ {0},→ {0},0=hedef hat

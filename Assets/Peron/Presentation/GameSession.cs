@@ -18,6 +18,7 @@ namespace Peron.Presentation
 
         readonly Dictionary<int, LineVisual> _lineVisuals = new Dictionary<int, LineVisual>();
         readonly Dictionary<int, StationVisual> _stationVisuals = new Dictionary<int, StationVisual>();
+        readonly Dictionary<int, DepotVisual> _depotVisuals = new Dictionary<int, DepotVisual>();
         int _syncedVersion = -1;
 
         CityGrid _grid;
@@ -121,13 +122,34 @@ namespace Peron.Presentation
             }
             foreach (var line in Network.Lines.OrderBy(l => l.Id.Value))
             {
-                if (_lineVisuals.ContainsKey(line.Id.Value)) continue;
+                if (_lineVisuals.TryGetValue(line.Id.Value, out var existing))
+                {
+                    _vehicles.Register(existing, line, Network.Fleet.Service(line.Id));
+                    continue;
+                }
                 var go = new GameObject("line_" + line.Id.Value);
                 go.transform.SetParent(_visualRoot, false);
                 var v = go.AddComponent<LineVisual>();
                 v.Init(line, line.Stops.Select(id => Network.GetStation(id).Position).ToList(), Palette.LineColor(line.Id.Value));
                 _lineVisuals[line.Id.Value] = v;
-                _vehicles.Register(v, line);
+                _vehicles.Register(v, line, Network.Fleet.Service(line.Id));
+            }
+
+            // Depolar: istasyonun yanında türün renginde bina.
+            var liveDepots = new HashSet<int>(Network.Fleet.Depots.Select(d => d.Id.Value));
+            foreach (var id in _depotVisuals.Keys.Where(k => !liveDepots.Contains(k)).ToList())
+            {
+                Kill(_depotVisuals[id].gameObject);
+                _depotVisuals.Remove(id);
+            }
+            foreach (var d in Network.Fleet.Depots)
+            {
+                if (_depotVisuals.ContainsKey(d.Id.Value)) continue;
+                var go = new GameObject("depot_" + d.Id.Value);
+                go.transform.SetParent(_visualRoot, false);
+                var dv = go.AddComponent<DepotVisual>();
+                dv.Init(d, Network.GetStation(d.Station).Position, Palette.ModeColor(d.Mode));
+                _depotVisuals[d.Id.Value] = dv;
             }
 
             // Duraklar: en az bir hatta olanlar görünür; yükseklik o duraktaki en yüksek tüp merkezi.
@@ -141,6 +163,10 @@ namespace Peron.Presentation
                     used[sid.Value] = (Mathf.Max(u.y, y), u.lines == 0 ? Palette.LineColor(line.Id.Value) : u.color, u.lines + 1);
                 }
             }
+            // Yalnız deposu olan durak da görünür (hat çizerken üzerine yapışılabilsin).
+            foreach (var d in Network.Fleet.Depots)
+                if (!used.ContainsKey(d.Station.Value))
+                    used[d.Station.Value] = (StationVisual.Height / 2f, Palette.ModeColor(d.Mode), 0);
             foreach (var id in _stationVisuals.Keys.Where(k => !used.ContainsKey(k)).ToList())
             {
                 Kill(_stationVisuals[id].gameObject);
@@ -174,6 +200,39 @@ namespace Peron.Presentation
             {
                 double d = Float2.Distance(p, s.Position);
                 if (d <= best) { best = d; station = s.Id; found = true; }
+            }
+            return found;
+        }
+
+        public int DepotVisualCount => _depotVisuals.Count;
+
+        /// <summary>Görünen duraklar ve her birinden geçen hat sayısı: hattı ya da deposu olan her durak.</summary>
+        public static Dictionary<int, int> VisibleStations(TransitNetwork n)
+        {
+            var r = new Dictionary<int, int>();
+            foreach (var line in n.Lines)
+                foreach (var sid in line.Stops.Distinct())
+                {
+                    r.TryGetValue(sid.Value, out var c);
+                    r[sid.Value] = c + 1;
+                }
+            foreach (var d in n.Fleet.Depots)
+                if (!r.ContainsKey(d.Station.Value)) r[d.Station.Value] = 0;
+            return r;
+        }
+
+        /// <summary>İmlecin altındaki depo binası (kutu alanı radius kadar genişletilmiş; en yakın merkez kazanır).</summary>
+        public bool TryFindDepot(Float2 p, double radius, out DepotId depot)
+        {
+            depot = default;
+            double best = double.MaxValue;
+            bool found = false;
+            foreach (var d in Network.Fleet.Depots)
+            {
+                var c = DepotVisual.Center(Network.GetStation(d.Station).Position, d.Mode);
+                if (!DepotVisual.Hits(c, p, radius)) continue;
+                double dist = Float2.Distance(c, p);
+                if (dist < best) { best = dist; depot = d.Id; found = true; }
             }
             return found;
         }

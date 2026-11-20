@@ -38,7 +38,7 @@ namespace Peron.Simulation.Tests
             var g = TestCities.Uniform(1000, 1);
             var (net, a, b) = TestCities.TwoStations();
             n = net;
-            n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 4, 2);
+            TestFleet.AddEquipped(n, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 4, 2);
             t = new Treasury(Treasury.DefaultStartingBalance);
             return new SimulationState(g, n, t);
         }
@@ -76,7 +76,7 @@ namespace Peron.Simulation.Tests
             long before = s.LastRiders.TotalDailyRiders;
             var c = n.AddStation(new Float2(1250, 2250));
             var b = new StationId(1);
-            n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { b, c }, 4, 2);
+            TestFleet.AddEquipped(n, TransitMode.Metro, Elevation.Underground, new[] { b, c }, 4, 2);
             s.AdvanceDay();   // MarkNetworkDirty çağrılmadan da yeni hat görülmeli
             Assert.AreNotEqual(before, s.LastRiders.TotalDailyRiders);
         }

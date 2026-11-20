@@ -113,7 +113,8 @@ namespace Peron.EditorTools
             foreach (var (mode, e, stops) in lines)
             {
                 var ids = stops.Select(p => byPos.TryGetValue((p.X, p.Y), out var id) ? id : byPos[(p.X, p.Y)] = net.AddStation(p)).ToList();
-                var line = net.GetLine(net.AddLine(mode, e, ids, 10, 60));
+                var line = net.GetLine(net.AddLine(mode, e, ids, 10));
+                SmokeTest.Equip(net, new Treasury(long.MaxValue / 4), line.Id, 12);
                 var color = Palette.LineColor(line.Id.Value);
                 var go = new GameObject("line_" + line.Id.Value);
                 go.transform.SetParent(root.transform, false);

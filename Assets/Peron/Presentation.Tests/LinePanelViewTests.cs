@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -12,6 +13,14 @@ namespace Peron.Presentation.Tests
 {
     public class LinePanelViewTests
     {
+
+        static LineId AddEquipped(TransitNetwork n, TransitMode mode, Elevation e, IReadOnlyList<StationId> stops,
+            double headway, int vehicles)
+        {
+            var id = n.AddLine(mode, e, stops, headway);
+            SmokeTest.Equip(n, new Treasury(long.MaxValue / 4), id, vehicles);
+            return id;
+        }
         LinePanelView _view;
         VisualElement _root;
         double _now;
@@ -29,7 +38,7 @@ namespace Peron.Presentation.Tests
             _net = new TransitNetwork();
             var a = _net.AddStation(new Float2(0, 0));
             var b = _net.AddStation(new Float2(2500, 0));
-            _line = _net.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 5, 4);
+            _line = AddEquipped(_net, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 5, 4);
         }
 
         [TearDown]
@@ -133,6 +142,60 @@ namespace Peron.Presentation.Tests
             Assert.IsFalse(_view.IsOpen);
             _view.Show(Model(), Color.red);
             Assert.AreEqual(Loc.Get("line.delete"), Text("line-delete"));
+        }
+
+        [Test]
+        public void LinePanelView_NoVehicles_ShowsWarningAndBuildButtons()
+        {
+            var a = _net.AddStation(new Float2(0, 5000));
+            var b = _net.AddStation(new Float2(3000, 5000));
+            var bare = _net.AddLine(TransitMode.Tram, Elevation.Surface, new[] { a, b }, 2);
+            _view.Show(LinePanelModel.From(_net.GetLine(bare), _net), Color.red);
+            Assert.AreEqual(DisplayStyle.Flex, _root.Q("line-no-vehicles").style.display.value);
+            Assert.AreEqual(Loc.Get("line.no_vehicles"), Text("line-no-vehicles"));
+            Assert.IsNotNull(_root.Q<Button>("line-depot-build-" + a.Value));
+            Assert.IsNotNull(_root.Q<Button>("line-depot-build-" + b.Value));
+            Assert.AreEqual("Depo kur: 1. durak", Text("line-depot-build-" + a.Value));
+            StationId? got = null;
+            _view.DepotBuildRequested += s => got = s;
+            Assert.IsTrue(_view.Press("line-depot-build-" + b.Value));
+            Assert.AreEqual(b, got);
+            Assert.IsTrue(_root.Query<Button>().ToList().All(x => !x.focusable));
+
+            // Araçlı hat: uyarı gizli, depo açma düğmesi var, özet modelleri sayar.
+            _view.Show(Model(), Color.red);
+            Assert.AreEqual(DisplayStyle.None, _root.Q("line-no-vehicles").style.display.value);
+            Assert.AreEqual("Poyraz × 4", Text("line-fleet"));
+            Assert.AreEqual("40 km/sa", Text("line-speed"));
+            var dep = _net.Fleet.DepotsServing(_line).First();
+            DepotId? opened = null;
+            _view.DepotOpenRequested += d => opened = d;
+            Assert.IsTrue(_view.Press("line-depot-open-" + dep.Value));
+            Assert.AreEqual(dep, opened);
+        }
+
+        [Test]
+        public void LinePanelView_FleetLimited_ShowsTargetAndActual()
+        {
+            var a = _net.AddStation(new Float2(0, 9000));
+            var b = _net.AddStation(new Float2(6000, 9000));
+            var id = _net.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 2);
+            SmokeTest.Equip(_net, new Treasury(long.MaxValue / 4), id, 2);
+            var m = LinePanelModel.From(_net.GetLine(id), _net);
+            Assert.IsTrue(m.HeadwayLimitedByFleet);
+            _view.Show(m, Color.red);
+            // 6 km, 40 km/sa, 2 durak: tur = 2·(9 + 1) = 20 dk; 2 araç → 10 dk
+            Assert.AreEqual("Hedef 2 dk · şu an 10 dk", Text("line-headway"));
+            Loc.SetLanguage("en");
+            Assert.AreEqual("Target 2 min · now 10 min", Text("line-headway"));
+        }
+
+        [Test]
+        public void LinePanelView_ShowsDailyCapacity()
+        {
+            _view.Show(Model(), Color.red);
+            // 5 dk, 4 Poyraz: 18·60/5·1500·2 = 648.000
+            Assert.AreEqual("Kapasite: 648.000 yolcu/gün", Text("line-capacity"));
         }
     }
 }

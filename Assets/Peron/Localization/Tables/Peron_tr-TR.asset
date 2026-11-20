@@ -358,6 +358,230 @@ MonoBehaviour:
     m_Localized: "\xA9 OpenStreetMap katk\u0131da bulunanlar"
     m_Metadata:
       m_Items: []
+  - m_Id: 304300703715328
+    m_Localized: Lodos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852672
+    m_Localized: Poyraz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852673
+    m_Localized: Karayel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852674
+    m_Localized: "Ser\xE7e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852675
+    m_Localized: Kumru
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852676
+    m_Localized: Leylek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852677
+    m_Localized: "\u0130mbat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852678
+    m_Localized: Meltem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852679
+    m_Localized: "K\u0131ble"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852680
+    m_Localized: Turna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852681
+    m_Localized: Kartal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852682
+    m_Localized: "Do\u011Fan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852683
+    m_Localized: Keklik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852684
+    m_Localized: "G\xFCvercin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852685
+    m_Localized: Akbaba
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852686
+    m_Localized: "Mart\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852687
+    m_Localized: Karabatak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304300749852688
+    m_Localized: Albatros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871667032064
+    m_Localized: "B\xFCt\xE7e yetmiyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169408
+    m_Localized: "Depo dolu \u2014 depoyu b\xFCy\xFCt\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169409
+    m_Localized: "Bu durakta bu t\xFCr\xFCn deposu zaten var"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169410
+    m_Localized: "Bulunamad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169411
+    m_Localized: "Depo bo\u015F de\u011Fil \u2014 \xF6nce ara\xE7lar\u0131 sat\u0131n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169412
+    m_Localized: "Depo en b\xFCy\xFCk boyutta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169413
+    m_Localized: "Yeterli ara\xE7 yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169414
+    m_Localized: "Bu depo bu hatt\u0131n t\xFCr\xFCne ait de\u011Fil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169415
+    m_Localized: "Hat bu depodan ge\xE7miyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307871713169416
+    m_Localized: "Ge\xE7ersiz adet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669328949248
+    m_Localized: "Hat a\xE7\u0131ld\u0131 \u2014 ara\xE7 ata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086592
+    m_Localized: '{0} deposu {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086593
+    m_Localized: "{0}/{1} ara\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086594
+    m_Localized: Boyut {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086595
+    m_Localized: "Depoyu b\xFCy\xFCt \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086596
+    m_Localized: "Depoyu kald\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086597
+    m_Localized: "Bu depodan ge\xE7en hatlar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086598
+    m_Localized: "Bu depodan ge\xE7en hat yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086599
+    m_Localized: "Ara\xE7 modelleri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086600
+    m_Localized: "{0} ki\u015Fi \xB7 {1} km/sa \xB7 {2}/g\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086601
+    m_Localized: "Bo\u015Fta: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086602
+    m_Localized: "Al \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086603
+    m_Localized: Sat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086604
+    m_Localized: Depo kuruldu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086605
+    m_Localized: "Depo b\xFCy\xFCt\xFCld\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086606
+    m_Localized: "Depo kald\u0131r\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086607
+    m_Localized: "{0} al\u0131nd\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086608
+    m_Localized: "{0} sat\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086609
+    m_Localized: "H\u0131z"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086610
+    m_Localized: '{0} km/sa'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086611
+    m_Localized: "Hedef {0} \xB7 \u015Fu an {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086612
+    m_Localized: "Ara\xE7 yok \u2014 yolcu ta\u015F\u0131m\u0131yor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086613
+    m_Localized: "Depo {0}: ara\xE7 ata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086614
+    m_Localized: 'Depo kur: {0}. durak'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309669375086615
+    m_Localized: "{0}: ara\xE7 yetersiz \u2014 sefer aral\u0131\u011F\u0131 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313737245986816
+    m_Localized: "Kapasite: {0} yolcu/g\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313737292124160
+    m_Localized: Adet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313737292124161
+    m_Localized: "\u2192 {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

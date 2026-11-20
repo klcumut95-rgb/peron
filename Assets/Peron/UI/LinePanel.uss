@@ -27,14 +27,14 @@
 .line-panel {
     position: absolute;
     right: 20px; top: 104px;
-    width: 340px;
+    width: 380px;
     opacity: 1;
     translate: 0 0;
     transition-property: opacity, translate;
     transition-duration: 260ms;
     transition-timing-function: ease-out-cubic;
 }
-.line-panel--hidden { opacity: 0; translate: 380px 0; }
+.line-panel--hidden { opacity: 0; translate: 420px 0; }
 .line-head { justify-content: space-between; }
 .line-color {
     width: 18px; height: 18px;
@@ -45,8 +45,12 @@
 #line-title { flex-grow: 1; }
 .line-close { min-width: 36px; }
 .line-grid { flex-direction: row; justify-content: space-between; margin: 12px 0; }
-.line-cell { min-width: 90px; }
+.line-cell { min-width: 70px; }
+.line-fleet { margin-bottom: 6px; white-space: normal; }
+.line-no-vehicles { color: var(--c-error); font-size: 15px; -unity-font-style: bold; margin-bottom: 4px; white-space: normal; }
+.line-depots { flex-direction: row; flex-wrap: wrap; margin-bottom: 8px; }
+.line-depot-btn { font-size: 14px; }
 .step { min-width: 44px; font-size: 22px; }
-.headway { min-width: 110px; -unity-text-align: middle-center; }
+.headway { min-width: 110px; flex-grow: 1; font-size: 17px; -unity-text-align: middle-center; }
 .line-delete { margin-top: 16px; color: var(--c-error); }
 .line-delete--armed { background-color: var(--c-error); color: #FFFFFF; }
