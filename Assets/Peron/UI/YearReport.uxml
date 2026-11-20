@@ -1,0 +1,34 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="YearReport.uss" />
+    <ui:VisualElement name="report-overlay" class="report-overlay report-overlay--hidden">
+        <ui:VisualElement name="report-card" class="panel report-card">
+            <ui:Label name="report-title" class="title" />
+            <ui:VisualElement class="report-grid">
+                <ui:VisualElement class="report-cell">
+                    <ui:Label name="report-revenue-label" class="label" />
+                    <ui:Label name="report-revenue" class="value report-num" />
+                </ui:VisualElement>
+                <ui:VisualElement class="report-cell">
+                    <ui:Label name="report-expenses-label" class="label" />
+                    <ui:Label name="report-expenses" class="value report-num" />
+                </ui:VisualElement>
+                <ui:VisualElement class="report-cell">
+                    <ui:Label name="report-profit-label" class="label" />
+                    <ui:Label name="report-profit" class="value report-num" />
+                </ui:VisualElement>
+                <ui:VisualElement class="report-cell">
+                    <ui:Label name="report-riders-label" class="label" />
+                    <ui:Label name="report-riders" class="value report-num" />
+                </ui:VisualElement>
+                <ui:VisualElement class="report-cell">
+                    <ui:Label name="report-balance-label" class="label" />
+                    <ui:Label name="report-balance" class="value report-num" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="report-history-label" class="label" />
+            <ui:VisualElement name="report-bars" class="report-bars" />
+            <ui:Button name="report-continue" class="btn btn--active report-continue" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

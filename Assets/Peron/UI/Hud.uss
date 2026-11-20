@@ -1,0 +1,66 @@
+.hud-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    padding: 20px;
+}
+
+.top-bar { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+.stats { flex-direction: row; }
+.stat { margin-right: 28px; justify-content: flex-end; min-width: 120px; }
+.stat:last-child { margin-right: 0; }
+.value--small { font-size: 17px; }
+#hud-budget { min-width: 200px; -unity-text-overflow-position: end; text-overflow: ellipsis; overflow: hidden; }
+
+.controls { flex-direction: row; align-items: center; }
+.speed { min-width: 52px; }
+.heatmap { margin-left: 12px; min-width: 200px; }
+
+.toasts {
+    position: absolute;
+    right: 20px; top: 96px;
+    align-items: flex-end;
+    width: 520px;
+}
+/* Hat paneli (sağda 20 + 340 px) açıkken bildirimler arkasında kalmasın. */
+.toasts--beside-panel {
+    right: 380px;
+}
+.toast-item {
+    background-color: var(--c-ink);
+    color: #FFFFFF;
+    border-top-left-radius: 8px; border-top-right-radius: 8px;
+    border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;
+    padding: 8px 14px;
+    white-space: normal;
+}
+
+.bottom {
+    position: absolute;
+    left: 0; right: 0; bottom: 20px;
+    align-items: center;
+}
+.row { flex-direction: row; align-items: center; }
+.toolbar { flex-direction: row; align-items: flex-end; }
+.tool-group { align-items: flex-start; }
+.tool { min-width: 96px; }
+.tool-sep { width: 1px; height: 40px; background-color: rgba(46, 48, 71, 0.15); margin: 0 14px; }
+
+.draft-panel {
+    margin-bottom: 10px;
+    min-width: 420px;
+    max-width: 760px;
+    opacity: 1;
+    translate: 0 0;
+    transition-property: opacity, translate;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out-cubic;
+}
+.draft-cost { margin-left: 18px; }
+.draft-issue { white-space: normal; }
+
+.attribution {
+    position: absolute;
+    right: 12px; bottom: 6px;
+    font-size: 12px;
+    color: rgba(46, 48, 71, 0.75);
+}

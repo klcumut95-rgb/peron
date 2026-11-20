@@ -4,7 +4,12 @@
     "references": [
         "Peron.Game",
         "Peron.Simulation",
-        "Peron.Presentation"
+        "Peron.Presentation",
+        "Peron.UI",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor"
     ],
     "includePlatforms": [
         "Editor"

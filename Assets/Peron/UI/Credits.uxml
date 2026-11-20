@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="Menu.uss" />
+    <ui:VisualElement name="credits" class="screen overlay screen--hidden">
+        <ui:VisualElement class="panel dialog">
+            <ui:Label name="credits-title" class="title" />
+            <ui:ScrollView name="credits-body" style="max-height: 520px;" />
+            <ui:Button name="credits-back" class="btn btn--active" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

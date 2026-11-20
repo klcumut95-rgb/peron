@@ -1,0 +1,368 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Peron Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Peron
+  m_TableCollectionNameGuidString: 3333a847d62dfed49a285cbc2d2b6db1
+  m_Entries:
+  - m_Id: 2023329792
+    m_Key: commit.built
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2077855744
+    m_Key: commit.too_few_stops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050048
+    m_Key: commit.geography
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050049
+    m_Key: commit.not_enough_money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050050
+    m_Key: commit.invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050051
+    m_Key: geo.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050052
+    m_Key: geo.station_in_water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050053
+    m_Key: geo.ferry_station_not_coastal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050054
+    m_Key: geo.surface_crosses_water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050055
+    m_Key: geo.bridge_too_long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050056
+    m_Key: geo.ferry_route_over_land
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050057
+    m_Key: mode.metro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050058
+    m_Key: mode.tram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050059
+    m_Key: mode.metrobus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050060
+    m_Key: mode.commuter_rail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050061
+    m_Key: mode.funicular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050062
+    m_Key: mode.ferry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050063
+    m_Key: elev.surface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050064
+    m_Key: elev.viaduct
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050065
+    m_Key: elev.underground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050066
+    m_Key: msg.line_removed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050067
+    m_Key: msg.no_line_here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050068
+    m_Key: msg.mode_selected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050069
+    m_Key: msg.headway_set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050070
+    m_Key: msg.language_changed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050071
+    m_Key: hud.budget
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050072
+    m_Key: hud.date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050073
+    m_Key: hud.riders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050074
+    m_Key: hud.speed.pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050075
+    m_Key: hud.speed.x
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050076
+    m_Key: hud.heatmap.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050077
+    m_Key: hud.heatmap.population
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050078
+    m_Key: hud.heatmap.attraction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050079
+    m_Key: hud.draft_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050080
+    m_Key: hud.draft_stops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050081
+    m_Key: hud.draft_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050082
+    m_Key: hud.tools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050083
+    m_Key: hud.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050084
+    m_Key: line.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050085
+    m_Key: line.length
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050086
+    m_Key: line.km
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050087
+    m_Key: line.stops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050088
+    m_Key: line.vehicles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050089
+    m_Key: line.headway
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050090
+    m_Key: line.minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050091
+    m_Key: line.loop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050092
+    m_Key: line.delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050093
+    m_Key: line.delete_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050094
+    m_Key: line.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050095
+    m_Key: report.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050096
+    m_Key: report.revenue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050097
+    m_Key: report.expenses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050098
+    m_Key: report.profit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050099
+    m_Key: report.loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050100
+    m_Key: report.riders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050101
+    m_Key: report.balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050102
+    m_Key: report.history
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050103
+    m_Key: report.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050104
+    m_Key: menu.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050105
+    m_Key: menu.tagline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050106
+    m_Key: menu.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050107
+    m_Key: menu.choose_city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050108
+    m_Key: menu.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050109
+    m_Key: menu.credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050110
+    m_Key: menu.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050111
+    m_Key: menu.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050112
+    m_Key: menu.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050113
+    m_Key: pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050114
+    m_Key: pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050115
+    m_Key: pause.main_menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050116
+    m_Key: settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050117
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050118
+    m_Key: settings.lang.tr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050119
+    m_Key: settings.lang.en
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050120
+    m_Key: settings.ui_scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050121
+    m_Key: settings.percent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050122
+    m_Key: settings.fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050123
+    m_Key: settings.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050124
+    m_Key: settings.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050125
+    m_Key: credits.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050126
+    m_Key: credits.game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050127
+    m_Key: credits.map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050128
+    m_Key: credits.font
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050129
+    m_Key: credits.engine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050130
+    m_Key: attrib.osm
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 7662801551529869336
+  references:
+    version: 2
+    RefIds:
+    - rid: 7662801551529869336
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1795132242589

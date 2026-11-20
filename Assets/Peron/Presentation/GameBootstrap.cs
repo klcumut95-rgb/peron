@@ -20,10 +20,13 @@ namespace Peron.Presentation
         GameSession _session;
         bool _smokeFailed;
 
+        /// <summary>Oturum ve girdi kurulduktan sonra çağrılır; arayüz katmanı (Peron.UI) kendini buradan bağlar.</summary>
+        public static event Action<GameSession> SessionCreated;
+
         void Start()
         {
             var args = Environment.GetCommandLineArgs();
-            string city = Arg(args, "-city") ?? "istanbul";
+            string city = Arg(args, "-city") ?? LaunchRequest.CityId ?? "istanbul";
             int i = Array.IndexOf(args, "-smoketest");
             bool smoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "play";
             if (smoke)
@@ -34,9 +37,11 @@ namespace Peron.Presentation
 
             try
             {
+                Loc.UseUnityLocalization();
+                _ = SettingsService.Current;   // ayarları yükle ve uygula (dil, tam ekran)
                 _session = GameSession.Create(city);
                 _session.gameObject.AddComponent<GameInput>().Init(_session);
-                _session.gameObject.AddComponent<DebugHud>().Init(_session);
+                SessionCreated?.Invoke(_session);
             }
             catch (Exception e)
             {

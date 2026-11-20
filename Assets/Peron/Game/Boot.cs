@@ -5,18 +5,26 @@ using UnityEngine.SceneManagement;
 namespace Peron.Game
 {
     /// <summary>Boot sahnesinin giriş noktası. "-smoketest" / "-smoketest &lt;city&gt;" simülasyon duman testini
-    /// çalıştırıp sonuç koduyla kapanır. Aksi halde (ve "-smoketest play &lt;city&gt;" ile) Game sahnesine geçer.</summary>
+    /// çalıştırıp sonuç koduyla kapanır. "-smoketest play &lt;city&gt;" ve "-city" Game sahnesine, "-smoketest ui" ve
+    /// argümansız açılış Menu sahnesine geçer.</summary>
     public sealed class Boot : MonoBehaviour
     {
         public const string GameSceneName = "Game";
+        public const string MenuSceneName = "Menu";
 
         void Start()
         {
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-smoketest");
-            if (i < 0 || (i + 1 < args.Length && args[i + 1] == "play"))
+            if (i < 0)
             {
-                SceneManager.LoadScene(GameSceneName);
+                // "-city <id>" menüyü atlar (geliştirme ve testler); yoksa ana menü.
+                SceneManager.LoadScene(Array.IndexOf(args, "-city") >= 0 ? GameSceneName : MenuSceneName);
+                return;
+            }
+            if (i + 1 < args.Length && (args[i + 1] == "play" || args[i + 1] == "ui"))
+            {
+                SceneManager.LoadScene(args[i + 1] == "ui" ? MenuSceneName : GameSceneName);
                 return;
             }
             string city = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : null;

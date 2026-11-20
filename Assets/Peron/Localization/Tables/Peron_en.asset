@@ -1,0 +1,363 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Peron_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 3333a847d62dfed49a285cbc2d2b6db1, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2023329792
+    m_Localized: Line opened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2077855744
+    m_Localized: A line needs at least two stops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050048
+    m_Localized: This route doesn't fit the terrain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050049
+    m_Localized: Not enough money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050050
+    m_Localized: This mode can't be built at this level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050051
+    m_Localized: Route is fine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050052
+    m_Localized: Stations can't be built in water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050053
+    m_Localized: Piers must be on the coast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050054
+    m_Localized: "Surface lines can't cross water \u2014 choose tunnel or viaduct"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050055
+    m_Localized: "Viaducts can cross at most 2 km of water \u2014 choose a tunnel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050056
+    m_Localized: Ferry routes must run mostly over water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050057
+    m_Localized: Metro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050058
+    m_Localized: Tram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050059
+    m_Localized: Metrobus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050060
+    m_Localized: Commuter rail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050061
+    m_Localized: Funicular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050062
+    m_Localized: Ferry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050063
+    m_Localized: Surface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050064
+    m_Localized: Viaduct
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050065
+    m_Localized: Underground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050066
+    m_Localized: Line removed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050067
+    m_Localized: No line at this stop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050068
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050069
+    m_Localized: 'Headway: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050070
+    m_Localized: 'Language: English'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050071
+    m_Localized: Budget
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050072
+    m_Localized: "Year {0} \xB7 Day {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050073
+    m_Localized: Daily riders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050074
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050075
+    m_Localized: "{0}\xD7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050076
+    m_Localized: 'Heatmap: off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050077
+    m_Localized: 'Heatmap: population'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050078
+    m_Localized: 'Heatmap: attraction'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050079
+    m_Localized: 'Cost: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050080
+    m_Localized: 'Stops: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050081
+    m_Localized: "Double-click or Enter: open line \xB7 Backspace: remove last stop \xB7 Esc: cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050082
+    m_Localized: Line type
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050083
+    m_Localized: Level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050084
+    m_Localized: '{0} line'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050085
+    m_Localized: Length
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050086
+    m_Localized: '{0} km'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050087
+    m_Localized: Stops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050088
+    m_Localized: Vehicles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050089
+    m_Localized: Headway
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050090
+    m_Localized: '{0} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050091
+    m_Localized: Loop line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050092
+    m_Localized: Remove line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050093
+    m_Localized: Are you sure? Click again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050094
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050095
+    m_Localized: Year {0} report
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050096
+    m_Localized: Revenue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050097
+    m_Localized: Expenses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050098
+    m_Localized: Profit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050099
+    m_Localized: Loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050100
+    m_Localized: Average daily riders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050101
+    m_Localized: Year-end budget
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050102
+    m_Localized: Recent years
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050103
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050104
+    m_Localized: Peron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050105
+    m_Localized: Lay the tracks of the city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050106
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050107
+    m_Localized: Choose a city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050108
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050109
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050110
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050111
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050112
+    m_Localized: "Loading\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050113
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050114
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050115
+    m_Localized: Main menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050116
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050117
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050118
+    m_Localized: "T\xFCrk\xE7e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050119
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050120
+    m_Localized: Interface scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050121
+    m_Localized: '{0}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050122
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050123
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050124
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050125
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050126
+    m_Localized: "Peron \u2014 an original transit-building game"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050127
+    m_Localized: Map and population data
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050128
+    m_Localized: "Inter typeface \u2014 SIL Open Font License 1.1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050129
+    m_Localized: Made with Unity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2082050130
+    m_Localized: "\xA9 OpenStreetMap contributors"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8658f28f6a0d6cb4981163f7756e71e9, type: 3}
+  m_Name: UiCatalog
+  m_EditorClassIdentifier: Peron.UI::Peron.UI.UiCatalog
+  Panel: {fileID: 11400000, guid: 514f6deec8d7c1340b29ee145f2c1b1a, type: 2}
+  Hud: {fileID: 9197481963319205126, guid: 67a099bfc312c7044b19a0277a8482bc, type: 3}
+  LinePanel: {fileID: 9197481963319205126, guid: 2ead5449fd9e93f43bb8652eae794b32, type: 3}
+  YearReport: {fileID: 9197481963319205126, guid: b901ca32543437e4999738dcae8bb525, type: 3}
+  MainMenu: {fileID: 9197481963319205126, guid: 073406949c267184bbe876fea01a3388, type: 3}
+  PauseMenu: {fileID: 9197481963319205126, guid: d9af67e4cf0cef044893aab932dfd473, type: 3}
+  Settings: {fileID: 9197481963319205126, guid: d4446802d1068e348b3bee62277d3154, type: 3}
+  Credits: {fileID: 9197481963319205126, guid: bf4ef5d432b56704b9aed5db9c4240dd, type: 3}

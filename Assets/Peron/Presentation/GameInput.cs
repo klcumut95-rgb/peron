@@ -78,6 +78,7 @@ namespace Peron.Presentation
         void Update()
         {
             if (_session == null || _map == null) return;
+            if (Suspended != null && Suspended()) return;
             float dt = Time.unscaledDeltaTime;
             var rig = _session.CameraRig;
             var editor = _session.Editor;
@@ -93,15 +94,7 @@ namespace Peron.Presentation
             if (pan != Vector2.zero || zoom != 0 || yaw != 0 || tilt != 0) rig.Feed(pan, zoom, yaw, tilt);
 
             // Çizim
-            var pointer = _point.ReadValue<Vector2>();
-            if (_click.WasPressedThisFrame() && rig.ScreenToGround(pointer, out var ground))
-            {
-                bool doubleClick = IsDoubleClick(Time.unscaledTime - _lastClickTime, _lastClickPos, pointer);
-                _lastClickTime = doubleClick ? -10f : Time.unscaledTime;
-                _lastClickPos = pointer;
-                if (doubleClick && editor.IsDrawing) Commit();
-                else editor.Click(new Float2(ground.x, ground.y), rig.SnapRadiusMeters());
-            }
+            if (_click.WasPressedThisFrame()) HandleClick(_point.ReadValue<Vector2>());
             if (_commit.WasPressedThisFrame()) Commit();
             if (_undo.WasPressedThisFrame()) editor.UndoLast();
             if (_cancel.WasPressedThisFrame()) editor.Cancel();
@@ -111,7 +104,7 @@ namespace Peron.Presentation
             if (_elev3.WasPressedThisFrame()) SetElevation(Elevation.Underground);
             if (_delete.WasPressedThisFrame() && rig.ScreenToGround(_point.ReadValue<Vector2>(), out var at)
                 && _session.TryFindStation(new Float2(at.x, at.y), rig.SnapRadiusMeters(), out var station))
-                _session.Notify(editor.RemoveLatestLineAt(station) ? "Hat kaldırıldı" : "Bu durakta hat yok");
+                _session.Notify(editor.RemoveLatestLineAt(station) ? TextKeys.LineRemoved : TextKeys.NoLineHere);
 
             // Oturum
             if (_pause.WasPressedThisFrame()) TogglePause();
@@ -120,32 +113,64 @@ namespace Peron.Presentation
             if (_heatmap.WasPressedThisFrame()) _session.CycleHeatmap();
         }
 
+        /// <summary>
+        /// Arayüz bu ekran noktasını kaplıyorsa true (UI katmanı bağlar). Kaplanan noktaya tıklama haritaya geçmez.
+        /// </summary>
+        public Func<Vector2, bool> PointerBlocked { get; set; }
+
+        /// <summary>True iken harita girdisi tamamen yok sayılır (ör. kalıcı pencere açıkken).</summary>
+        public Func<bool> Suspended { get; set; }
+
+        /// <summary>Ekran noktasına (sol alt orijin) sol tık: arayüz kaplıyorsa yok sayılır; çift tık hattı açar.</summary>
+        public bool HandleClick(Vector2 pointer)
+        {
+            if (PointerBlocked != null && PointerBlocked(pointer)) return false;
+            var rig = _session.CameraRig;
+            if (!rig.ScreenToGround(pointer, out var ground)) return false;
+            bool doubleClick = IsDoubleClick(Time.unscaledTime - _lastClickTime, _lastClickPos, pointer);
+            _lastClickTime = doubleClick ? -10f : Time.unscaledTime;
+            _lastClickPos = pointer;
+            if (doubleClick && _session.Editor.IsDrawing) Commit();
+            else _session.Editor.Click(new Float2(ground.x, ground.y), rig.SnapRadiusMeters());
+            return true;
+        }
+
+        public void SelectMode(TransitMode mode)
+        {
+            var allowed = ModeCatalog.Get(mode).AllowedElevations;
+            var elevation = allowed.Contains(_session.Editor.Elevation) ? _session.Editor.Elevation : allowed[0];
+            _session.Editor.SetMode(mode, elevation);
+            _session.Notify(TextKeys.ModeSelected, Loc.Get(TextKeys.For(mode)), Loc.Get(TextKeys.For(elevation)));
+        }
+
+        public void SetSpeed(int speed)
+        {
+            if (speed == 0 && _session.Clock.Speed != 0) _lastSpeed = _session.Clock.Speed;
+            _session.Clock.Speed = speed;
+        }
+
         void Commit()
         {
             var result = _session.Editor.Commit(out _);
             var issue = _session.Editor.PreviewIssue;
-            _session.Notify(result == CommitResult.Geography ? Texts.For(issue) : Texts.For(result));
+            _session.Notify(result == CommitResult.Geography ? TextKeys.For(issue) : TextKeys.For(result));
         }
 
         void NextMode()
         {
             var modes = (TransitMode[])Enum.GetValues(typeof(TransitMode));
-            var next = modes[(Array.IndexOf(modes, _session.Editor.Mode) + 1) % modes.Length];
-            var allowed = ModeCatalog.Get(next).AllowedElevations;
-            var elevation = allowed.Contains(_session.Editor.Elevation) ? _session.Editor.Elevation : allowed[0];
-            _session.Editor.SetMode(next, elevation);
-            _session.Notify(Texts.For(next) + " · " + Texts.For(elevation));
+            SelectMode(modes[(Array.IndexOf(modes, _session.Editor.Mode) + 1) % modes.Length]);
         }
 
-        void SetElevation(Elevation e)
+        public void SetElevation(Elevation e)
         {
             if (!ModeCatalog.Get(_session.Editor.Mode).AllowedElevations.Contains(e))
             {
-                _session.Notify(Texts.For(CommitResult.Invalid));
+                _session.Notify(TextKeys.For(CommitResult.Invalid));
                 return;
             }
             _session.Editor.SetMode(_session.Editor.Mode, e);
-            _session.Notify(Texts.For(_session.Editor.Mode) + " · " + Texts.For(e));
+            _session.Notify(TextKeys.ModeSelected, Loc.Get(TextKeys.For(_session.Editor.Mode)), Loc.Get(TextKeys.For(e)));
         }
 
         void TogglePause()

@@ -11,19 +11,25 @@ $exe = Join-Path $root 'Builds/Windows/Peron.exe'
 if (-not (Test-Path $exe)) { Write-Output "BUILD FAILED: $exe yok"; exit 1 }
 $allOk = $true
 # Oynanış duman testleri grafik aygıtıyla çalışır (görüntü + kare süresi); simülasyon testleri -nographics.
-foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'), @('play', 'istanbul'), @('play', 'ankara'), @('play', 'izmir'))) {
+foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'), @('play', 'istanbul'), @('play', 'ankara'), @('play', 'izmir'), @('ui', 'tr'), @('ui', 'en'))) {
     $name = if ($smoke.Count) { $smoke -join '-' } else { 'sabit' }
     $smokeLog = Join-Path $root "Logs/smoke-$name.log"
     if (Test-Path $smokeLog) { Remove-Item $smokeLog }
-    if ($smoke.Count -and $smoke[0] -eq 'play') {
+    if ($smoke.Count -and $smoke[0] -eq 'ui') {
+        $shotDir = Join-Path $root 'Logs/shots'
+        $argList = @('-batchmode', '-smoketest') + $smoke + @('-shotdir', "`"$shotDir`"", '-screen-width', '1920', '-screen-height', '1080', '-logFile', "`"$smokeLog`"")
+    } elseif ($smoke.Count -and $smoke[0] -eq 'play') {
         $shot = Join-Path $root "Logs/shots/play-$($smoke[1]).png"
         $argList = @('-batchmode', '-smoketest') + $smoke + @('-shot', "`"$shot`"", '-logFile', "`"$smokeLog`"")
     } else {
         $argList = @('-batchmode', '-nographics', '-smoketest') + $smoke + @('-logFile', "`"$smokeLog`"")
     }
-    $p = Start-Process -FilePath $exe -ArgumentList $argList -Wait -PassThru
-    $ok = (Test-Path $smokeLog) -and (Select-String -Path $smokeLog -Pattern 'PERON_SMOKE_OK' -Quiet)
-    if (Test-Path $smokeLog) { Select-String -Path $smokeLog -Pattern 'PERON_SMOKE' | ForEach-Object { Write-Output $_.Line } }
+    $p = Start-Process -FilePath $exe -ArgumentList $argList -PassThru
+    # Takılan bir duman testi betiği sonsuza dek bekletmesin: 5 dakika sonra öldürülür ve başarısız sayılır.
+    $timedOut = -not $p.WaitForExit(300000)
+    if ($timedOut) { try { $p.Kill() } catch {} ; Write-Output "SMOKE[$name] TIMEOUT (300 s)" }
+    $ok = (-not $timedOut) -and (Test-Path $smokeLog) -and (Select-String -Path $smokeLog -Pattern 'PERON_SMOKE_OK|PERON_UI_OK' -Quiet)
+    if (Test-Path $smokeLog) { Select-String -Path $smokeLog -Pattern 'PERON_SMOKE|PERON_UI' | ForEach-Object { Write-Output $_.Line } }
     Write-Output "SMOKE[$name] exit=$($p.ExitCode) ok=$ok"
     if (-not ($ok -and $p.ExitCode -eq 0)) { $allOk = $false }
 }

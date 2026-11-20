@@ -1,0 +1,28 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="Menu.uss" />
+    <ui:VisualElement name="settings" class="screen overlay screen--hidden">
+        <ui:VisualElement class="panel dialog">
+            <ui:Label name="settings-title" class="title" />
+            <ui:VisualElement class="setting-row">
+                <ui:Label name="settings-language" class="value value--small" />
+                <ui:VisualElement class="row">
+                    <ui:Button name="settings-lang-tr" class="btn" />
+                    <ui:Button name="settings-lang-en" class="btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="setting-row">
+                <ui:Label name="settings-ui-scale" class="value value--small" />
+                <ui:VisualElement class="row">
+                    <ui:Slider name="settings-scale" low-value="80" high-value="125" />
+                    <ui:Label name="settings-scale-value" class="label" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="setting-row">
+                <ui:Label name="settings-fullscreen-label" class="value value--small" />
+                <ui:Button name="settings-fullscreen" class="btn" />
+            </ui:VisualElement>
+            <ui:Button name="settings-back" class="btn btn--active" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

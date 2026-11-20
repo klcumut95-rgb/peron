@@ -1,0 +1,125 @@
+using Peron.Game;
+using Peron.Presentation;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+namespace Peron.UI
+{
+    /// <summary>
+    /// Menu sahnesinin kökü: arkada simülasyonsuz İstanbul maketi yavaşça döner; ana menü, ayarlar ve krediler
+    /// tek UIDocument içinde ekran olarak değişir. Şehir seçilince Game sahnesine geçer.
+    /// </summary>
+    public sealed class MenuUi : MonoBehaviour
+    {
+        public const string MenuSceneName = "Menu";
+        public const float BackgroundYawDegPerSecond = 3f;
+        public const string BackgroundCity = "istanbul";
+
+        GameSession _background;
+        UIDocument _doc;
+
+        public MainMenuView Main { get; private set; }
+        public SettingsView Settings { get; private set; }
+        public CreditsView Credits { get; private set; }
+        public static MenuUi Current { get; private set; }
+
+        void Start()
+        {
+            Loc.UseUnityLocalization();
+            var settings = SettingsService.Current;
+            try
+            {
+                _background = GameSession.Create(BackgroundCity);
+                _background.Clock.Speed = 0;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("Menü arka planı kurulamadı: " + e.Message);
+            }
+
+            var catalog = UiCatalog.Load();
+            _doc = GameUi.CreateDocument(transform, "MenuUI", catalog.Panel, catalog.MainMenu, 0);
+            var root = _doc.rootVisualElement;
+            var cities = CityPackage.ListCities();
+            Main = new MainMenuView(root, cities);
+            Settings = new SettingsView(AddScreen(root, catalog.Settings), settings);
+            Credits = new CreditsView(AddScreen(root, catalog.Credits), cities);
+
+            Main.CityChosen += Play;
+            Main.SettingsRequested += () => { SettingsService.SyncFullscreenFromScreen(); Settings.Show(); };
+            Main.CreditsRequested += () => Credits.Show();
+            Main.QuitRequested += Application.Quit;
+            Settings.Back += () => Settings.Hide();
+            Credits.Back += () => Credits.Hide();
+            UiScale.Bind(settings, catalog.Panel);
+            Current = this;
+        }
+
+        /// <summary>Bir ekran ağacını tam ekran kaplayan katman olarak ekler.</summary>
+        public static VisualElement AddScreen(VisualElement root, VisualTreeAsset tree)
+        {
+            var c = tree.Instantiate();
+            c.pickingMode = PickingMode.Ignore;
+            c.style.position = Position.Absolute;
+            c.style.left = 0; c.style.top = 0; c.style.right = 0; c.style.bottom = 0;
+            root.Add(c);
+            return c;
+        }
+
+        public void Play(string cityId)
+        {
+            LaunchRequest.CityId = cityId;
+            SceneManager.LoadScene(Boot.GameSceneName);
+        }
+
+        void Update()
+        {
+            if (_background != null)
+                _background.CameraRig.Feed(Vector2.zero, 0, BackgroundYawDegPerSecond * Time.unscaledDeltaTime, 0);
+            var kb = Keyboard.current;
+            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            {
+                if (Settings.Visible) Settings.Hide();
+                else if (Credits.Visible) Credits.Hide();
+            }
+        }
+
+        void OnDestroy()
+        {
+            Main?.Dispose();
+            Settings?.Dispose();
+            Credits?.Dispose();
+            UiScale.Unbind();
+            if (Current == this) Current = null;
+        }
+    }
+
+    /// <summary>Ayarlardaki arayüz ölçeğini paylaşılan PanelSettings'e uygular.</summary>
+    public static class UiScale
+    {
+        static GameSettings _settings;
+        static PanelSettings _panel;
+
+        public static void Bind(GameSettings settings, PanelSettings panel)
+        {
+            Unbind();
+            _settings = settings;
+            _panel = panel;
+            _settings.Changed += Apply;
+            Apply();
+        }
+
+        public static void Unbind()
+        {
+            if (_settings != null) _settings.Changed -= Apply;
+            _settings = null;
+        }
+
+        static void Apply()
+        {
+            if (_panel != null && _settings != null) _panel.scale = _settings.UiScale;
+        }
+    }
+}

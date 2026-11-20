@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="Menu.uss" />
+    <ui:VisualElement name="main-menu" class="screen menu-root" picking-mode="Ignore">
+        <ui:VisualElement class="menu-column">
+            <ui:Label name="menu-title" class="menu-title" />
+            <ui:Label name="menu-tagline" class="menu-tagline" />
+            <ui:VisualElement class="panel">
+                <ui:Label name="menu-choose-city" class="label" />
+                <ui:VisualElement name="city-list" class="city-list" />
+                <ui:Button name="menu-play" class="btn btn--active menu-play" />
+                <ui:Button name="menu-settings" class="btn menu-btn" />
+                <ui:Button name="menu-credits" class="btn menu-btn" />
+                <ui:Button name="menu-quit" class="btn menu-btn" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="attribution" class="attribution" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

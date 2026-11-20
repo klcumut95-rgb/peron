@@ -1,0 +1,62 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="Hud.uss" />
+    <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="top-bar" class="top-bar" picking-mode="Ignore">
+            <ui:VisualElement name="stats" class="panel stats">
+                <ui:VisualElement class="stat">
+                    <ui:Label name="hud-budget-label" class="label" />
+                    <ui:Label name="hud-budget" class="value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat">
+                    <ui:Label name="hud-date" class="value value--small" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat">
+                    <ui:Label name="hud-riders-label" class="label" />
+                    <ui:Label name="hud-riders" class="value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="controls" class="panel controls">
+                <ui:Button name="hud-speed-0" class="btn speed" />
+                <ui:Button name="hud-speed-1" class="btn speed" />
+                <ui:Button name="hud-speed-2" class="btn speed" />
+                <ui:Button name="hud-speed-4" class="btn speed" />
+                <ui:Button name="heatmap-btn" class="btn heatmap" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="toasts" class="toasts" picking-mode="Ignore" />
+        <ui:VisualElement name="bottom" class="bottom" picking-mode="Ignore">
+            <ui:VisualElement name="draft-panel" class="panel draft-panel">
+                <ui:VisualElement class="row">
+                    <ui:Label name="draft-stops" class="value value--small" />
+                    <ui:Label name="draft-cost" class="value value--small draft-cost" />
+                </ui:VisualElement>
+                <ui:Label name="draft-issue" class="error draft-issue" />
+                <ui:Label name="draft-hint" class="label" />
+            </ui:VisualElement>
+            <ui:VisualElement name="toolbar" class="panel toolbar">
+                <ui:VisualElement class="tool-group">
+                    <ui:Label name="tools-label" class="label" />
+                    <ui:VisualElement class="row">
+                        <ui:Button name="tool-mode-metro" class="btn tool" />
+                        <ui:Button name="tool-mode-tram" class="btn tool" />
+                        <ui:Button name="tool-mode-metrobus" class="btn tool" />
+                        <ui:Button name="tool-mode-commuter_rail" class="btn tool" />
+                        <ui:Button name="tool-mode-funicular" class="btn tool" />
+                        <ui:Button name="tool-mode-ferry" class="btn tool" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="tool-sep" />
+                <ui:VisualElement class="tool-group">
+                    <ui:Label name="level-label" class="label" />
+                    <ui:VisualElement class="row">
+                        <ui:Button name="tool-elev-surface" class="btn tool" />
+                        <ui:Button name="tool-elev-viaduct" class="btn tool" />
+                        <ui:Button name="tool-elev-underground" class="btn tool" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="attribution" class="attribution" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -14,7 +14,7 @@ namespace Peron.Presentation
     /// </summary>
     public sealed class GameSession : MonoBehaviour
     {
-        public const float HeatmapY = 1.6f, HeatmapFadeSeconds = 0.2f, MessageSeconds = 3f;
+        public const float HeatmapY = 1.6f, HeatmapFadeSeconds = 0.2f;
 
         readonly Dictionary<int, LineVisual> _lineVisuals = new Dictionary<int, LineVisual>();
         readonly Dictionary<int, StationVisual> _stationVisuals = new Dictionary<int, StationVisual>();
@@ -40,8 +40,10 @@ namespace Peron.Presentation
         public WorldStyle Style { get; private set; }
         public HeatmapMode Heatmap { get; private set; }
         public Rect CityBounds { get; private set; }
-        public string Message { get; private set; }
-        public float MessageUntil { get; private set; }
+        /// <summary>Bildirimler: strings.csv anahtarı + argüman; metin gösterimde Loc ile çözülür.</summary>
+        public ToastQueue Toasts { get; } = new ToastQueue();
+        /// <summary>Yıl sonu raporları: açıkken oyun duraklar.</summary>
+        public ReportQueue Reports { get; private set; }
 
         public static GameSession Create(string cityId)
         {
@@ -56,6 +58,8 @@ namespace Peron.Presentation
             s.Treasury = new Treasury(Treasury.DefaultStartingBalance);
             s.State = new SimulationState(s._grid, s.Network, s.Treasury);
             s.Clock = new SimulationClock();
+            s.Reports = new ReportQueue(s.Clock);
+            s.State.YearEnded += s.Reports.Enqueue;
             s.Editor = new LineEditor(s.Network, s.Treasury, s.World.Land);
 
             var cam = Camera.main;
@@ -98,10 +102,9 @@ namespace Peron.Presentation
             SyncVisuals();
         }
 
-        public void Notify(string message)
+        public void Notify(string key, params object[] args)
         {
-            Message = message;
-            MessageUntil = Time.unscaledTime + MessageSeconds;
+            Toasts.Push(key, args, Time.unscaledTimeAsDouble);
         }
 
         public void SyncVisuals()
