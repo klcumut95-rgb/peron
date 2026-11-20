@@ -1,3 +1,4 @@
+using Peron.Game;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -8,6 +9,14 @@ namespace Peron.Presentation.Tests
 {
     public class LineVisualTests
     {
+
+        static LineId AddEquipped(TransitNetwork n, TransitMode mode, Elevation e, IReadOnlyList<StationId> stops,
+            double headway, int vehicles)
+        {
+            var id = n.AddLine(mode, e, stops, headway);
+            SmokeTest.Equip(n, new Treasury(long.MaxValue / 4), id, vehicles);
+            return id;
+        }
         readonly List<GameObject> _made = new List<GameObject>();
 
         [TearDown]
@@ -23,7 +32,7 @@ namespace Peron.Presentation.Tests
         {
             var net = new TransitNetwork();
             var ids = Stops.Select(net.AddStation).ToList();
-            var line = net.GetLine(net.AddLine(mode, e, ids, 30, 4));
+            var line = net.GetLine(AddEquipped(net, mode, e, ids, 30, 4));
             var go = new GameObject("line");
             _made.Add(go);
             var v = go.AddComponent<LineVisual>();

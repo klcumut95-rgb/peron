@@ -47,11 +47,13 @@ namespace Peron.Game
             var s1 = network.AddStation(a);
             var s2 = network.AddStation(b);
             const double headway = 4;
+            var speed = VehicleCatalog.Standard(TransitMode.Metro).SpeedKmh;
             int vehicles = (int)Math.Ceiling(
-                TransitNetwork.MinHeadwayMinutes(TransitMode.Metro, Float2.Distance(a, b), 2, 1) / headway);
+                TransitNetwork.MinHeadwayMinutes(speed, Float2.Distance(a, b), 2, 1) / headway - 1e-9);
             if (!Construction.TryBuildLine(network, treasury, TransitMode.Metro, Elevation.Underground,
-                    new[] { s1, s2 }, headway, vehicles, out _))
+                    new[] { s1, s2 }, headway, out var line))
                 throw new InvalidOperationException("Duman testi: başlangıç bütçesi hat için yetmedi.");
+            Equip(network, treasury, line, vehicles);
 
             var state = new SimulationState(grid, network, treasury);
             YearReport report = null;
@@ -78,8 +80,30 @@ namespace Peron.Game
 
         static void Build(TransitNetwork n, Treasury t, StationId[] stops)
         {
-            if (!Construction.TryBuildLine(n, t, TransitMode.Metro, Elevation.Underground, stops, 4, 4, out _))
+            if (!Construction.TryBuildLine(n, t, TransitMode.Metro, Elevation.Underground, stops, 4, out var line))
                 throw new InvalidOperationException("Duman testi: başlangıç bütçesi hat için yetmedi.");
+            Equip(n, t, line, 4);
+        }
+
+        /// <summary>Hattın ilk durağına (yoksa) depo kurar, gerekirse büyütür, Standart araç alıp hatta verir.</summary>
+        public static void Equip(TransitNetwork n, Treasury t, LineId line, int vehicles)
+        {
+            var l = n.GetLine(line);
+            var model = VehicleCatalog.Standard(l.Mode).Id;
+            if (!n.Fleet.TryGetDepotAt(l.Stops[0], l.Mode, out var depot))
+            {
+                Check(n.Fleet.BuildDepot(l.Stops[0], l.Mode, t, out var id));
+                depot = n.Fleet.GetDepot(id);
+            }
+            while (n.Fleet.Count(depot.Id) + vehicles > depot.Capacity && depot.Level < DepotSpec.MaxLevel)
+                Check(n.Fleet.UpgradeDepot(depot.Id, t));
+            Check(n.Fleet.Buy(depot.Id, model, vehicles, t));
+            Check(n.Fleet.Assign(depot.Id, line, model, vehicles));
+        }
+
+        static void Check(FleetResult r)
+        {
+            if (r != FleetResult.Ok) throw new InvalidOperationException("Duman testi: filo kurulamadı: " + r);
         }
     }
 }

@@ -16,8 +16,15 @@ namespace Peron.Simulation
         public const double TransferPenaltyMinutes = 5;
 
         readonly TransitNetwork _network;
+        readonly Dictionary<int, LineService> _services = new Dictionary<int, LineService>();
 
         public RoutePlanner(TransitNetwork network) { _network = network; }
+
+        LineService Service(LineId id)
+        {
+            if (!_services.TryGetValue(id.Value, out var s)) _services[id.Value] = s = _network.Fleet.Service(id);
+            return s;
+        }
 
         // Düğüm türleri: Platform = istasyonda, araçta değil.
         // Boarded = hatta bu istasyonda yeni bindi (kalkışta durak beklemesi yok).
@@ -92,7 +99,7 @@ namespace Peron.Simulation
             {
                 foreach (var lineId in _network.LinesAt(node.Station))
                 {
-                    double wait = _network.GetLine(lineId).HeadwayMinutes / 2;
+                    double wait = Service(lineId).HeadwayMinutes / 2;
                     double penalty = node.Station == origin ? 0 : TransferPenaltyMinutes;
                     yield return (new Node(Kind.Boarded, node.Station, lineId), wait + penalty);
                 }
@@ -103,7 +110,7 @@ namespace Peron.Simulation
             if (node.Kind == Kind.Riding)
                 yield return (new Node(Kind.Platform, node.Station, default), 0);
 
-            double speedMetersPerMinute = ModeCatalog.Get(line.Mode).SpeedKmh * 1000.0 / 60.0;
+            double speedMetersPerMinute = Service(line.Id).SpeedKmh * 1000.0 / 60.0;
             double dwell = node.Kind == Kind.Riding ? DwellMinutes : 0;
             var here = _network.GetStation(node.Station).Position;
             for (int i = 0; i < line.Stops.Count; i++)

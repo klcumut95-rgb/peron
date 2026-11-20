@@ -121,13 +121,17 @@ namespace Peron.Presentation
             }
             foreach (var line in Network.Lines.OrderBy(l => l.Id.Value))
             {
-                if (_lineVisuals.ContainsKey(line.Id.Value)) continue;
+                if (_lineVisuals.TryGetValue(line.Id.Value, out var existing))
+                {
+                    _vehicles.Register(existing, line, Network.Fleet.Service(line.Id));
+                    continue;
+                }
                 var go = new GameObject("line_" + line.Id.Value);
                 go.transform.SetParent(_visualRoot, false);
                 var v = go.AddComponent<LineVisual>();
                 v.Init(line, line.Stops.Select(id => Network.GetStation(id).Position).ToList(), Palette.LineColor(line.Id.Value));
                 _lineVisuals[line.Id.Value] = v;
-                _vehicles.Register(v, line);
+                _vehicles.Register(v, line, Network.Fleet.Service(line.Id));
             }
 
             // Duraklar: en az bir hatta olanlar görünür; yükseklik o duraktaki en yüksek tüp merkezi.

@@ -39,26 +39,28 @@ namespace Peron.Simulation
         public Station GetStation(StationId id) =>
             _stations.TryGetValue(id, out var s) ? s : throw new KeyNotFoundException("İstasyon yok: " + id);
 
+        public bool HasLine(LineId id) => _lines.ContainsKey(id.Value);
+
         public Line GetLine(LineId id) =>
             _lines.TryGetValue(id.Value, out var l) ? l : throw new KeyNotFoundException("Hat yok: " + id);
 
         public LineId AddLine(TransitMode mode, Elevation elevation, IReadOnlyList<StationId> stops,
-            double headwayMinutes, int vehicles)
+            double targetHeadwayMinutes)
         {
-            double length = ValidateLine(mode, elevation, stops, headwayMinutes, vehicles);
+            double length = ValidateLine(mode, elevation, stops, targetHeadwayMinutes);
             var id = new LineId(_nextLine++);
-            _lines.Add(id.Value, new Line(id, mode, elevation, Array.AsReadOnly(stops.ToArray()), headwayMinutes, vehicles, length));
+            _lines.Add(id.Value, new Line(id, mode, elevation, Array.AsReadOnly(stops.ToArray()), targetHeadwayMinutes, length));
             Version++;
             return id;
         }
 
         /// <summary>Girdiyi doğrular ve hat uzunluğunu (metre) döndürür; ağı değiştirmez.</summary>
         public double ValidateLine(TransitMode mode, Elevation elevation, IReadOnlyList<StationId> stops,
-            double headwayMinutes, int vehicles)
+            double targetHeadwayMinutes)
         {
             if (stops == null || stops.Count < 2) throw new ArgumentException("Hat en az 2 durak içermeli.", nameof(stops));
-            if (!(headwayMinutes > 0)) throw new ArgumentException("Sefer aralığı pozitif olmalı.", nameof(headwayMinutes));
-            if (vehicles < 1) throw new ArgumentException("En az 1 araç gerekir.", nameof(vehicles));
+            if (!(targetHeadwayMinutes > 0))
+                throw new ArgumentException("Sefer aralığı pozitif olmalı.", nameof(targetHeadwayMinutes));
             if (!ModeCatalog.Get(mode).AllowedElevations.Contains(elevation))
                 throw new ArgumentException(mode + " için " + elevation + " kotu izinli değil.", nameof(elevation));
             double length = 0;
@@ -74,45 +76,42 @@ namespace Peron.Simulation
                 if (stops[i] == stops[i - 1]) throw new ArgumentException("Aynı durak art arda olamaz.", nameof(stops));
                 length += Float2.Distance(_stations[stops[i - 1]].Position, _stations[stops[i]].Position);
             }
-            double min = MinHeadwayMinutes(mode, length, stops.Count, vehicles);
-            if (headwayMinutes < min - 1e-9)
-                throw new ArgumentException($"{vehicles} araçla en kısa sefer aralığı {min:0.#} dk.", nameof(headwayMinutes));
             return length;
         }
 
         /// <summary>Filonun sağlayabileceği en kısa sefer aralığı: gidiş-dönüş tur süresi / araç sayısı.
         /// Tur = 2 * (uzunluk / hız + durak sayısı * durak bekleme süresi).</summary>
-        public static double MinHeadwayMinutes(TransitMode mode, double lengthMeters, int stopCount, int vehicles)
+        public static double MinHeadwayMinutes(double speedKmh, double lengthMeters, int stopCount, int vehicles)
         {
             if (vehicles < 1) throw new ArgumentOutOfRangeException(nameof(vehicles));
-            double metersPerMinute = ModeCatalog.Get(mode).SpeedKmh * 1000.0 / 60.0;
+            if (!(speedKmh > 0)) throw new ArgumentOutOfRangeException(nameof(speedKmh));
+            double metersPerMinute = speedKmh * 1000.0 / 60.0;
             double cycle = 2 * (lengthMeters / metersPerMinute + stopCount * RoutePlanner.DwellMinutes);
             return cycle / vehicles;
         }
 
         public void RemoveLine(LineId id)
         {
-            if (!_lines.Remove(id.Value)) throw new KeyNotFoundException("Hat yok: " + id);
+            if (!_lines.ContainsKey(id.Value)) throw new KeyNotFoundException("Hat yok: " + id);
+            Fleet.OnLineRemoved(id);
+            _lines.Remove(id.Value);
             Version++;
         }
 
+        /// <summary>Hedef sefer aralığını yazar; gerçekleşen aralık filo yetmezse bundan uzun olur.</summary>
         public void SetHeadway(LineId id, double minutes)
         {
             if (!(minutes > 0)) throw new ArgumentException("Sefer aralığı pozitif olmalı.", nameof(minutes));
-            var line = GetLine(id);
-            double min = MinHeadwayMinutes(line.Mode, line.LengthMeters, line.Stops.Count, line.Vehicles);
-            if (minutes < min - 1e-9)
-                throw new ArgumentException($"{line.Vehicles} araçla en kısa sefer aralığı {min:0.#} dk.", nameof(minutes));
-            line.HeadwayMinutes = minutes;
+            GetLine(id).TargetHeadwayMinutes = minutes;
             Version++;
         }
 
-        /// <summary>Hiçbir hatta geçmeyen durakları siler (hat kaldırıldıktan sonra görünmez durak kalmasın).
+        /// <summary>Hiçbir hatta geçmeyen ve deposu olmayan durakları siler (hat kaldırıldıktan sonra görünmez durak kalmasın).
         /// Silinen durak sayısını döndürür.</summary>
         public int RemoveUnusedStations()
         {
             var used = new HashSet<StationId>(_lines.Values.SelectMany(l => l.Stops));
-            var orphans = _stations.Keys.Where(k => !used.Contains(k)).ToList();
+            var orphans = _stations.Keys.Where(k => !used.Contains(k) && !Fleet.HasDepotAt(k)).ToList();
             foreach (var k in orphans) _stations.Remove(k);
             if (orphans.Count > 0) Version++;
             return orphans.Count;

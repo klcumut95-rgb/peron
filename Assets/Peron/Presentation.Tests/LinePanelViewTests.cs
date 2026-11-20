@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -12,6 +13,14 @@ namespace Peron.Presentation.Tests
 {
     public class LinePanelViewTests
     {
+
+        static LineId AddEquipped(TransitNetwork n, TransitMode mode, Elevation e, IReadOnlyList<StationId> stops,
+            double headway, int vehicles)
+        {
+            var id = n.AddLine(mode, e, stops, headway);
+            SmokeTest.Equip(n, new Treasury(long.MaxValue / 4), id, vehicles);
+            return id;
+        }
         LinePanelView _view;
         VisualElement _root;
         double _now;
@@ -29,7 +38,7 @@ namespace Peron.Presentation.Tests
             _net = new TransitNetwork();
             var a = _net.AddStation(new Float2(0, 0));
             var b = _net.AddStation(new Float2(2500, 0));
-            _line = _net.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 5, 4);
+            _line = AddEquipped(_net, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 5, 4);
         }
 
         [TearDown]

@@ -45,7 +45,7 @@ namespace Peron.Simulation.Tests
         {
             var g = TestCities.Uniform(0, 0);
             var (n, a, b) = TestCities.TwoStations();
-            var l = n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 4, 2);
+            var l = TestFleet.AddEquipped(n, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 4, 2);
             var r = DemandModel.Compute(g, n);
             Assert.AreEqual(0, r.TotalDailyRiders);
             Assert.AreEqual(0, r.RidersPerLine[l]);
@@ -57,7 +57,7 @@ namespace Peron.Simulation.Tests
         {
             var g = TestCities.Uniform(1000, 1);
             var (n, a, b) = TestCities.TwoStations();
-            var l = n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 4, 2);
+            var l = TestFleet.AddEquipped(n, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 4, 2);
             var r = DemandModel.Compute(g, n);
             Assert.Greater(r.TotalDailyRiders, 0);
             Assert.AreEqual(r.TotalDailyRiders, r.RidersPerLine[l]);
@@ -68,9 +68,9 @@ namespace Peron.Simulation.Tests
         {
             var g = TestCities.Uniform(1000, 1);
             var (nm, am, bm) = TestCities.TwoStations();
-            nm.AddLine(TransitMode.Metro, Elevation.Underground, new[] { am, bm }, 4, 2);
+            TestFleet.AddEquipped(nm, TransitMode.Metro, Elevation.Underground, new[] { am, bm }, 4, 2);
             var (nt, at, bt) = TestCities.TwoStations();
-            nt.AddLine(TransitMode.Tram, Elevation.Surface, new[] { at, bt }, 4, 4);
+            TestFleet.AddEquipped(nt, TransitMode.Tram, Elevation.Surface, new[] { at, bt }, 4, 4);
             Assert.Greater(DemandModel.Compute(g, nm).TotalDailyRiders, DemandModel.Compute(g, nt).TotalDailyRiders);
         }
 
@@ -79,7 +79,7 @@ namespace Peron.Simulation.Tests
         {
             var g = TestCities.Uniform(1_000_000, 1);
             var (n, a, b) = TestCities.TwoStations();
-            var l = n.AddLine(TransitMode.Tram, Elevation.Surface, new[] { a, b }, 60, 1);
+            var l = TestFleet.AddEquipped(n, TransitMode.Tram, Elevation.Surface, new[] { a, b }, 60, 1);
             var r = DemandModel.Compute(g, n);
             Assert.LessOrEqual(r.RidersPerLine[l], 10_800);
             Assert.LessOrEqual(r.TotalDailyRiders, 10_800);
@@ -111,7 +111,7 @@ namespace Peron.Simulation.Tests
         {
             var g = TestCities.Uniform(500, 0);     // cazibe yok → ağırlık toplamı 0
             var (n, a, b) = TestCities.TwoStations();
-            n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 4, 2);
+            TestFleet.AddEquipped(n, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 4, 2);
             var r = DemandModel.Compute(g, n);
             Assert.AreEqual(0, r.TotalDailyRiders);
         }
@@ -124,8 +124,8 @@ namespace Peron.Simulation.Tests
             var s1 = n.AddStation(new Float2(4000, 0));
             var s2 = n.AddStation(new Float2(4000, 2000));
             var s3 = n.AddStation(new Float2(9000, 9000));
-            n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { s0, s1 }, 4, 4);
-            n.AddLine(TransitMode.Tram, Elevation.Surface, new[] { s1, s2 }, 6, 3);
+            TestFleet.AddEquipped(n, TransitMode.Metro, Elevation.Underground, new[] { s0, s1 }, 4, 4);
+            TestFleet.AddEquipped(n, TransitMode.Tram, Elevation.Surface, new[] { s1, s2 }, 6, 3);
             var p = new RoutePlanner(n);
             var all = p.PlanFrom(s0);
             Assert.AreEqual(p.Plan(s0, s1).Minutes, all[s1].Minutes, 1e-9);

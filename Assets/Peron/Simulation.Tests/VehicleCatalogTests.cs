@@ -25,16 +25,25 @@ namespace Peron.Simulation.Tests
         }
 
         [Test]
-        public void Catalog_StandardMatchesModeCatalog()
+        public void Catalog_StandardMatchesFormerModeValues()
         {
-            foreach (var m in Modes)
+            // Plan 5 öncesi ModeCatalog'daki araç değerleri: (hız, kapasite, fiyat, günlük gider)
+            var former = new (TransitMode m, double speed, int cap, long price, long op)[]
             {
-                var s = VehicleCatalog.Standard(m);
-                var old = ModeCatalog.Get(m);
-                Assert.AreEqual(old.VehicleCapacity, s.Capacity, m.ToString());
-                Assert.AreEqual(old.SpeedKmh, s.SpeedKmh, 1e-9, m.ToString());
-                Assert.AreEqual(old.VehiclePrice, s.Price, m.ToString());
-                Assert.AreEqual(old.VehicleOperatingCostPerDay, s.OperatingCostPerDay, m.ToString());
+                (TransitMode.Metro, 40, 1500, 120_000_000, 60_000),
+                (TransitMode.Tram, 20, 300, 40_000_000, 15_000),
+                (TransitMode.Metrobus, 35, 150, 8_000_000, 6_000),
+                (TransitMode.CommuterRail, 50, 2000, 150_000_000, 70_000),
+                (TransitMode.Funicular, 15, 200, 30_000_000, 10_000),
+                (TransitMode.Ferry, 25, 1000, 60_000_000, 25_000),
+            };
+            foreach (var f in former)
+            {
+                var s = VehicleCatalog.Standard(f.m);
+                Assert.AreEqual(f.cap, s.Capacity, f.m.ToString());
+                Assert.AreEqual(f.speed, s.SpeedKmh, 1e-9, f.m.ToString());
+                Assert.AreEqual(f.price, s.Price, f.m.ToString());
+                Assert.AreEqual(f.op, s.OperatingCostPerDay, f.m.ToString());
             }
         }
 

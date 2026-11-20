@@ -43,8 +43,8 @@ namespace Peron.Simulation.Tests
             var a = n.AddStation(new Float2(0, 0));
             var b = n.AddStation(new Float2(3000, 0));
             var c = n.AddStation(new Float2(3000, 4000));
-            var straight = n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 5, 4);
-            var loop = n.AddLine(TransitMode.Tram, Elevation.Surface, new[] { a, b, c, a }, 15, 6);
+            var straight = TestFleet.AddEquipped(n, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 5, 4);
+            var loop = TestFleet.AddEquipped(n, TransitMode.Tram, Elevation.Surface, new[] { a, b, c, a }, 15, 6);
 
             var m = LinePanelModel.From(n.GetLine(straight), n);
             Assert.AreEqual(3.0, m.LengthKm, 1e-6);
@@ -52,7 +52,7 @@ namespace Peron.Simulation.Tests
             Assert.AreEqual(4, m.Vehicles);
             Assert.AreEqual(5, m.HeadwayMinutes, 1e-9);
             Assert.IsFalse(m.IsLoop);
-            Assert.AreEqual(TransitNetwork.MinHeadwayMinutes(TransitMode.Metro, 3000, 2, 4), m.MinHeadway, 1e-9);
+            Assert.AreEqual(0, m.MinHeadway, 1e-9);
 
             var l = LinePanelModel.From(n.GetLine(loop), n);
             Assert.IsTrue(l.IsLoop);

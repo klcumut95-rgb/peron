@@ -32,9 +32,9 @@ namespace Peron.Game
             if (line == null) throw new ArgumentNullException(nameof(line));
             var stops = line.Stops;
             bool loop = stops.Count >= 4 && stops[0] == stops[stops.Count - 1];
-            double min = TransitNetwork.MinHeadwayMinutes(line.Mode, line.LengthMeters, stops.Count, line.Vehicles);
+            var service = net.Fleet.Service(line.Id);
             return new LinePanelModel(line.Id, line.Mode, line.Elevation, line.LengthMeters / 1000.0,
-                loop ? stops.Count - 1 : stops.Count, line.Vehicles, line.HeadwayMinutes, min, loop);
+                loop ? stops.Count - 1 : stops.Count, service.Vehicles, line.TargetHeadwayMinutes, 0, loop);
         }
 
         /// <summary>

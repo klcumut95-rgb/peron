@@ -15,21 +15,16 @@ namespace Peron.Simulation
             }
         }
 
-        /// <summary>(km başı inşaat * km + durak maliyeti * durak) * kot çarpanı + araç fiyatı * araç.</summary>
-        public static long LineCost(TransitMode mode, Elevation e, double lengthMeters, int stationCount, int vehicles)
+        /// <summary>(km başı inşaat * km + durak maliyeti * durak) * kot çarpanı. Araçlar depoda ayrıca alınır.</summary>
+        public static long LineCost(TransitMode mode, Elevation e, double lengthMeters, int stationCount)
         {
             var s = ModeCatalog.Get(mode);
             double infra = (s.BuildCostPerKm * (lengthMeters / 1000.0) + (double)s.StationCost * stationCount)
                            * ElevationMultiplier(e);
-            return (long)Math.Round(infra, MidpointRounding.AwayFromZero) + s.VehiclePrice * vehicles;
+            return (long)Math.Round(infra, MidpointRounding.AwayFromZero);
         }
 
-        public static long DailyOperatingCost(TransitNetwork n)
-        {
-            long total = 0;
-            foreach (var l in n.Lines)
-                total += l.Vehicles * ModeCatalog.Get(l.Mode).VehicleOperatingCostPerDay;
-            return total;
-        }
+        /// <summary>Tüm araçların (boşta dahil) günlük gideri + depo bakımı.</summary>
+        public static long DailyOperatingCost(TransitNetwork n) => n.Fleet.DailyCost();
     }
 }
