@@ -5,6 +5,7 @@ using Peron.Presentation;
 using Peron.Simulation;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace Peron.UI
@@ -13,6 +14,7 @@ namespace Peron.UI
     /// Oyun sahnesinin UI Toolkit kökü: UIDocument kurar, her karede göstergeyi oturumdan yazar ve düğmeleri
     /// GameInput'a bağlar. GameBootstrap.SessionCreated ile kendiliğinden eklenir.
     /// </summary>
+    [DefaultExecutionOrder(-10)]   // Esc'yi GameInput taslağı iptal etmeden önce görür
     public sealed class GameUi : MonoBehaviour
     {
         GameSession _session;
@@ -22,6 +24,8 @@ namespace Peron.UI
         public HudView Hud { get; private set; }
         public LinePanelView Lines { get; private set; }
         public YearReportView Report { get; private set; }
+        public PauseMenuView Pause { get; private set; }
+        public SettingsView Settings { get; private set; }
         int _listedVersion = -1;
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
@@ -67,7 +71,15 @@ namespace Peron.UI
             _session.Reports.Opened += r => Report.Show(r, _session.Reports.History);
             if (_session.Reports.Current != null) Report.Show(_session.Reports.Current, _session.Reports.History);
 
-            if (_input != null) _input.Suspended = () => Report.IsOpen;
+            Pause = new PauseMenuView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.PauseMenu), _session.Clock);
+            Settings = new SettingsView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.Settings), SettingsService.Current);
+            Pause.SettingsRequested += () => Settings.Show();
+            Pause.MainMenuRequested += () => { Pause.Close(); SceneManager.LoadScene(Boot.MenuSceneName); };
+            Pause.QuitRequested += Application.Quit;
+            Settings.Back += () => Settings.Hide();
+            UiScale.Bind(SettingsService.Current, catalog.Panel);
+
+            if (_input != null) _input.Suspended = () => Report.IsOpen || Pause.IsOpen;
             if (_input != null)
                 _input.PointerBlocked = p => Report.IsOpen || Hud.BlocksScreenPoint(p) || Lines.BlocksScreenPoint(p);
             Current = this;
@@ -116,7 +128,19 @@ namespace Peron.UI
                     Report.Close();
                 return;
             }
-            if (Lines.IsOpen && kb != null && kb.escapeKey.wasPressedThisFrame) Lines.Hide();
+            bool esc = kb != null && kb.escapeKey.wasPressedThisFrame;
+            if (Pause.IsOpen)
+            {
+                if (esc)
+                {
+                    if (Settings.Visible) Settings.Hide();
+                    else Pause.Close();
+                }
+                return;
+            }
+            if (!esc) return;
+            if (Lines.IsOpen) Lines.Hide();
+            else if (!_session.Editor.IsDrawing) Pause.Open();   // çizim varken Esc taslağı iptal eder (GameInput)
         }
 
         void ShowLine(LineId id)
@@ -149,6 +173,9 @@ namespace Peron.UI
             Hud?.Dispose();
             Lines?.Dispose();
             Report?.Dispose();
+            Pause?.Dispose();
+            Settings?.Dispose();
+            UiScale.Unbind();
             if (Current == this) Current = null;
         }
     }

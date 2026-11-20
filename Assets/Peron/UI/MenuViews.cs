@@ -1,0 +1,264 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Peron.Game;
+using Peron.Presentation;
+using Peron.Simulation;
+using UnityEngine.UIElements;
+
+namespace Peron.UI
+{
+    /// <summary>Menü ekranlarının ortak tabanı: ad → eylem eşlemesi, görünür/gizli geçişi, dil değişince yeniden yazım.</summary>
+    public abstract class ScreenView : IDisposable
+    {
+        protected readonly VisualElement Root;
+        readonly Dictionary<string, Action> _actions = new Dictionary<string, Action>();
+        readonly VisualElement _screen;
+
+        protected ScreenView(VisualElement root, string screenName)
+        {
+            Root = root ?? throw new ArgumentNullException(nameof(root));
+            _screen = Q<VisualElement>(screenName);
+            Loc.Changed += OnLanguageChanged;
+        }
+
+        void OnLanguageChanged() => Refresh();
+
+        protected T Q<T>(string name) where T : VisualElement =>
+            Root.Q<T>(name) ?? throw new InvalidOperationException("UXML öğesi eksik: " + name);
+
+        protected void Bind(Button b, Action a)
+        {
+            _actions[b.name] = a;
+            string n = b.name;
+            b.clicked += () => Press(n);
+        }
+
+        protected void Unbind(string prefix)
+        {
+            foreach (var k in _actions.Keys.Where(k => k.StartsWith(prefix)).ToList()) _actions.Remove(k);
+        }
+
+        public bool Press(string name)
+        {
+            if (!_actions.TryGetValue(name, out var a)) return false;
+            a();
+            return true;
+        }
+
+        public bool Visible => !_screen.ClassListContains("screen--hidden");
+        public VisualElement Screen => _screen;
+
+        public virtual void Show()
+        {
+            _screen.RemoveFromClassList("screen--hidden");
+            Refresh();
+        }
+
+        public virtual void Hide() => _screen.AddToClassList("screen--hidden");
+
+        protected abstract void Refresh();
+
+        public virtual void Dispose() => Loc.Changed -= OnLanguageChanged;
+    }
+
+    public sealed class MainMenuView : ScreenView
+    {
+        readonly IReadOnlyList<CityInfo> _cities;
+        readonly VisualElement _list;
+        readonly Dictionary<string, Button> _cityButtons = new Dictionary<string, Button>();
+
+        public string Selected { get; private set; }
+        public event Action<string> CityChosen;
+        public event Action SettingsRequested, CreditsRequested, QuitRequested;
+
+        public MainMenuView(VisualElement root, IReadOnlyList<CityInfo> cities) : base(root, "main-menu")
+        {
+            _cities = cities ?? new CityInfo[0];
+            _list = Q<VisualElement>("city-list");
+            foreach (var c in _cities)
+            {
+                var b = new Button { name = "city-" + c.Id };
+                b.AddToClassList("btn");
+                b.AddToClassList("city");
+                string id = c.Id;
+                Bind(b, () => Select(id));
+                _list.Add(b);
+                _cityButtons[c.Id] = b;
+            }
+            Selected = _cities.Any(c => c.Id == "istanbul") ? "istanbul" : _cities.FirstOrDefault()?.Id;
+            Bind(Q<Button>("menu-play"), () => { if (Selected != null) CityChosen?.Invoke(Selected); });
+            Bind(Q<Button>("menu-settings"), () => SettingsRequested?.Invoke());
+            Bind(Q<Button>("menu-credits"), () => CreditsRequested?.Invoke());
+            Bind(Q<Button>("menu-quit"), () => QuitRequested?.Invoke());
+            Refresh();
+        }
+
+        public void Select(string cityId)
+        {
+            if (!_cityButtons.ContainsKey(cityId)) return;
+            Selected = cityId;
+            Refresh();
+        }
+
+        protected override void Refresh()
+        {
+            Q<Label>("menu-title").text = Loc.Get("menu.title");
+            Q<Label>("menu-tagline").text = Loc.Get("menu.tagline");
+            Q<Label>("menu-choose-city").text = Loc.Get("menu.choose_city");
+            Q<Label>("attribution").text = Loc.Get("attrib.osm");
+            Q<Button>("menu-play").text = Loc.Get("menu.play");
+            Q<Button>("menu-settings").text = Loc.Get("menu.settings");
+            Q<Button>("menu-credits").text = Loc.Get("menu.credits");
+            Q<Button>("menu-quit").text = Loc.Get("menu.quit");
+            foreach (var c in _cities)
+            {
+                var b = _cityButtons[c.Id];
+                b.text = c.Name(Loc.Language);
+                b.EnableInClassList("btn--active", c.Id == Selected);
+            }
+        }
+    }
+
+    /// <summary>Esc menüsü: açılınca oyunu durdurur, Devam ile önceki hıza döner.</summary>
+    public sealed class PauseMenuView : ScreenView
+    {
+        readonly SimulationClock _clock;
+        int _speedBefore;
+
+        public bool IsOpen { get; private set; }
+        public event Action SettingsRequested, MainMenuRequested, QuitRequested;
+
+        public PauseMenuView(VisualElement root, SimulationClock clock) : base(root, "pause-menu")
+        {
+            _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            Bind(Q<Button>("pause-resume"), Close);
+            Bind(Q<Button>("pause-settings"), () => SettingsRequested?.Invoke());
+            Bind(Q<Button>("pause-main-menu"), () => MainMenuRequested?.Invoke());
+            Bind(Q<Button>("pause-quit"), () => QuitRequested?.Invoke());
+            Refresh();
+        }
+
+        public void Open()
+        {
+            if (IsOpen) return;
+            IsOpen = true;
+            _speedBefore = _clock.Speed;
+            _clock.Speed = 0;
+            Show();
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            IsOpen = false;
+            _clock.Speed = _speedBefore;
+            Hide();
+        }
+
+        protected override void Refresh()
+        {
+            Q<Label>("pause-title").text = Loc.Get("pause.title");
+            Q<Button>("pause-resume").text = Loc.Get("pause.resume");
+            Q<Button>("pause-settings").text = Loc.Get("menu.settings");
+            Q<Button>("pause-main-menu").text = Loc.Get("pause.main_menu");
+            Q<Button>("pause-quit").text = Loc.Get("menu.quit");
+        }
+    }
+
+    /// <summary>Ayarlar: dil, arayüz ölçeği (%80–125), tam ekran. Değişiklik modelde anında uygulanır.</summary>
+    public sealed class SettingsView : ScreenView
+    {
+        readonly GameSettings _settings;
+        readonly Slider _scale;
+
+        public event Action Back;
+
+        public SettingsView(VisualElement root, GameSettings settings) : base(root, "settings")
+        {
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            _scale = Q<Slider>("settings-scale");
+            _scale.lowValue = GameSettings.MinUiScale * 100;
+            _scale.highValue = GameSettings.MaxUiScale * 100;
+            _scale.RegisterValueChangedCallback(e => SetScalePercent(e.newValue));
+            Bind(Q<Button>("settings-lang-tr"), () => _settings.Language = "tr");
+            Bind(Q<Button>("settings-lang-en"), () => _settings.Language = "en");
+            Bind(Q<Button>("settings-fullscreen"), () => _settings.Fullscreen = !_settings.Fullscreen);
+            Bind(Q<Button>("settings-back"), () => Back?.Invoke());
+            _settings.Changed += Refresh;
+            Refresh();
+        }
+
+        public void SetScalePercent(float percent)
+        {
+            _settings.UiScale = (float)Math.Round(percent) / 100f;
+            Refresh();
+        }
+
+        protected override void Refresh()
+        {
+            Q<Label>("settings-title").text = Loc.Get("settings.title");
+            Q<Label>("settings-language").text = Loc.Get("settings.language");
+            Q<Label>("settings-ui-scale").text = Loc.Get("settings.ui_scale");
+            Q<Label>("settings-fullscreen-label").text = Loc.Get("settings.fullscreen");
+            Q<Button>("settings-back").text = Loc.Get("menu.back");
+            var tr = Q<Button>("settings-lang-tr");
+            var en = Q<Button>("settings-lang-en");
+            tr.text = Loc.Get("settings.lang.tr");
+            en.text = Loc.Get("settings.lang.en");
+            tr.EnableInClassList("btn--active", _settings.Language == "tr");
+            en.EnableInClassList("btn--active", _settings.Language == "en");
+            var fs = Q<Button>("settings-fullscreen");
+            fs.text = Loc.Get(_settings.Fullscreen ? "settings.on" : "settings.off");
+            fs.EnableInClassList("btn--active", _settings.Fullscreen);
+            int pct = (int)Math.Round(_settings.UiScale * 100);
+            _scale.SetValueWithoutNotify(pct);
+            Q<Label>("settings-scale-value").text = Loc.Get("settings.percent", pct);
+        }
+
+        public override void Dispose()
+        {
+            _settings.Changed -= Refresh;
+            base.Dispose();
+        }
+    }
+
+    /// <summary>Krediler: oyun, Inter (OFL), harita/nüfus verisi atıfları (city.json), Unity.</summary>
+    public sealed class CreditsView : ScreenView
+    {
+        const string OsmLicense = " — ODbL 1.0 — openstreetmap.org/copyright";
+        readonly IReadOnlyList<CityInfo> _cities;
+
+        public event Action Back;
+
+        public CreditsView(VisualElement root, IReadOnlyList<CityInfo> cities) : base(root, "credits")
+        {
+            _cities = cities ?? new CityInfo[0];
+            Bind(Q<Button>("credits-back"), () => Back?.Invoke());
+            Refresh();
+        }
+
+        protected override void Refresh()
+        {
+            Q<Label>("credits-title").text = Loc.Get("credits.title");
+            Q<Button>("credits-back").text = Loc.Get("menu.back");
+            var body = Q<ScrollView>("credits-body");
+            body.Clear();
+            Line(body, Loc.Get("credits.game"), "credits-text");
+            Line(body, Loc.Get("credits.map"), "credits-head");
+            Line(body, Loc.Get("attrib.osm") + OsmLicense, "credits-text");
+            var other = _cities.SelectMany(c => c.Attribution)
+                .Where(a => !a.Contains("OpenStreetMap")).Distinct().ToList();
+            foreach (var a in other) Line(body, a, "credits-text");
+            Line(body, Loc.Get("credits.font"), "credits-text");
+            Line(body, Loc.Get("credits.engine"), "credits-text");
+        }
+
+        static void Line(VisualElement parent, string text, string cls)
+        {
+            var l = new Label(text);
+            l.AddToClassList(cls);
+            parent.Add(l);
+        }
+    }
+}

@@ -14,6 +14,7 @@ namespace Peron.EditorTools
     {
         const string ScenePath = "Assets/Peron/Scenes/Boot.unity";
         const string GameScenePath = "Assets/Peron/Scenes/" + Boot.GameSceneName + ".unity";
+        const string MenuScenePath = "Assets/Peron/Scenes/" + Boot.MenuSceneName + ".unity";
         const string OutputPath = "Builds/Windows/Peron.exe";
 
         public static void BuildWindows()
@@ -27,7 +28,7 @@ namespace Peron.EditorTools
 
                 var options = new BuildPlayerOptions
                 {
-                    scenes = new[] { ScenePath, GameScenePath },
+                    scenes = new[] { ScenePath, MenuScenePath, GameScenePath },
                     locationPathName = OutputPath,
                     target = BuildTarget.StandaloneWindows64,
                     targetGroup = BuildTargetGroup.Standalone,
@@ -66,9 +67,17 @@ namespace Peron.EditorTools
                 EditorSceneManager.SaveScene(scene, GameScenePath);
                 AssetDatabase.Refresh();
             }
+            if (!File.Exists(MenuScenePath))
+            {
+                var menu = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                new GameObject("MenuUi").AddComponent<Peron.UI.MenuUi>();
+                EditorSceneManager.SaveScene(menu, MenuScenePath);
+                AssetDatabase.Refresh();
+            }
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(ScenePath, true),
+                new EditorBuildSettingsScene(MenuScenePath, true),
                 new EditorBuildSettingsScene(GameScenePath, true),
             };
         }
