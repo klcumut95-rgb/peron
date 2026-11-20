@@ -78,6 +78,7 @@ namespace Peron.Presentation
         void Update()
         {
             if (_session == null || _map == null) return;
+            if (Suspended != null && Suspended()) return;
             float dt = Time.unscaledDeltaTime;
             var rig = _session.CameraRig;
             var editor = _session.Editor;
@@ -116,6 +117,9 @@ namespace Peron.Presentation
         /// Arayüz bu ekran noktasını kaplıyorsa true (UI katmanı bağlar). Kaplanan noktaya tıklama haritaya geçmez.
         /// </summary>
         public Func<Vector2, bool> PointerBlocked { get; set; }
+
+        /// <summary>True iken harita girdisi tamamen yok sayılır (ör. kalıcı pencere açıkken).</summary>
+        public Func<bool> Suspended { get; set; }
 
         /// <summary>Ekran noktasına (sol alt orijin) sol tık: arayüz kaplıyorsa yok sayılır; çift tık hattı açar.</summary>
         public bool HandleClick(Vector2 pointer)

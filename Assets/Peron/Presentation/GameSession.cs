@@ -42,6 +42,8 @@ namespace Peron.Presentation
         public Rect CityBounds { get; private set; }
         /// <summary>Bildirimler: strings.csv anahtarı + argüman; metin gösterimde Loc ile çözülür.</summary>
         public ToastQueue Toasts { get; } = new ToastQueue();
+        /// <summary>Yıl sonu raporları: açıkken oyun duraklar.</summary>
+        public ReportQueue Reports { get; private set; }
 
         public static GameSession Create(string cityId)
         {
@@ -56,6 +58,8 @@ namespace Peron.Presentation
             s.Treasury = new Treasury(Treasury.DefaultStartingBalance);
             s.State = new SimulationState(s._grid, s.Network, s.Treasury);
             s.Clock = new SimulationClock();
+            s.Reports = new ReportQueue(s.Clock);
+            s.State.YearEnded += s.Reports.Enqueue;
             s.Editor = new LineEditor(s.Network, s.Treasury, s.World.Land);
 
             var cam = Camera.main;

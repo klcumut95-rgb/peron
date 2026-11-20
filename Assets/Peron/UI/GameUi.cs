@@ -21,6 +21,7 @@ namespace Peron.UI
 
         public HudView Hud { get; private set; }
         public LinePanelView Lines { get; private set; }
+        public YearReportView Report { get; private set; }
         int _listedVersion = -1;
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
@@ -56,7 +57,19 @@ namespace Peron.UI
             Lines.HeadwayStepped += StepHeadway;
             Lines.DeleteConfirmed += DeleteShownLine;
 
-            if (_input != null) _input.PointerBlocked = p => Hud.BlocksScreenPoint(p) || Lines.BlocksScreenPoint(p);
+            var report = catalog.YearReport.Instantiate();
+            report.pickingMode = PickingMode.Ignore;
+            report.style.position = Position.Absolute;
+            report.style.left = 0; report.style.top = 0; report.style.right = 0; report.style.bottom = 0;
+            _doc.rootVisualElement.Add(report);
+            Report = new YearReportView(report);
+            Report.Closed += () => _session.Reports.Close();
+            _session.Reports.Opened += r => Report.Show(r, _session.Reports.History);
+            if (_session.Reports.Current != null) Report.Show(_session.Reports.Current, _session.Reports.History);
+
+            if (_input != null) _input.Suspended = () => Report.IsOpen;
+            if (_input != null)
+                _input.PointerBlocked = p => Report.IsOpen || Hud.BlocksScreenPoint(p) || Lines.BlocksScreenPoint(p);
             Current = this;
         }
 
@@ -96,6 +109,13 @@ namespace Peron.UI
             }
             if (Lines.IsOpen && _session.Editor.IsDrawing) Lines.Hide();
             var kb = Keyboard.current;
+            if (Report.IsOpen)
+            {
+                Report.Tick(Time.unscaledDeltaTime);
+                if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
+                    Report.Close();
+                return;
+            }
             if (Lines.IsOpen && kb != null && kb.escapeKey.wasPressedThisFrame) Lines.Hide();
         }
 
@@ -128,6 +148,7 @@ namespace Peron.UI
         {
             Hud?.Dispose();
             Lines?.Dispose();
+            Report?.Dispose();
             if (Current == this) Current = null;
         }
     }
