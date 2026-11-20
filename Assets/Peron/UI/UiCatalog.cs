@@ -17,6 +17,34 @@ namespace Peron.UI
         public VisualTreeAsset Settings;
         public VisualTreeAsset Credits;
 
+        /// <summary>
+        /// Oyunda kullanılan PanelSettings: oyun sırasında asset'in kopyası, ki arayüz ölçeği ve duman testinin hedef
+        /// dokusu editörde PeronPanel.asset'e yazılmasın. Editör araçlarında asset'in kendisi.
+        /// </summary>
+        public static PanelSettings RuntimePanelFor(PanelSettings source, bool playing)
+        {
+            if (!playing || source == null) return source;
+            var copy = Instantiate(source);
+            copy.name = source.name + " (runtime)";
+            return copy;
+        }
+
+        static PanelSettings _runtimePanel;
+
+        /// <summary>Menü ve oyun sahnesinin paylaştığı tek çalışma zamanı paneli.</summary>
+        public static PanelSettings RuntimePanel
+        {
+            get
+            {
+                if (_runtimePanel == null)
+                {
+                    _runtimePanel = RuntimePanelFor(Load().Panel, Application.isPlaying);
+                    if (_runtimePanel != Load().Panel) DontDestroyOnLoad(_runtimePanel);
+                }
+                return _runtimePanel;
+            }
+        }
+
         static UiCatalog _cached;
         public static UiCatalog Load() => _cached != null ? _cached : (_cached = Resources.Load<UiCatalog>(ResourcePath));
     }

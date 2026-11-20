@@ -40,7 +40,7 @@ namespace Peron.UI
             }
 
             var catalog = UiCatalog.Load();
-            _doc = GameUi.CreateDocument(transform, "MenuUI", catalog.Panel, catalog.MainMenu, 0);
+            _doc = GameUi.CreateDocument(transform, "MenuUI", UiCatalog.RuntimePanel, catalog.MainMenu, 0);
             var root = _doc.rootVisualElement;
             var cities = CityPackage.ListCities();
             Main = new MainMenuView(root, cities);
@@ -53,7 +53,7 @@ namespace Peron.UI
             Main.QuitRequested += Application.Quit;
             Settings.Back += () => Settings.Hide();
             Credits.Back += () => Credits.Hide();
-            UiScale.Bind(settings, catalog.Panel);
+            UiScale.Bind(settings, UiCatalog.RuntimePanel);
             Current = this;
         }
 

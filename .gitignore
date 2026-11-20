@@ -50,3 +50,7 @@ crashlytics-build.properties
 tools/citybuilder/.venv/
 __pycache__/
 .pytest_cache/
+
+# Addressables build sırasında üretip siler (BuildWithPlayer)
+/Assets/AddressableAssetsData/link.xml
+/Assets/AddressableAssetsData/link.xml.meta
