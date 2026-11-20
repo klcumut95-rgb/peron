@@ -98,6 +98,24 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void SettingsView_ScaleDrag_AppliesOnRelease()
+        {
+            var settings = new GameSettings();
+            float before = settings.UiScale;
+            var root = Load("Settings");
+            var view = Keep(new SettingsView(root, settings));
+            view.Show();
+            view.PreviewScalePercent(110);              // sürükleme sırasında: yalnız etiket
+            Assert.AreEqual(before, settings.UiScale, 1e-4);
+            StringAssert.Contains("110", root.Q<Label>("settings-scale-value").text);
+            view.CommitScale();                         // bırakınca uygulanır
+            Assert.AreEqual(1.1f, settings.UiScale, 1e-4);
+            view.PreviewScalePercent(90);
+            view.Hide();                                // kapatırken bekleyen değer kaybolmaz
+            Assert.AreEqual(0.9f, settings.UiScale, 1e-4);
+        }
+
+        [Test]
         public void SettingsView_ChangesApplyToModel()
         {
             var settings = new GameSettings();

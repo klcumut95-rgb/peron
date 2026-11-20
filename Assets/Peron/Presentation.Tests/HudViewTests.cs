@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using Peron.Game;
 using Peron.Simulation;
@@ -33,6 +34,32 @@ namespace Peron.Presentation.Tests
         }
 
         string Text(string name) => _root.Q<TextElement>(name).text;
+
+        [Test]
+        public void HudView_ButtonsAreNotFocusable()
+        {
+            var focusable = _root.Query<Button>().ToList().Where(b => b.focusable).Select(b => b.name).ToList();
+            Assert.IsEmpty(focusable, "Enter odaklı düğmeyi yeniden tetikler: " + string.Join(",", focusable));
+        }
+
+        [Test]
+        public void HudView_ToastsMoveBesideOpenLinePanel()
+        {
+            _view.SetLinePanelOpen(true);
+            Assert.IsTrue(_root.Q("toasts").ClassListContains("toasts--beside-panel"));
+            _view.SetLinePanelOpen(false);
+            Assert.IsFalse(_root.Q("toasts").ClassListContains("toasts--beside-panel"));
+        }
+
+        [Test]
+        public void HudView_DraftStops_OneStopReadsNaturallyInEnglish()
+        {
+            Loc.SetLanguage("en");
+            var editor = new LineEditor(new TransitNetwork(), new Treasury(1_000_000), TerrainMask.AllLand(1000, 1000));
+            editor.Click(new Float2(100, 100), 10);
+            _view.Render(HudState.Create(1_000_000, 1, 0, 1, 0, editor));
+            Assert.AreNotEqual("1 stops", Text("draft-stops"));
+        }
 
         [Test]
         public void HudView_RendersBudgetAndDate_Tr()

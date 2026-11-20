@@ -74,7 +74,7 @@ namespace Peron.UI
 
             Pause = new PauseMenuView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.PauseMenu), _session.Clock);
             Settings = new SettingsView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.Settings), SettingsService.Current);
-            Pause.SettingsRequested += () => Settings.Show();
+            Pause.SettingsRequested += () => { SettingsService.SyncFullscreenFromScreen(); Settings.Show(); };
             Pause.MainMenuRequested += () => { Pause.Close(); SceneManager.LoadScene(Boot.MenuSceneName); };
             Pause.QuitRequested += Application.Quit;
             Settings.Back += () => Settings.Hide();
@@ -121,6 +121,8 @@ namespace Peron.UI
                 }
             }
             if (Lines.IsOpen && _session.Editor.IsDrawing) Lines.Hide();
+            Lines.Tick();
+            Hud.SetLinePanelOpen(Lines.IsOpen);
             var kb = Keyboard.current;
             if (Report.IsOpen)
             {

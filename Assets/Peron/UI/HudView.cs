@@ -86,6 +86,8 @@ namespace Peron.UI
                 _root.Q<Button>(n).clicked += () => Press(n);
             }
 
+            // Odak almasın: Enter (hattı aç) odaktaki düğmeyi yeniden tetiklemesin.
+            _root.Query<Button>().ForEach(b => b.focusable = false);
             PointerBlockers = new[] { Q<VisualElement>("stats"), Q<VisualElement>("controls"), Q<VisualElement>("toolbar"), _draftPanel };
             Loc.Changed += OnLanguageChanged;
             WriteStaticTexts();
@@ -105,6 +107,9 @@ namespace Peron.UI
         }
 
         public void Dispose() => Loc.Changed -= OnLanguageChanged;
+
+        /// <summary>Hat paneli açıkken bildirimler panelin soluna kayar.</summary>
+        public void SetLinePanelOpen(bool open) => _toasts.EnableInClassList("toasts--beside-panel", open);
 
         void OnLanguageChanged()
         {

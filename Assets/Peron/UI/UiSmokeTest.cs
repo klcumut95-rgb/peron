@@ -39,20 +39,25 @@ namespace Peron.UI
 
         IEnumerator Start()
         {
-            IEnumerator run = Run();
-            while (true)
+            // İç içe IEnumerator'lar (Shot) burada sürülür ki onların hataları da bu catch'e düşsün;
+            // Unity'ye ayrı coroutine olarak verilseydi hata yakalanmaz, test ya geçer ya da hiç bitmezdi.
+            var stack = new System.Collections.Generic.Stack<IEnumerator>();
+            stack.Push(Run());
+            while (stack.Count > 0)
             {
                 object current;
                 try
                 {
-                    if (!run.MoveNext()) yield break;
-                    current = run.Current;
+                    var top = stack.Peek();
+                    if (!top.MoveNext()) { stack.Pop(); continue; }
+                    current = top.Current;
                 }
                 catch (Exception e)
                 {
                     Fail("exception " + e);
                     yield break;
                 }
+                if (current is IEnumerator nested) { stack.Push(nested); continue; }
                 yield return current;
             }
         }
@@ -83,8 +88,8 @@ namespace Peron.UI
             yield return null;
             yield return null;
 
-            // 3) Eksik anahtar: ekrandaki tüm metinlerde ⟦ işareti
-            int missing = ui.Document.rootVisualElement.Query<TextElement>().ToList().Count(t => t.text != null && t.text.Contains("⟦"));
+            // 3) Eksik anahtar: ekrandaki tüm metinlerde eksik metin işareti (rapor, duraklatma, ayarlarda da sayılır)
+            int missing = CountMissing(ui);
 
             // 4) Arayüz haritaya tıklamayı engelliyor mu?
             var land = SmokeTest.PickStations(session.Grid).a;
@@ -106,14 +111,26 @@ namespace Peron.UI
             session.Reports.Enqueue(new YearReport(1, 3_250_000_000, 2_100_000_000, 412_000, 21_150_000_000));
             yield return new WaitForSecondsRealtime(1.3f);
             yield return Shot(cam, UiCatalog.Load().Panel, "report", 1920, 1080);
+            missing += CountMissing(ui);
             ui.Report.Close();
+            yield return null;
+            ui.Pause.Open();
+            ui.Settings.Show();
+            yield return null;
+            missing += CountMissing(ui);
+            ui.Settings.Hide();
+            ui.Pause.Close();
 
-            bool ok = missing == 0 && gate == "ok";
+            int expectedShots = 2 + Sizes.Length;
+            bool ok = missing == 0 && gate == "ok" && _shots == expectedShots;
             string line = $"PERON_UI_OK lang={_lang} sample={sample} pointer_gate={gate} missing={missing} shots={_shots}";
             if (ok) Debug.Log(line);
             else Debug.LogError(line.Replace("PERON_UI_OK", "PERON_SMOKE_FAIL ui"));
             Application.Quit(ok ? 0 : 1);
         }
+
+        static int CountMissing(GameUi ui) => ui.Document.rootVisualElement.Query<TextElement>().ToList()
+            .Count(t => t.text != null && t.text.Contains(Loc.MissingMarker));
 
         /// <summary>Panel koordinatını (sol üst orijin) ekran koordinatına (sol alt orijin) çevirir.</summary>
         static Vector2 PanelToScreen(IPanel panel, Vector2 p)

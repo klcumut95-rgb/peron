@@ -155,7 +155,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2082050080
-    m_Localized: '{0} stops'
+    m_Localized: 'Stops: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 2082050081

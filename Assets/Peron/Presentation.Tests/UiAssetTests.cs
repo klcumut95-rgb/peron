@@ -10,6 +10,24 @@ namespace Peron.Presentation.Tests
     public class UiAssetTests
     {
         [Test]
+        public void Font_BoldAndSemiBoldUseInterFaces()
+        {
+            UiSetup.EnsureUiAssets();
+            var f = Resources.Load<FontAsset>("PeronUI/PeronFont");
+            Assert.AreEqual("PeronFontBold", f.fontWeightTable[7].regularTypeface?.name, "700 = Inter Bold");
+            Assert.AreEqual("PeronFontSemiBold", f.fontWeightTable[6].regularTypeface?.name, "600 = Inter SemiBold");
+        }
+
+        [Test]
+        public void Font_CoversMissingTextMarker()
+        {
+            UiSetup.EnsureUiAssets();
+            var f = Resources.Load<FontAsset>("PeronUI/PeronFont");
+            Assert.IsTrue(f.HasCharacters(Loc.Missing("x"), out uint[] missing, true, true),
+                "eksik metin işareti kutu olarak çizilir: " + string.Join(",", missing ?? new uint[0]));
+        }
+
+        [Test]
         public void Font_CoversTurkishAndLira()
         {
             UiSetup.EnsureUiAssets();

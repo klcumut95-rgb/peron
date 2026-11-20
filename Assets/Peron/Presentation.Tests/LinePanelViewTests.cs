@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using Peron.Game;
 using Peron.Simulation;
@@ -63,6 +64,27 @@ namespace Peron.Presentation.Tests
             _now = 11;
             _view.Press("line-delete");
             Assert.AreEqual(1, deleted);
+        }
+
+        [Test]
+        public void LinePanelView_ArmedDeleteRevertsOnTickAfter3s()
+        {
+            _view.Show(Model(), Color.red);
+            _now = 10;
+            _view.Press("line-delete");
+            Assert.AreEqual(Loc.Get("line.delete_confirm"), Text("line-delete"));
+            _now = 13.5;
+            _view.Tick();                               // süre doldu: buton kendiliğinden "Sil"e döner
+            Assert.AreEqual(Loc.Get("line.delete"), Text("line-delete"));
+        }
+
+        [Test]
+        public void LinePanelView_ButtonsAreNotFocusable()
+        {
+            _view.RenderList(new[] { new LineChip(_line, TransitMode.Metro, Color.red) });
+            _view.Show(Model(), Color.red);
+            var focusable = _root.Query<Button>().ToList().Where(b => b.focusable).Select(b => b.name).ToList();
+            Assert.IsEmpty(focusable, "Enter odaklı düğmeyi yeniden tetikler: " + string.Join(",", focusable));
         }
 
         [Test]

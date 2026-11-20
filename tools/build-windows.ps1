@@ -24,8 +24,11 @@ foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'), @('play', 'ist
     } else {
         $argList = @('-batchmode', '-nographics', '-smoketest') + $smoke + @('-logFile', "`"$smokeLog`"")
     }
-    $p = Start-Process -FilePath $exe -ArgumentList $argList -Wait -PassThru
-    $ok = (Test-Path $smokeLog) -and (Select-String -Path $smokeLog -Pattern 'PERON_SMOKE_OK|PERON_UI_OK' -Quiet)
+    $p = Start-Process -FilePath $exe -ArgumentList $argList -PassThru
+    # Takılan bir duman testi betiği sonsuza dek bekletmesin: 5 dakika sonra öldürülür ve başarısız sayılır.
+    $timedOut = -not $p.WaitForExit(300000)
+    if ($timedOut) { try { $p.Kill() } catch {} ; Write-Output "SMOKE[$name] TIMEOUT (300 s)" }
+    $ok = (-not $timedOut) -and (Test-Path $smokeLog) -and (Select-String -Path $smokeLog -Pattern 'PERON_SMOKE_OK|PERON_UI_OK' -Quiet)
     if (Test-Path $smokeLog) { Select-String -Path $smokeLog -Pattern 'PERON_SMOKE|PERON_UI' | ForEach-Object { Write-Output $_.Line } }
     Write-Output "SMOKE[$name] exit=$($p.ExitCode) ok=$ok"
     if (-not ($ok -and $p.ExitCode -eq 0)) { $allOk = $false }

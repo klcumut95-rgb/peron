@@ -23,6 +23,22 @@ namespace Peron.Presentation
         static GameSettings _current;
         static ISettingsStore _store;
 
+        static bool? _appliedFullscreen;
+
+        /// <summary>Pencere modunu değiştiren çağrı (testler yerine koyar); null ise Screen.fullScreen.</summary>
+        public static System.Action<bool> FullscreenSink { get; set; }
+
+        /// <summary>
+        /// Alt+Enter ayarı atlayarak pencere modunu değiştirebilir; ayarlar açılırken gerçek durumu ayara yazar ki
+        /// düğme doğru görünsün ve sonraki kayıt oyuncunun seçtiği modu korusun.
+        /// </summary>
+        public static void SyncFullscreenFromScreen()
+        {
+            if (Application.isBatchMode || !Application.isPlaying) return;
+            _appliedFullscreen = Screen.fullScreen;
+            Current.Fullscreen = Screen.fullScreen;
+        }
+
         public static GameSettings Current
         {
             get
@@ -36,6 +52,7 @@ namespace Peron.Presentation
         {
             if (_current != null) _current.Changed -= OnChanged;
             _store = store;
+            _appliedFullscreen = null;
             _current = new GameSettings();
             _current.Load(store);
             _current.Changed += OnChanged;
@@ -51,7 +68,11 @@ namespace Peron.Presentation
         static void Apply()
         {
             Loc.SetLanguage(_current.Language);
-            if (!Application.isBatchMode && Application.isPlaying && Screen.fullScreen != _current.Fullscreen)
+            // Yalnız tam ekran ayarı değişince dokun: dil/ölçek değişikliği oyuncunun pencere modunu geri almasın.
+            if (_appliedFullscreen == _current.Fullscreen) return;
+            _appliedFullscreen = _current.Fullscreen;
+            if (FullscreenSink != null) FullscreenSink(_current.Fullscreen);
+            else if (!Application.isBatchMode && Application.isPlaying && Screen.fullScreen != _current.Fullscreen)
                 Screen.fullScreen = _current.Fullscreen;
         }
     }

@@ -18,6 +18,18 @@ namespace Peron.Simulation.Tests
         }
 
         [Test]
+        public void HudState_ClosedLoop_CountsDistinctStops()
+        {
+            var e = Editor(1_000_000_000, null, out var t);
+            e.Click(new Float2(1000, 1000), 50);
+            e.Click(new Float2(4000, 1000), 50);
+            e.Click(new Float2(2500, 4000), 50);
+            e.Click(new Float2(1000, 1000), 50);
+            Assert.IsTrue(e.IsClosed);
+            Assert.AreEqual(3, HudState.Create(t.Balance, 1, 0, 1, 0, e).DraftStops);
+        }
+
+        [Test]
         public void HudState_CopiesValues()
         {
             var e = Editor(1000, null, out var t);

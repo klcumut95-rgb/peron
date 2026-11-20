@@ -34,8 +34,8 @@ namespace Peron.Presentation.Tests
         public void Loc_UnknownKey_ShowsMarker()
         {
             LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("yok.boyle"));
-            Assert.AreEqual("⟦yok.boyle⟧", Loc.Get("yok.boyle"));
-            Assert.AreEqual("⟦yok.boyle⟧", Loc.Get("yok.boyle"));    // ikinci kez uyarı yok
+            Assert.AreEqual(Loc.Missing("yok.boyle"), Loc.Get("yok.boyle"));
+            Assert.AreEqual(Loc.Missing("yok.boyle"), Loc.Get("yok.boyle"));    // ikinci kez uyarı yok
         }
 
         [Test]
@@ -51,8 +51,8 @@ namespace Peron.Presentation.Tests
         public void Loc_MissingArgument_ShowsMarkerAndWarnsOnce()
         {
             LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("hud.date"));
-            Assert.AreEqual("⟦hud.date⟧", Loc.Get("hud.date", 3));
-            Assert.AreEqual("⟦hud.date⟧", Loc.Get("hud.date", 3));    // ikinci kez uyarı yok
+            Assert.AreEqual(Loc.Missing("hud.date"), Loc.Get("hud.date", 3));
+            Assert.AreEqual(Loc.Missing("hud.date"), Loc.Get("hud.date", 3));    // ikinci kez uyarı yok
             LogAssert.NoUnexpectedReceived();
         }
 

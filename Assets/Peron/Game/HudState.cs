@@ -32,7 +32,7 @@ namespace Peron.Game
         public static HudState Create(long balance, int year, int day, int speed, long dailyRiders, LineEditor e)
         {
             bool drawing = e.IsDrawing;
-            int stops = drawing ? e.Draft.Count : 0;
+            int stops = !drawing ? 0 : e.IsClosed ? e.Draft.Count - 1 : e.Draft.Count;   // halkada ilk durak sonda tekrar eder
             long cost = 0;
             string issue = null;
             if (stops >= 2)

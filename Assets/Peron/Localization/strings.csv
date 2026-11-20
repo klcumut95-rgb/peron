@@ -33,7 +33,7 @@ hud.heatmap.off,Isı haritası: kapalı,Heatmap: off,
 hud.heatmap.population,Isı haritası: nüfus,Heatmap: population,
 hud.heatmap.attraction,Isı haritası: cazibe,Heatmap: attraction,
 hud.draft_cost,Maliyet: {0},Cost: {0},0=para
-hud.draft_stops,{0} durak,{0} stops,0=sayı
+hud.draft_stops,Durak: {0},Stops: {0},0=sayı
 hud.draft_hint,Çift tık ya da Enter: hattı aç · Geri: son durağı sil · Esc: iptal,Double-click or Enter: open line · Backspace: remove last stop · Esc: cancel,
 hud.tools,Hat türü,Line type,
 hud.level,Kot,Level,

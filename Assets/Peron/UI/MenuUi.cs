@@ -48,7 +48,7 @@ namespace Peron.UI
             Credits = new CreditsView(AddScreen(root, catalog.Credits), cities);
 
             Main.CityChosen += Play;
-            Main.SettingsRequested += () => Settings.Show();
+            Main.SettingsRequested += () => { SettingsService.SyncFullscreenFromScreen(); Settings.Show(); };
             Main.CreditsRequested += () => Credits.Show();
             Main.QuitRequested += Application.Quit;
             Settings.Back += () => Settings.Hide();

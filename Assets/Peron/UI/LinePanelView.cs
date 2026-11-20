@@ -67,6 +67,7 @@ namespace Peron.UI
             Bind(_delete, OnDelete);
             Bind(_close, () => { Hide(); Closed?.Invoke(); });
 
+            _root.Query<Button>().ForEach(b => b.focusable = false);
             PointerBlockers = new[] { _panel, _list };
             Loc.Changed += Refresh;
             Refresh();
@@ -90,6 +91,14 @@ namespace Peron.UI
         }
 
         public void Dispose() => Loc.Changed -= Refresh;
+
+        /// <summary>Her kare: onay süresi dolunca silme düğmesi kendiliğinden eski haline döner.</summary>
+        public void Tick()
+        {
+            if (!IsOpen) return;
+            bool armed = Clock() - _armedAt <= DeleteConfirmSeconds;
+            if (armed != _delete.ClassListContains("line-delete--armed")) Refresh();
+        }
 
         public void Show(LinePanelModel m, Color color)
         {
@@ -144,6 +153,7 @@ namespace Peron.UI
                 Bind(b, () => LineSelected?.Invoke(id));
                 _list.Add(b);
             }
+            _root.Query<Button>().ForEach(b => b.focusable = false);   // Enter odaktaki düğmeyi yeniden tetiklemesin
             Refresh();
         }
 

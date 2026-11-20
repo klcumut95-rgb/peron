@@ -11,7 +11,7 @@ namespace Peron.Presentation
 {
     /// <summary>
     /// Oyuncuya görünen metnin tek giriş noktası. Player'da Unity Localization "Peron" tablosu; testlerde ve
-    /// editör araçlarında strings.csv'den okunan StringCatalog. Bilinmeyen anahtar "⟦anahtar⟧" döner, çökmez.
+    /// editör araçlarında strings.csv'den okunan StringCatalog. Bilinmeyen anahtar "[[anahtar]]" döner, çökmez.
     /// </summary>
     public static class Loc
     {
@@ -60,20 +60,24 @@ namespace Peron.Presentation
             Changed?.Invoke();
         }
 
+        /// <summary>Eksik metin işareti. Inter'de olan karakterlerle: ekranda kutu değil okunur anahtar görünür.</summary>
+        public static string Missing(string key) => "[[" + key + "]]";
+        public const string MissingMarker = "[[";
+
         public static string Get(string key, params object[] args)
         {
             string raw = Raw(key);
             if (raw == null)
             {
                 if (key != null && Warned.Add(key)) Debug.LogWarning($"[Loc] eksik metin anahtarı: {key} ({Language})");
-                return "⟦" + key + "⟧";
+                return Missing(key);
             }
             if (args == null || args.Length == 0) return raw;
             try { return string.Format(raw, args); }
             catch (FormatException)
             {
                 if (Warned.Add("args:" + key)) Debug.LogWarning($"[Loc] eksik yer tutucu argümanı: {key} ({Language})");
-                return "⟦" + key + "⟧";
+                return Missing(key);
             }
         }
 

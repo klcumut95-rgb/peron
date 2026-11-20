@@ -171,6 +171,7 @@ namespace Peron.UI
     {
         readonly GameSettings _settings;
         readonly Slider _scale;
+        float? _pendingPercent;
 
         public event Action Back;
 
@@ -180,13 +181,36 @@ namespace Peron.UI
             _scale = Q<Slider>("settings-scale");
             _scale.lowValue = GameSettings.MinUiScale * 100;
             _scale.highValue = GameSettings.MaxUiScale * 100;
-            _scale.RegisterValueChangedCallback(e => SetScalePercent(e.newValue));
+            // Sürüklerken ölçek değişirse kaydırıcı imlecin altından kayar; değer bırakınca uygulanır.
+            _scale.RegisterValueChangedCallback(e => PreviewScalePercent(e.newValue));
+            _scale.RegisterCallback<PointerUpEvent>(_ => CommitScale(), TrickleDown.TrickleDown);
+            _scale.RegisterCallback<PointerCaptureOutEvent>(_ => CommitScale(), TrickleDown.TrickleDown);
             Bind(Q<Button>("settings-lang-tr"), () => _settings.Language = "tr");
             Bind(Q<Button>("settings-lang-en"), () => _settings.Language = "en");
             Bind(Q<Button>("settings-fullscreen"), () => _settings.Fullscreen = !_settings.Fullscreen);
             Bind(Q<Button>("settings-back"), () => Back?.Invoke());
             _settings.Changed += Refresh;
             Refresh();
+        }
+
+        /// <summary>Sürükleme sırasında: yalnız yüzde etiketi değişir (ölçek ve kayıt bırakınca, CommitScale).</summary>
+        public void PreviewScalePercent(float percent)
+        {
+            _pendingPercent = percent;
+            Q<Label>("settings-scale-value").text = Loc.Get("settings.percent", (int)Math.Round(percent));
+        }
+
+        public void CommitScale()
+        {
+            if (!(_pendingPercent is float p)) return;
+            _pendingPercent = null;
+            SetScalePercent(p);
+        }
+
+        public override void Hide()
+        {
+            CommitScale();
+            base.Hide();
         }
 
         public void SetScalePercent(float percent)

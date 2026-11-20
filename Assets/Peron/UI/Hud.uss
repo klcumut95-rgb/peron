@@ -21,6 +21,10 @@
     align-items: flex-end;
     width: 520px;
 }
+/* Hat paneli (sağda 20 + 340 px) açıkken bildirimler arkasında kalmasın. */
+.toasts--beside-panel {
+    right: 380px;
+}
 .toast-item {
     background-color: var(--c-ink);
     color: #FFFFFF;

@@ -23,9 +23,11 @@ namespace Peron.EditorTools
             var regular = EnsureFont("PeronFont", "Inter-Regular.ttf");
             var semi = EnsureFont("PeronFontSemiBold", "Inter-SemiBold.ttf");
             var bold = EnsureFont("PeronFontBold", "Inter-Bold.ttf");
-            regular.fallbackFontAssetTable ??= new System.Collections.Generic.List<FontAsset>();
-            if (!regular.fallbackFontAssetTable.Contains(semi)) regular.fallbackFontAssetTable.Add(semi);
-            if (!regular.fallbackFontAssetTable.Contains(bold)) regular.fallbackFontAssetTable.Add(bold);
+            // Kalın stil ağırlık tablosundan gelir (600 SemiBold, 700 Bold); yedek listesi yalnız eksik glifler içindir.
+            regular.fallbackFontAssetTable?.Remove(semi);
+            regular.fallbackFontAssetTable?.Remove(bold);
+            regular.fontWeightTable[6].regularTypeface = semi;
+            regular.fontWeightTable[7].regularTypeface = bold;
             EditorUtility.SetDirty(regular);
 
             string textPath = Dir + "/PeronText.asset";
