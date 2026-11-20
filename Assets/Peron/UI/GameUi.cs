@@ -72,15 +72,16 @@ namespace Peron.UI
             depot.style.left = 0; depot.style.top = 0; depot.style.right = 0; depot.style.bottom = 0;
             _doc.rootVisualElement.Add(depot);
             Depot = new DepotPanelView(depot);
-            Depot.Buy += (model, count) => OnFleet(f => f.Buy(Depot.Shown.Value, model, count, _session.Treasury),
-                TextKeys.VehicleBought, Loc.Get(VehicleCatalog.Get(model).NameKey));
-            Depot.Sell += model => OnFleet(f => f.Sell(Depot.Shown.Value, model, 1, _session.Treasury),
+            Depot.Buy += (model, count) => OnFleet((f, d) => f.Buy(d, model, count, _session.Treasury),
+                TextKeys.VehicleBought, Loc.Get(VehicleCatalog.Get(model).NameKey) + " × " + count);
+            Depot.Sell += model => OnFleet((f, d) => f.Sell(d, model, 1, _session.Treasury),
                 TextKeys.VehicleSold, Loc.Get(VehicleCatalog.Get(model).NameKey));
-            Depot.Assign += (line, model, delta) => OnFleet(f => f.Assign(Depot.Shown.Value, line, model, delta), null);
-            Depot.Upgrade += () => OnFleet(f => f.UpgradeDepot(Depot.Shown.Value, _session.Treasury), TextKeys.DepotUpgraded);
+            Depot.Assign += (line, model, delta) => OnFleet((f, d) => f.Assign(d, line, model, delta), null);
+            Depot.Move += (from, to, model) => OnFleet((f, d) => f.Move(d, from, to, model, 1), null);
+            Depot.Upgrade += () => OnFleet((f, d) => f.UpgradeDepot(d, _session.Treasury), TextKeys.DepotUpgraded);
             Depot.Remove += () =>
             {
-                if (OnFleet(f => f.RemoveDepot(Depot.Shown.Value, _session.Treasury), TextKeys.DepotRemoved)) Depot.Hide();
+                if (OnFleet((f, d) => f.RemoveDepot(d, _session.Treasury), TextKeys.DepotRemoved)) Depot.Hide();
             };
             if (_input != null)
             {
@@ -210,9 +211,10 @@ namespace Peron.UI
         }
 
         /// <summary>Filo işlemini uygular; başarıda okKey'i (varsa), başarısızlıkta nedeni bildirir.</summary>
-        bool OnFleet(System.Func<Fleet, FleetResult> op, string okKey, params object[] args)
+        bool OnFleet(System.Func<Fleet, DepotId, FleetResult> op, string okKey, params object[] args)
         {
-            var r = op(_session.Network.Fleet);
+            if (!(Depot.Shown is DepotId depot)) return false;   // panel kapalıyken gelen tıklama
+            var r = op(_session.Network.Fleet, depot);
             if (r == FleetResult.Ok)
             {
                 if (okKey != null) _session.Notify(okKey, args);

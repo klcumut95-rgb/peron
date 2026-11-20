@@ -65,6 +65,7 @@ namespace Peron.Simulation
             if (Count(id) > 0) return FleetResult.NotEmpty;
             _depots.Remove(id.Value);
             t.Earn(DepotCatalog.Get(d.Mode).BuildCost / 2);
+            _net.RemoveUnusedStations();   // hatsız ve depolu olmayan durak görünmez kalmasın
             _changed();
             return FleetResult.Ok;
         }

@@ -570,6 +570,18 @@ MonoBehaviour:
     m_Localized: "{0}: not enough vehicles \u2014 headway {1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 313737245986816
+    m_Localized: 'Capacity: {0} riders/day'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313737292124160
+    m_Localized: Qty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313737292124161
+    m_Localized: "\u2192 {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

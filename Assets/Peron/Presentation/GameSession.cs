@@ -163,6 +163,10 @@ namespace Peron.Presentation
                     used[sid.Value] = (Mathf.Max(u.y, y), u.lines == 0 ? Palette.LineColor(line.Id.Value) : u.color, u.lines + 1);
                 }
             }
+            // Yalnız deposu olan durak da görünür (hat çizerken üzerine yapışılabilsin).
+            foreach (var d in Network.Fleet.Depots)
+                if (!used.ContainsKey(d.Station.Value))
+                    used[d.Station.Value] = (StationVisual.Height / 2f, Palette.ModeColor(d.Mode), 0);
             foreach (var id in _stationVisuals.Keys.Where(k => !used.ContainsKey(k)).ToList())
             {
                 Kill(_stationVisuals[id].gameObject);
@@ -201,6 +205,21 @@ namespace Peron.Presentation
         }
 
         public int DepotVisualCount => _depotVisuals.Count;
+
+        /// <summary>Görünen duraklar ve her birinden geçen hat sayısı: hattı ya da deposu olan her durak.</summary>
+        public static Dictionary<int, int> VisibleStations(TransitNetwork n)
+        {
+            var r = new Dictionary<int, int>();
+            foreach (var line in n.Lines)
+                foreach (var sid in line.Stops.Distinct())
+                {
+                    r.TryGetValue(sid.Value, out var c);
+                    r[sid.Value] = c + 1;
+                }
+            foreach (var d in n.Fleet.Depots)
+                if (!r.ContainsKey(d.Station.Value)) r[d.Station.Value] = 0;
+            return r;
+        }
 
         /// <summary>İmlecin altındaki depo binası (kutu alanı radius kadar genişletilmiş; en yakın merkez kazanır).</summary>
         public bool TryFindDepot(Float2 p, double radius, out DepotId depot)

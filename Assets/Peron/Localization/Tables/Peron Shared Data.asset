@@ -567,6 +567,18 @@ MonoBehaviour:
     m_Key: line.headway_limited
     m_Metadata:
       m_Items: []
+  - m_Id: 313737245986816
+    m_Key: line.capacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313737292124160
+    m_Key: depot.qty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313737292124161
+    m_Key: depot.move
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

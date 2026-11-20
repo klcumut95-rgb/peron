@@ -26,6 +26,10 @@
 .depot-fill-bar { height: 6px; width: 0; background-color: var(--c-accent); border-top-left-radius: 3px; border-top-right-radius: 3px; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; }
 .depot-fill-bar--full { background-color: var(--c-error); }
 .depot-section { margin-top: 10px; margin-bottom: 2px; }
+.depot-models-head { justify-content: space-between; align-items: flex-end; }
+.depot-qty-box { align-items: center; }
+.depot-qty { min-width: 28px; -unity-text-align: middle-center; }
+.depot-move { font-size: 13px; padding: 2px 8px; }
 
 .depot-line { margin-bottom: 4px; }
 .depot-line-name { -unity-font-style: bold; font-size: 15px; }

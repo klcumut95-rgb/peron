@@ -17,7 +17,15 @@
             </ui:VisualElement>
             <ui:Label name="depot-lines-label" class="label depot-section" />
             <ui:VisualElement name="depot-lines" class="depot-lines" />
-            <ui:Label name="depot-models-label" class="label depot-section" />
+            <ui:VisualElement class="row depot-models-head">
+                <ui:Label name="depot-models-label" class="label depot-section" />
+                <ui:VisualElement class="row depot-qty-box">
+                    <ui:Label name="depot-qty-label" class="label" />
+                    <ui:Button name="depot-qty-minus" class="btn depot-step" text="−" />
+                    <ui:Label name="depot-qty" class="value value--small depot-qty" />
+                    <ui:Button name="depot-qty-plus" class="btn depot-step" text="+" />
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:VisualElement name="depot-models" class="depot-models" />
             <ui:VisualElement class="row depot-actions">
                 <ui:Button name="depot-upgrade" class="btn depot-upgrade" />

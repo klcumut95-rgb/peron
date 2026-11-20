@@ -113,5 +113,46 @@ namespace Peron.Presentation.Tests
             var focusable = _root.Query<Button>().ToList().Where(b => b.focusable).Select(b => b.name).ToList();
             Assert.IsEmpty(focusable, string.Join(",", focusable));
         }
+
+        [Test]
+        public void DepotPanelView_Hidden_DoesNotCatchPointer()
+        {
+            var panel = _root.Q("depot-panel");
+            Assert.AreEqual(DisplayStyle.None, panel.style.display.value, "gizli panel tıklama yutmamalı");
+            _view.Show(Model());
+            Assert.AreEqual(DisplayStyle.Flex, panel.style.display.value);
+            _view.Hide();
+            Assert.AreEqual(DisplayStyle.None, panel.style.display.value);
+        }
+
+        [Test]
+        public void DepotPanelView_QuantityStepper_BuysMany()
+        {
+            _view.Show(Model());
+            (string model, int count)? bought = null;
+            _view.Buy += (m, c) => bought = (m, c);
+            Assert.AreEqual("1", Text("depot-qty"));
+            _view.Press("depot-qty-plus");
+            _view.Press("depot-qty-plus");
+            Assert.AreEqual("5", Text("depot-qty"));
+            _view.Press("depot-buy-metro.lodos");
+            Assert.AreEqual(("metro.lodos", 5), bought.Value);
+            _view.Press("depot-qty-minus");
+            Assert.AreEqual("2", Text("depot-qty"));
+        }
+
+        [Test]
+        public void DepotPanelView_MoveButton_ShiftsToNextLine()
+        {
+            var c = _net.AddStation(new Float2(0, 4000));
+            var a = _net.GetLine(_line).Stops[0];
+            var other = _net.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, c }, 2);
+            _view.Show(Model());
+            (LineId from, LineId to, string model)? moved = null;
+            _view.Move += (f, t, m) => moved = (f, t, m);
+            Assert.IsTrue(_view.Press($"depot-line-{_line.Value}-metro.poyraz-move"));
+            Assert.AreEqual((_line, other, "metro.poyraz"), moved.Value);
+            Assert.IsTrue(_root.Query<Button>().ToList().All(b => !b.focusable));
+        }
     }
 }

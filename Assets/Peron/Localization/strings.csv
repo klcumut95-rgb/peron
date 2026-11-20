@@ -137,3 +137,6 @@ line.no_vehicles,Araç yok — yolcu taşımıyor,No vehicles — carrying no ri
 line.open_depot,Depo {0}: araç ata,Depot {0}: assign vehicles,0=depo no
 line.build_depot_at,Depo kur: {0}. durak,Build depot: stop {0},0=durak sırası
 line.headway_limited,{0}: araç yetersiz — sefer aralığı {1},{0}: not enough vehicles — headway {1},0=hat 1=line.minutes
+line.capacity,Kapasite: {0} yolcu/gün,Capacity: {0} riders/day,0=günlük kapasite
+depot.qty,Adet,Qty,
+depot.move,→ {0},→ {0},0=hedef hat

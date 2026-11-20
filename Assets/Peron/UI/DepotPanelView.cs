@@ -15,8 +15,11 @@ namespace Peron.UI
     /// </summary>
     public sealed class DepotPanelView : IDisposable
     {
+        /// <summary>Tek basışta alınabilecek adetler.</summary>
+        public static readonly int[] QuantitySteps = { 1, 2, 5, 10 };
+        int _qtyIndex;
         readonly VisualElement _root, _panel, _lines, _models, _color, _fillBar;
-        readonly Label _title, _count, _level, _linesLabel, _modelsLabel;
+        readonly Label _title, _count, _level, _linesLabel, _modelsLabel, _qty, _qtyLabel;
         readonly Button _close, _upgrade, _remove;
         readonly Dictionary<string, Action> _actions = new Dictionary<string, Action>();
         DepotPanelModel _model;
@@ -28,6 +31,7 @@ namespace Peron.UI
         public event Action<string, int> Buy;
         public event Action<string> Sell;
         public event Action<LineId, string, int> Assign;
+        public event Action<LineId, LineId, string> Move;
         public event Action Upgrade;
         public event Action Remove;
         public event Action Closed;
@@ -45,12 +49,17 @@ namespace Peron.UI
             _level = Q<Label>("depot-level");
             _linesLabel = Q<Label>("depot-lines-label");
             _modelsLabel = Q<Label>("depot-models-label");
+            _qty = Q<Label>("depot-qty");
+            _qtyLabel = Q<Label>("depot-qty-label");
             _close = Q<Button>("depot-close");
             _upgrade = Q<Button>("depot-upgrade");
             _remove = Q<Button>("depot-remove");
             Bind(_close, () => { Hide(); Closed?.Invoke(); });
             Bind(_upgrade, () => Upgrade?.Invoke());
             Bind(_remove, () => Remove?.Invoke());
+            Bind(Q<Button>("depot-qty-minus"), () => { _qtyIndex = Math.Max(0, _qtyIndex - 1); Refresh(); });
+            Bind(Q<Button>("depot-qty-plus"), () => { _qtyIndex = Math.Min(QuantitySteps.Length - 1, _qtyIndex + 1); Refresh(); });
+            _panel.style.display = DisplayStyle.None;   // gizliyken saydam panel tıklama yutmasın
             PointerBlockers = new[] { _panel };
             Unfocus();
             Loc.Changed += Refresh;
@@ -80,6 +89,7 @@ namespace Peron.UI
         {
             _model = m ?? throw new ArgumentNullException(nameof(m));
             IsOpen = true;
+            _panel.style.display = DisplayStyle.Flex;
             _panel.RemoveFromClassList("depot-panel--hidden");
             Rebuild();
             Refresh();
@@ -89,6 +99,7 @@ namespace Peron.UI
         {
             IsOpen = false;
             _panel.AddToClassList("depot-panel--hidden");
+            _panel.style.display = DisplayStyle.None;
         }
 
         void Unfocus() => _root.Query<Button>().ForEach(b => b.focusable = false);
@@ -126,6 +137,16 @@ namespace Peron.UI
                     Bind(plus, () => Assign?.Invoke(line, id, +1));
                     r.Add(minus);
                     r.Add(plus);
+                    if (m.Lines.Count >= 2 && on > 0)
+                    {
+                        // Aynı deponun bir sonraki hattına tek adımda 1 araç kaydır.
+                        int idx = m.Lines.ToList().IndexOf(row);
+                        var to = m.Lines[(idx + 1) % m.Lines.Count].Line;
+                        var move = new Button { name = $"depot-line-{row.Line.Value}-{spec.Id}-move" }.With("btn", "depot-move");
+                        move.userData = to;
+                        Bind(move, () => Move?.Invoke(line, to, id));
+                        r.Add(move);
+                    }
                     box.Add(r);
                 }
                 _lines.Add(box);
@@ -147,7 +168,7 @@ namespace Peron.UI
                 var sell = new Button { name = "depot-sell-" + id }.With("btn", "depot-sell");
                 buy.SetEnabled(m.Count < m.Capacity);
                 sell.SetEnabled(mr.Idle > 0);
-                Bind(buy, () => Buy?.Invoke(id, 1));
+                Bind(buy, () => Buy?.Invoke(id, QuantitySteps[_qtyIndex]));
                 Bind(sell, () => Sell?.Invoke(id));
                 r.Add(buy);
                 r.Add(sell);
@@ -162,6 +183,8 @@ namespace Peron.UI
             _linesLabel.text = Loc.Get("depot.lines");
             _modelsLabel.text = Loc.Get("depot.models");
             _remove.text = Loc.Get("depot.remove");
+            _qty.text = QuantitySteps[_qtyIndex].ToString();
+            _qtyLabel.text = Loc.Get("depot.qty");
             var m = _model;
             if (m == null)
             {
@@ -189,6 +212,9 @@ namespace Peron.UI
                     if (t == null) continue;
                     int on = row.Models.FirstOrDefault(x => x.modelId == spec.Id).count;
                     t.text = Loc.Get(spec.NameKey) + " × " + Fmt.Count(on, lang);
+                    var mv = _lines.Q<Button>($"depot-line-{row.Line.Value}-{spec.Id}-move");
+                    if (mv != null && mv.userData is LineId to)
+                        mv.text = Loc.Get("depot.move", Loc.Get(TextKeys.For(m.Mode)) + " " + (to.Value + 1));
                 }
             }
             var none = _lines.Q<Label>("depot-no-lines");

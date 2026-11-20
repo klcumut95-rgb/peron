@@ -570,6 +570,18 @@ MonoBehaviour:
     m_Localized: "{0}: ara\xE7 yetersiz \u2014 sefer aral\u0131\u011F\u0131 {1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 313737245986816
+    m_Localized: "Kapasite: {0} yolcu/g\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313737292124160
+    m_Localized: Adet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313737292124161
+    m_Localized: "\u2192 {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -189,5 +189,13 @@ namespace Peron.Presentation.Tests
             Loc.SetLanguage("en");
             Assert.AreEqual("Target 2 min · now 10 min", Text("line-headway"));
         }
+
+        [Test]
+        public void LinePanelView_ShowsDailyCapacity()
+        {
+            _view.Show(Model(), Color.red);
+            // 5 dk, 4 Poyraz: 18·60/5·1500·2 = 648.000
+            Assert.AreEqual("Kapasite: 648.000 yolcu/gün", Text("line-capacity"));
+        }
     }
 }

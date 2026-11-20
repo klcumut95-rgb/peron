@@ -139,5 +139,14 @@ namespace Peron.Simulation.Tests
             _net.Fleet.Buy(d, "tram.kumru", 1, _t);
             Assert.AreEqual(v, _net.Version);
         }
+
+        [Test]
+        public void Fleet_RemoveDepot_LastAtLinelessStation_RemovesStation()
+        {
+            var d = MetroDepot();
+            Assert.IsTrue(_net.HasStation(_s));
+            Assert.AreEqual(FleetResult.Ok, _net.Fleet.RemoveDepot(d, _t));
+            Assert.IsFalse(_net.HasStation(_s), "depo kalkınca hatsız durak görünmez kalmamalı");
+        }
     }
 }

@@ -38,5 +38,20 @@ namespace Peron.Presentation.Tests
             var colors = Modes.Select(Palette.ModeColor).ToList();
             Assert.AreEqual(colors.Count, colors.Distinct().Count());
         }
+
+        [Test]
+        public void Session_DepotOnlyStation_IsVisible()
+        {
+            var n = new TransitNetwork();
+            var a = n.AddStation(new Float2(0, 0));
+            var b = n.AddStation(new Float2(3000, 0));
+            var c = n.AddStation(new Float2(0, 3000));
+            n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 2);
+            n.Fleet.BuildDepot(c, TransitMode.Tram, new Treasury(1_000_000_000), out _);
+            var visible = GameSession.VisibleStations(n);
+            CollectionAssert.AreEquivalent(new[] { a.Value, b.Value, c.Value }, visible.Keys);
+            Assert.AreEqual(0, visible[c.Value]);
+            Assert.AreEqual(1, visible[a.Value]);
+        }
     }
 }

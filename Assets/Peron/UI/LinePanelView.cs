@@ -26,7 +26,7 @@ namespace Peron.UI
 
         readonly VisualElement _root, _panel, _list, _color, _depots;
         readonly Label _title, _kind, _length, _stops, _vehicles, _headway, _lengthLabel, _stopsLabel, _vehiclesLabel, _headwayLabel,
-            _speed, _speedLabel, _fleet, _noVehicles;
+            _speed, _speedLabel, _fleet, _noVehicles, _capacity;
         readonly Button _delete, _close;
         readonly Dictionary<string, Action> _actions = new Dictionary<string, Action>();
         readonly List<LineChip> _chips = new List<LineChip>();
@@ -66,6 +66,7 @@ namespace Peron.UI
             _speedLabel = Q<Label>("line-speed-label");
             _fleet = Q<Label>("line-fleet");
             _noVehicles = Q<Label>("line-no-vehicles");
+            _capacity = Q<Label>("line-capacity");
             _depots = Q<VisualElement>("line-depots");
             _delete = Q<Button>("line-delete");
             _close = Q<Button>("line-close");
@@ -231,6 +232,8 @@ namespace Peron.UI
                 parts.Add(Loc.Get(VehicleCatalog.Get(modelId).NameKey) + " × " + Fmt.Count(count, lang));
             _fleet.text = parts.Count > 0 ? string.Join(" · ", parts) : "";
             _fleet.style.display = parts.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            _capacity.text = Loc.Get("line.capacity", Fmt.Count(m.DailyCapacity, lang));
+            _capacity.style.display = m.Running ? DisplayStyle.Flex : DisplayStyle.None;
             _noVehicles.text = Loc.Get("line.no_vehicles");
             _noVehicles.style.display = m.Running ? DisplayStyle.None : DisplayStyle.Flex;
             string target = Loc.Get("line.minutes", Minutes(m.TargetHeadway, lang));

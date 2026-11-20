@@ -29,6 +29,7 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="line-fleet" class="label line-fleet" />
+            <ui:Label name="line-capacity" class="label line-fleet" />
             <ui:Label name="line-no-vehicles" class="line-no-vehicles" />
             <ui:VisualElement name="line-depots" class="line-depots" />
             <ui:Label name="line-headway-label" class="label" />

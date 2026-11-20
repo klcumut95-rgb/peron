@@ -97,5 +97,18 @@ namespace Peron.Simulation.Tests
             CollectionAssert.AreEqual(new[] { ("metro.poyraz", 2), ("metro.karayel", 1) }, m.Models.ToArray());
             Assert.AreEqual(38, m.SpeedKmh, 1e-9);
         }
+
+        [Test]
+        public void LinePanel_DailyCapacity_FromFleet()
+        {
+            var n = new TransitNetwork();
+            var a = n.AddStation(new Float2(0, 0));
+            var b = n.AddStation(new Float2(3000, 0));
+            var id = n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 10);
+            Assert.AreEqual(0, LinePanelModel.From(n.GetLine(id), n).DailyCapacity);
+            TestFleet.Equip(n, id, 4);
+            // 18 sa × 60 / 10 dk × 1500 × 2 yön
+            Assert.AreEqual(18 * 60 / 10 * 1500 * 2, LinePanelModel.From(n.GetLine(id), n).DailyCapacity);
+        }
     }
 }
