@@ -6,7 +6,8 @@ namespace Peron.Simulation
     public sealed record RouteResult(double Minutes, IReadOnlyList<LineId> LinesUsed, int Transfers);
 
     /// <summary>
-    /// Ağ üzerinde en kısa süreli yolculuk. Hatlar iki yönlüdür.
+    /// Ağ üzerinde en kısa süreli yolculuk. Hatlar iki yönlüdür; araçsız hatlar grafa girmez.
+    /// Bekleme ve hız filodan (Fleet.Service): gerçekleşen aralık/2, hattın en yavaş modeli.
     /// Süre = ilk biniş beklemesi (headway/2) + durak arası yolculuk (mesafe/hız)
     ///      + geçilen her ara durakta DwellMinutes + her aktarmada TransferPenaltyMinutes + yeni hattın headway/2.
     /// </summary>
@@ -99,6 +100,7 @@ namespace Peron.Simulation
             {
                 foreach (var lineId in _network.LinesAt(node.Station))
                 {
+                    if (!Service(lineId).Running) continue;   // araçsız hat yolcu taşımaz, aktarmada da kullanılmaz
                     double wait = Service(lineId).HeadwayMinutes / 2;
                     double penalty = node.Station == origin ? 0 : TransferPenaltyMinutes;
                     yield return (new Node(Kind.Boarded, node.Station, lineId), wait + penalty);

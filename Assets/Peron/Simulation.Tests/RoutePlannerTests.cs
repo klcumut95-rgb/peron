@@ -105,5 +105,22 @@ namespace Peron.Simulation.Tests
             var metro = TestFleet.AddEquipped(n, TransitMode.Metro, Elevation.Surface, new[] { s0, s1 }, 4, 5);
             CollectionAssert.AreEqual(new[] { metro }, new RoutePlanner(n).Plan(s0, s1).LinesUsed);
         }
+
+        [Test]
+        public void Route_SlowerModel_LongerTrip()
+        {
+            double Minutes(string model)
+            {
+                var n = new TransitNetwork();
+                var s0 = n.AddStation(new Float2(0, 0));
+                var s1 = n.AddStation(new Float2(6000, 0));
+                var l = n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { s0, s1 }, 10);
+                TestFleet.Equip(n, l, 4, model);
+                return new RoutePlanner(n).Plan(s0, s1).Minutes;
+            }
+            double fast = Minutes("metro.poyraz"), slow = Minutes("metro.lodos");
+            Assert.AreEqual(5 + 6000 / (40 * 1000.0 / 60), fast, 1e-9);
+            Assert.AreEqual(5 + 6000 / (35 * 1000.0 / 60), slow, 1e-9);
+        }
     }
 }
