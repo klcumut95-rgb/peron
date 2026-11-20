@@ -1,0 +1,14 @@
+<?xml version="1.0"?><osm version="0.6">
+<node id="1" lat="41.01" lon="29.01"><tag k="name" v="A"/></node>
+<node id="2" lat="41.01" lon="29.0101"><tag k="name" v="A"/></node>
+<node id="3" lat="41.02" lon="29.02"><tag k="name" v="B"/></node>
+<node id="4" lat="45.00" lon="35.00"><tag k="name" v="Uzak"/></node>
+<relation id="100"><member type="node" ref="1" role="stop"/><member type="node" ref="2" role="platform"/>
+<member type="node" ref="3" role="stop"/><member type="node" ref="4" role="stop"/>
+<tag k="type" v="route"/><tag k="route" v="subway"/><tag k="ref" v="M9"/><tag k="name" v="M9 x"/>
+<tag k="colour" v="#ff0000"/><tag k="interval" v="5"/></relation>
+<relation id="101"><member type="node" ref="1" role="stop"/><member type="node" ref="3" role="stop"/>
+<tag k="type" v="route"/><tag k="route" v="bus"/><tag k="ref" v="11"/></relation>
+<relation id="102"><member type="node" ref="1" role=""/><member type="node" ref="3" role="stop"/>
+<tag k="type" v="public_transport"/><tag k="public_transport" v="stop_area"/></relation>
+</osm>
