@@ -12,6 +12,14 @@ namespace Peron.Simulation
         int _nextStation;
         int _nextLine;
 
+        public TransitNetwork()
+        {
+            Fleet = new Fleet(this, () => Version++);
+        }
+
+        /// <summary>Depolar ve araçlar. Filo değişince ağın Version'ı da artar.</summary>
+        public Fleet Fleet { get; }
+
         public IReadOnlyCollection<Station> Stations => _stations.Values;
         public IReadOnlyCollection<Line> Lines => _lines.Values;
 
