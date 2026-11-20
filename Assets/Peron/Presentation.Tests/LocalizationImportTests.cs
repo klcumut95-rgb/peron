@@ -1,4 +1,6 @@
 using System.IO;
+using System.Linq;
+using UnityEngine.Localization.Settings;
 using NUnit.Framework;
 using Peron.EditorTools;
 using Peron.Game;
@@ -27,6 +29,26 @@ namespace Peron.Presentation.Tests
                     Assert.AreEqual(csv.Get(lang, k), e.Value, $"{code}/{k}");
                 }
             }
+        }
+
+        [Test]
+        public void Import_IsIdempotent_SettingsFileUnchangedOnSecondRun()
+        {
+            LocalizationImporter.Import();
+            const string path = "Assets/Peron/Localization/LocalizationSettings.asset";
+            string first = File.ReadAllText(path);
+            LocalizationImporter.Import();
+            Assert.AreEqual(first, File.ReadAllText(path), "her içe aktarma git'te değişiklik bırakmamalı");
+        }
+
+        [Test]
+        public void Import_LanguageHasSingleSource_NoPlayerPrefSelector()
+        {
+            LocalizationImporter.Import();
+            var selectors = LocalizationEditorSettings.ActiveLocalizationSettings.GetStartupLocaleSelectors();
+            Assert.IsFalse(selectors.Any(s => s is PlayerPrefLocaleSelector),
+                "dil yalnız GameSettings'te tutulur (peron.settings.lang); ikinci PlayerPrefs anahtarı olmamalı");
+            Assert.IsTrue(selectors.OfType<SpecificLocaleSelector>().Any(s => s.LocaleId.Code == "tr-TR"));
         }
 
         [Test]

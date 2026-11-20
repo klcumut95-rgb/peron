@@ -45,7 +45,7 @@ namespace Peron.UI
             _session = session;
             _input = session.GetComponent<GameInput>();
             var catalog = UiCatalog.Load();
-            _doc = CreateDocument(transform, "GameUI", catalog.Panel, catalog.Hud, 0);
+            _doc = CreateDocument(transform, "GameUI", UiCatalog.RuntimePanel, catalog.Hud, 0);
             Hud = new HudView(_doc.rootVisualElement);
             Hud.SpeedClicked += s => _input.SetSpeed(s);
             Hud.ModeClicked += m => _input.SelectMode(m);
@@ -78,7 +78,7 @@ namespace Peron.UI
             Pause.MainMenuRequested += () => { Pause.Close(); SceneManager.LoadScene(Boot.MenuSceneName); };
             Pause.QuitRequested += Application.Quit;
             Settings.Back += () => Settings.Hide();
-            UiScale.Bind(SettingsService.Current, catalog.Panel);
+            UiScale.Bind(SettingsService.Current, UiCatalog.RuntimePanel);
 
             if (_input != null) _input.Suspended = () => _modal.Blocks(Time.frameCount, Report.IsOpen || Pause.IsOpen);
             if (_input != null)

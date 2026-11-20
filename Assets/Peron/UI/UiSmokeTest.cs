@@ -29,6 +29,8 @@ namespace Peron.UI
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-smoketest");
             if (i < 0 || i + 1 >= args.Length || args[i + 1] != "ui") return;
+            // Test dili değiştirir: geliştiricinin kayıtlı ayarları (PlayerPrefs) değil bellekteki ayarlar kullanılır.
+            SettingsService.Init(new MemorySettingsStore());
             var go = new GameObject("UiSmokeTest");
             DontDestroyOnLoad(go);
             var t = go.AddComponent<UiSmokeTest>();
@@ -74,7 +76,7 @@ namespace Peron.UI
             string sample = menuRoot.Q<Button>("menu-play").text;
             string expected = ExpectedPlay.First(e => e.lang == GameSettings.NormalizeLanguage(_lang)).play;
             if (sample != expected) { Fail($"loc sample='{sample}' expected='{expected}'"); yield break; }
-            yield return Shot(Camera.main, UiCatalog.Load().Panel, "menu", 1920, 1080);
+            yield return Shot(Camera.main, UiCatalog.RuntimePanel, "menu", 1920, 1080);
 
             // 2) Oyun sahnesi
             MenuUi.Current.Play("istanbul");
@@ -107,10 +109,10 @@ namespace Peron.UI
             string gate = blocked && placed ? "ok" : $"fail(blocked={blocked} landFree={landFree} placed={placed})";
 
             // 5) Görüntüler: 16:9 ve 21:9; sonra açık bir yıl sonu raporu
-            foreach (var (w, h) in Sizes) yield return Shot(cam, UiCatalog.Load().Panel, $"{w}x{h}", w, h);
+            foreach (var (w, h) in Sizes) yield return Shot(cam, UiCatalog.RuntimePanel, $"{w}x{h}", w, h);
             session.Reports.Enqueue(new YearReport(1, 3_250_000_000, 2_100_000_000, 412_000, 21_150_000_000));
             yield return new WaitForSecondsRealtime(1.3f);
-            yield return Shot(cam, UiCatalog.Load().Panel, "report", 1920, 1080);
+            yield return Shot(cam, UiCatalog.RuntimePanel, "report", 1920, 1080);
             missing += CountMissing(ui);
             ui.Report.Close();
             yield return null;

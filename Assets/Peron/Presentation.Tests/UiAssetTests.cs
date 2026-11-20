@@ -10,6 +10,20 @@ namespace Peron.Presentation.Tests
     public class UiAssetTests
     {
         [Test]
+        public void RuntimePanel_IsCopy_SoScaleChangesDoNotTouchAsset()
+        {
+            var source = Resources.Load<PanelSettings>("PeronUI/PeronPanel");
+            float before = source.scale;
+            var runtime = Peron.UI.UiCatalog.RuntimePanelFor(source, playing: true);
+            Assert.AreNotSame(source, runtime);
+            Assert.AreEqual(source.scaleMode, runtime.scaleMode);
+            runtime.scale = before + 0.25f;
+            Assert.AreEqual(before, source.scale, 1e-6, "oyunda ölçek değişikliği PeronPanel.asset'e yazılmamalı");
+            Object.DestroyImmediate(runtime);
+            Assert.AreSame(source, Peron.UI.UiCatalog.RuntimePanelFor(source, playing: false));
+        }
+
+        [Test]
         public void Font_BoldAndSemiBoldUseInterFaces()
         {
             UiSetup.EnsureUiAssets();
