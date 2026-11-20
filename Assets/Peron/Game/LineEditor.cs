@@ -157,14 +157,14 @@ namespace Peron.Game
             return CommitResult.Built;
         }
 
-        /// <summary>Duraktan geçen en yüksek id'li hattı kaldırır (iade yok).</summary>
-        public bool RemoveLatestLineAt(StationId station)
+        /// <summary>Duraktan geçen en yüksek id'li hattı kaldırır; ödenen paranın %70'i bütçeye döner.</summary>
+        public bool RemoveLatestLineAt(StationId station, out long refund)
         {
+            refund = 0;
             if (!_network.HasStation(station)) return false;
             var lines = _network.LinesAt(station).ToList();
             if (lines.Count == 0) return false;
-            _network.RemoveLine(lines.OrderBy(l => l.Value).Last());
-            _network.RemoveUnusedStations();
+            refund = Construction.RemoveLine(_network, _treasury, lines.OrderBy(l => l.Value).Last()) ?? 0;
             // Taslak silinen bir durağa başvuruyorsa o durak artık yeni durak olarak kurulur.
             for (int i = 0; i < _draft.Count; i++)
                 if (_draft[i].Existing.HasValue && !_network.HasStation(_draft[i].Existing.Value))

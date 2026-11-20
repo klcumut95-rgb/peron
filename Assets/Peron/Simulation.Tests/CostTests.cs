@@ -106,5 +106,76 @@ namespace Peron.Simulation.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => t.TrySpend(-1));
             Assert.Throws<ArgumentOutOfRangeException>(() => t.Earn(-1));
         }
+
+        static LineId Build(TransitNetwork n, Treasury t, out long cost)
+        {
+            var a = n.AddStation(new Float2(0, 0));
+            var b = n.AddStation(new Float2(3000, 0));
+            cost = CostCalculator.LineCost(TransitMode.Metro, Elevation.Underground, 3000, 2);
+            Assert.IsTrue(Construction.TryBuildLine(n, t, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 2, out var id));
+            return id;
+        }
+
+        [Test]
+        public void TryBuildLine_RecordsPaidCost()
+        {
+            var n = new TransitNetwork();
+            var t = new Treasury(100_000_000_000);
+            var id = Build(n, t, out var cost);
+            Assert.AreEqual(cost, n.GetLine(id).PaidCost);
+            Assert.AreEqual(100_000_000_000 - cost, t.Balance);
+        }
+
+        [Test]
+        public void RemoveLine_RefundsSeventyPercent()
+        {
+            var n = new TransitNetwork();
+            var t = new Treasury(100_000_000_000);
+            var id = Build(n, t, out var cost);
+            Assert.AreEqual(cost * 70 / 100, Construction.Refund(n.GetLine(id)));
+            Assert.AreEqual(cost * 70 / 100, Construction.RemoveLine(n, t, id));
+            Assert.AreEqual(100_000_000_000 - cost + cost * 70 / 100, t.Balance);
+            Assert.IsFalse(n.HasLine(id));
+            Assert.AreEqual(0, n.Stations.Count);
+        }
+
+        [Test]
+        public void RemoveLine_WithVehicles_OnlyRefund()
+        {
+            var n = new TransitNetwork();
+            var t = new Treasury(100_000_000_000);
+            var id = Build(n, t, out var cost);
+            TestFleet.Equip(n, t, id, 3);
+            var depot = System.Linq.Enumerable.First(n.Fleet.DepotsServing(id));
+            long before = t.Balance;
+            Assert.AreEqual(cost * 70 / 100, Construction.RemoveLine(n, t, id));
+            Assert.AreEqual(before + cost * 70 / 100, t.Balance);
+            Assert.AreEqual(3, n.Fleet.Idle(depot, VehicleCatalog.Standard(TransitMode.Metro).Id));
+        }
+
+        [Test]
+        public void RemoveLine_Twice_SecondFails()
+        {
+            var n = new TransitNetwork();
+            var t = new Treasury(100_000_000_000);
+            var id = Build(n, t, out _);
+            Construction.RemoveLine(n, t, id);
+            long balance = t.Balance;
+            Assert.IsNull(Construction.RemoveLine(n, t, id));
+            Assert.AreEqual(balance, t.Balance);
+        }
+
+        [Test]
+        public void AddLine_WithoutPayment_RefundZero()
+        {
+            var n = new TransitNetwork();
+            var t = new Treasury(1000);
+            var a = n.AddStation(new Float2(0, 0));
+            var b = n.AddStation(new Float2(3000, 0));
+            var id = n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 2);
+            Assert.AreEqual(0, n.GetLine(id).PaidCost);
+            Assert.AreEqual(0, Construction.RemoveLine(n, t, id));
+            Assert.AreEqual(1000, t.Balance);
+        }
     }
 }

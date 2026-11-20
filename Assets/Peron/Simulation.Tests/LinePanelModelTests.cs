@@ -110,5 +110,16 @@ namespace Peron.Simulation.Tests
             // 18 sa × 60 / 10 dk × 1500 × 2 yön
             Assert.AreEqual(18 * 60 / 10 * 1500 * 2, LinePanelModel.From(n.GetLine(id), n).DailyCapacity);
         }
+
+        [Test]
+        public void LinePanel_Refund()
+        {
+            var n = new TransitNetwork();
+            var t = new Treasury(100_000_000_000);
+            var a = n.AddStation(new Float2(0, 0));
+            var b = n.AddStation(new Float2(3000, 0));
+            Assert.IsTrue(Construction.TryBuildLine(n, t, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 2, out var id));
+            Assert.AreEqual(n.GetLine(id).PaidCost * 70 / 100, LinePanelModel.From(n.GetLine(id), n).Refund);
+        }
     }
 }

@@ -36,6 +36,8 @@ namespace Peron.Game
         public IReadOnlyList<StationId> DepotCandidates { get; }
         /// <summary>Günlük kapasite (iki yön), DemandModel ile aynı formül; araç yoksa 0.</summary>
         public long DailyCapacity { get; }
+        /// <summary>Hat kaldırılırsa bütçeye dönecek tutar.</summary>
+        public long Refund { get; }
         public bool HeadwayLimitedByFleet => Running && EffectiveHeadway > TargetHeadway + Eps;
 
         LinePanelModel(Line line, bool loop, LineService service, IReadOnlyList<(string, int)> models, IReadOnlyList<DepotId> depots)
@@ -47,6 +49,7 @@ namespace Peron.Game
             TargetHeadway = line.TargetHeadwayMinutes; EffectiveHeadway = service.HeadwayMinutes;
             Models = models; ServingDepots = depots;
             DepotCandidates = line.Stops.Distinct().ToList();
+            Refund = Construction.Refund(line);
             DailyCapacity = service.Running
                 ? (long)Math.Round(DemandModel.ServiceHoursPerDay * 60.0 / service.HeadwayMinutes * service.AverageCapacity * 2)
                 : 0;

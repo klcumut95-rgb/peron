@@ -19,7 +19,7 @@ mode.ferry,Vapur,Ferry,
 elev.surface,Yüzey,Surface,
 elev.viaduct,Viyadük,Viaduct,
 elev.underground,Yer altı,Underground,
-msg.line_removed,Hat kaldırıldı,Line removed,
+msg.line_removed,Hat kaldırıldı · +{0} ₺,Line removed · +{0} ₺,0=iade
 msg.no_line_here,Bu durakta hat yok,No line at this stop,
 msg.mode_selected,{0} · {1},{0} · {1},0=tür 1=kot
 msg.headway_set,Sefer sıklığı: {0},Headway: {0},0=line.minutes
@@ -45,7 +45,7 @@ line.vehicles,Araç,Vehicles,
 line.headway,Sefer sıklığı,Headway,
 line.minutes,{0} dk,{0} min,0=dakika
 line.loop,Halka hat,Loop line,
-line.delete,Hattı kaldır,Remove line,
+line.delete,Hattı kaldır · +{0} ₺,Remove line · +{0} ₺,0=iade
 line.delete_confirm,Emin misiniz? Tekrar tıklayın,Are you sure? Click again,
 line.close,Kapat,Close,
 report.title,{0}. yıl sonu raporu,Year {0} report,0=yıl

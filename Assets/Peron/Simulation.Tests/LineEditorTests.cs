@@ -198,10 +198,11 @@ namespace Peron.Simulation.Tests
             e.Click(new Float2(3000, 1000), Snap);
             e.Click(new Float2(3000, 4000), Snap);
             e.Commit(out var second);
-            Assert.IsTrue(e.RemoveLatestLineAt(hub));
+            Assert.IsTrue(e.RemoveLatestLineAt(hub, out _));
             Assert.AreEqual(1, _net.Lines.Count);
             Assert.AreEqual(first, _net.Lines.First().Id);
-            Assert.IsFalse(e.RemoveLatestLineAt(_net.AddStation(new Float2(9000, 9000))));
+            Assert.IsFalse(e.RemoveLatestLineAt(_net.AddStation(new Float2(9000, 9000)), out var none));
+            Assert.AreEqual(0, none);
         }
 
         [Test]
@@ -227,7 +228,7 @@ namespace Peron.Simulation.Tests
             e.Click(new Float2(3000, 1000), Snap);
             e.Commit(out var id);
             var first = _net.GetLine(id).Stops[0];
-            Assert.IsTrue(e.RemoveLatestLineAt(first));
+            Assert.IsTrue(e.RemoveLatestLineAt(first, out _));
             Assert.AreEqual(0, _net.Stations.Count);
             e.Begin(TransitMode.Metro, Elevation.Underground);
             e.Click(new Float2(1010, 1000), Snap);
@@ -241,6 +242,21 @@ namespace Peron.Simulation.Tests
                 Assert.IsNotEmpty(TextKeys.For(r), r.ToString());
             foreach (GeographyIssue g in Enum.GetValues(typeof(GeographyIssue)))
                 Assert.IsNotEmpty(TextKeys.For(g), g.ToString());
+        }
+
+        [Test]
+        public void LineEditor_RemoveLatestLineAt_Refunds()
+        {
+            var e = Editor();
+            e.Click(new Float2(1000, 1000), Snap);
+            e.Click(new Float2(3000, 1000), Snap);
+            Assert.AreEqual(CommitResult.Built, e.Commit(out var id));
+            long paid = _net.GetLine(id).PaidCost;
+            Assert.Greater(paid, 0);
+            long before = _treasury.Balance;
+            Assert.IsTrue(e.RemoveLatestLineAt(_net.GetLine(id).Stops[0], out var refund));
+            Assert.AreEqual(paid * 70 / 100, refund);
+            Assert.AreEqual(before + refund, _treasury.Balance);
         }
     }
 }

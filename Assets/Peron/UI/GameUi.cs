@@ -261,10 +261,9 @@ namespace Peron.UI
         void DeleteShownLine()
         {
             if (!(Lines.Shown is LineId id)) return;
-            _session.Network.RemoveLine(id);
-            _session.Network.RemoveUnusedStations();
+            var refund = Construction.RemoveLine(_session.Network, _session.Treasury, id);
             Lines.Hide();
-            _session.Notify(TextKeys.LineRemoved);
+            if (refund.HasValue) _session.Notify(TextKeys.LineRemoved, Fmt.Count(refund.Value, Loc.Language));
         }
 
         void OnDestroy()

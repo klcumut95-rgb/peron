@@ -129,10 +129,10 @@ namespace Peron.Presentation.Tests
         public void HudView_ShowsToastsInCurrentLanguage()
         {
             var q = new ToastQueue();
-            q.Push(TextKeys.LineRemoved, null, 0);
+            q.Push(TextKeys.LineRemoved, new object[] { "1.000" }, 0);
             _view.RenderToasts(q.Visible(0));
             Assert.AreEqual(1, _root.Q("toasts").childCount);
-            Assert.AreEqual("Hat kaldırıldı", ((TextElement)_root.Q("toasts")[0]).text);
+            Assert.AreEqual("Hat kaldırıldı · +1.000 ₺", ((TextElement)_root.Q("toasts")[0]).text);
         }
     }
 }

@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2082050066
-    m_Localized: "Hat kald\u0131r\u0131ld\u0131"
+    m_Localized: "Hat kald\u0131r\u0131ld\u0131 \xB7 +{0} \u20BA"
     m_Metadata:
       m_Items: []
   - m_Id: 2082050067
@@ -203,7 +203,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2082050092
-    m_Localized: "Hatt\u0131 kald\u0131r"
+    m_Localized: "Hatt\u0131 kald\u0131r \xB7 +{0} \u20BA"
     m_Metadata:
       m_Items: []
   - m_Id: 2082050093
