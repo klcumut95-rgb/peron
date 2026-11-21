@@ -260,6 +260,64 @@ namespace Peron.Simulation
             else _onLine[key] = n;
         }
 
+        // --- Kayıt (yalnız SaveState) ---
+        internal int NextDepot => _nextDepot;
+        internal IEnumerable<KeyValuePair<(int depot, string model), int>> IdleCounts => _idle;
+        internal IEnumerable<KeyValuePair<(int depot, string model, int line), int>> OnLineCounts => _onLine;
+        internal IEnumerable<KeyValuePair<(int depot, string model), int>> InheritedCounts => _inherited;
+
+        internal void RestoreDepot(DepotId id, StationId station, TransitMode mode, int level, bool inherited)
+        {
+            if (_depots.ContainsKey(id.Value)) throw new ArgumentException("Yinelenen depo: " + id);
+            if (!_net.HasStation(station)) throw new ArgumentException("Depo istasyonu yok: " + station);
+            if (TryGetDepotAt(station, mode, out _)) throw new ArgumentException("Aynı yerde iki depo: " + station);
+            if (level < 1 || level > DepotSpec.MaxLevel) throw new ArgumentException("Depo seviyesi: " + level);
+            _depots.Add(id.Value, new Depot(id, station, mode) { Level = level, Inherited = inherited });
+        }
+
+        internal void RestoreNextDepot(int next)
+        {
+            if (_depots.Keys.Any(k => k >= next)) throw new ArgumentException("Depo sayacı geride.");
+            _nextDepot = next;
+        }
+
+        internal void RestoreIdle(int depot, string modelId, int count)
+        {
+            CheckRestoreCount(depot, modelId, count);
+            if (!_idle.TryAdd((depot, modelId), count)) throw new ArgumentException("Yinelenen boşta kaydı.");
+        }
+
+        internal void RestoreOnLine(int depot, string modelId, int line, int count)
+        {
+            CheckRestoreCount(depot, modelId, count);
+            var r = CheckServes(new DepotId(depot), new LineId(line), modelId);
+            if (r != FleetResult.Ok) throw new ArgumentException("Hatta araç kaydı geçersiz: " + r);
+            if (!_onLine.TryAdd((depot, modelId, line), count)) throw new ArgumentException("Yinelenen hatta kaydı.");
+        }
+
+        /// <summary>Boşta ve hatta kayıtlarından sonra çağrılır: devralınan sayısı o modelin araçlarını aşamaz.</summary>
+        internal void RestoreInherited(int depot, string modelId, int count)
+        {
+            CheckRestoreCount(depot, modelId, count);
+            if (count > CountOf(new DepotId(depot), modelId)) throw new ArgumentException("Devralınan araç fazla.");
+            if (!_inherited.TryAdd((depot, modelId), count)) throw new ArgumentException("Yinelenen devralınan kaydı.");
+        }
+
+        /// <summary>Geri kurma sonu: hiçbir depo kapasitesini aşmaz.</summary>
+        internal void CheckRestored()
+        {
+            foreach (var d in _depots.Values)
+                if (Count(d.Id) > d.Capacity) throw new ArgumentException("Depo kapasitesi aşılmış: " + d.Id);
+        }
+
+        void CheckRestoreCount(int depot, string modelId, int count)
+        {
+            if (!_depots.TryGetValue(depot, out var d)) throw new ArgumentException("Depo yok: " + depot);
+            if (!VehicleCatalog.TryGet(modelId, out var spec)) throw new ArgumentException("Model yok: " + modelId);
+            if (spec.Mode != d.Mode) throw new ArgumentException("Model türü depoya uymuyor: " + modelId);
+            if (count < 1) throw new ArgumentException("Araç sayısı: " + count);
+        }
+
         /// <summary>Tüm araçların (boşta dahil) günlük gideri + depo bakımı (seviye × bakım).</summary>
         public long DailyCost()
         {
