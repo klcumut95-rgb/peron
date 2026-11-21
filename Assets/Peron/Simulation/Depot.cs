@@ -8,6 +8,8 @@ namespace Peron.Simulation
         public TransitMode Mode { get; }
         public int Level { get; internal set; }
         public int Capacity => DepotCatalog.Get(Mode).CapacityAt(Level);
+        /// <summary>Bugünkü ağdan devralındı (bedava); kaldırınca iade 0.</summary>
+        public bool Inherited { get; internal set; }
 
         internal Depot(DepotId id, StationId station, TransitMode mode)
         {

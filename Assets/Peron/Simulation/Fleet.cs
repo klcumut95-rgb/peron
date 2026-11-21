@@ -15,6 +15,8 @@ namespace Peron.Simulation
         readonly SortedDictionary<int, Depot> _depots = new SortedDictionary<int, Depot>();
         readonly Dictionary<(int depot, string model), int> _idle = new Dictionary<(int, string), int>();
         readonly Dictionary<(int depot, string model, int line), int> _onLine = new Dictionary<(int, string, int), int>();
+        /// <summary>Depo × model başına devralınan (bedava) araç sayısı; boşta ya da hatta olabilirler.</summary>
+        readonly Dictionary<(int depot, string model), int> _inherited = new Dictionary<(int, string), int>();
         int _nextDepot;
 
         internal Fleet(TransitNetwork net, Action changed)
@@ -58,13 +60,63 @@ namespace Peron.Simulation
             return FleetResult.Ok;
         }
 
-        /// <summary>Yalnız boş depo kaldırılır; kurulum ücretinin yarısı iade.</summary>
+        /// <summary>Bugünkü ağ: bedava, devralınmış depo kurar (Inherited; kaldırınca iade 0).</summary>
+        public FleetResult GrantDepot(StationId station, TransitMode mode, out DepotId id)
+        {
+            id = default;
+            if (!_net.HasStation(station)) return FleetResult.NotFound;
+            if (TryGetDepotAt(station, mode, out _)) return FleetResult.AlreadyExists;
+            id = new DepotId(_nextDepot++);
+            _depots.Add(id.Value, new Depot(id, station, mode) { Inherited = true });
+            _changed();
+            return FleetResult.Ok;
+        }
+
+        /// <summary>Bugünkü ağ: depoyu bedava bir seviye büyütür.</summary>
+        public FleetResult GrantUpgrade(DepotId id)
+        {
+            if (!_depots.TryGetValue(id.Value, out var d)) return FleetResult.NotFound;
+            if (d.Level >= DepotSpec.MaxLevel) return FleetResult.MaxLevel;
+            d.Level++;
+            _changed();
+            return FleetResult.Ok;
+        }
+
+        /// <summary>Bugünkü ağ: depoya bedava, devralınmış araç koyar (boşta). Satışta iade 0.</summary>
+        public FleetResult GrantVehicles(DepotId id, string modelId, int count)
+        {
+            if (!_depots.TryGetValue(id.Value, out var d)) return FleetResult.NotFound;
+            if (!VehicleCatalog.TryGet(modelId, out var spec)) return FleetResult.NotFound;
+            if (spec.Mode != d.Mode) return FleetResult.WrongMode;
+            if (count < 1) return FleetResult.InvalidCount;
+            if (Count(id) + count > d.Capacity) return FleetResult.DepotFull;
+            AddIdle(id, modelId, count);
+            _inherited[(id.Value, modelId)] = Inherited(id, modelId) + count;
+            _changed();
+            return FleetResult.Ok;
+        }
+
+        /// <summary>Depodaki bu modelin devralınmış (bedava) araç sayısı.</summary>
+        public int Inherited(DepotId id, string modelId) =>
+            _inherited.TryGetValue((id.Value, modelId), out var n) ? n : 0;
+
+        /// <summary>count aracı satınca dönecek para: önce oyuncunun aldıkları (fiyatın yarısı), sonra devralınanlar (0).</summary>
+        public long SellRefund(DepotId id, string modelId, int count)
+        {
+            if (!VehicleCatalog.TryGet(modelId, out var spec) || count < 1) return 0;
+            return spec.Price / 2 * Math.Min(count, Bought(id, modelId));
+        }
+
+        /// <summary>Depodaki bu modelin oyuncunun parayla aldığı araç sayısı.</summary>
+        int Bought(DepotId id, string modelId) => Math.Max(0, CountOf(id, modelId) - Inherited(id, modelId));
+
+        /// <summary>Yalnız boş depo kaldırılır; kurulum ücretinin yarısı iade (devralınan depoda 0).</summary>
         public FleetResult RemoveDepot(DepotId id, Treasury t)
         {
             if (!_depots.TryGetValue(id.Value, out var d)) return FleetResult.NotFound;
             if (Count(id) > 0) return FleetResult.NotEmpty;
             _depots.Remove(id.Value);
-            t.Earn(DepotCatalog.Get(d.Mode).BuildCost / 2);
+            if (!d.Inherited) t.Earn(DepotCatalog.Get(d.Mode).BuildCost / 2);
             _net.RemoveUnusedStations();   // hatsız ve depolu olmayan durak görünmez kalmasın
             _changed();
             return FleetResult.Ok;
@@ -83,15 +135,24 @@ namespace Peron.Simulation
             return FleetResult.Ok;
         }
 
-        /// <summary>Boşta aracı satar; fiyatın yarısı iade.</summary>
+        /// <summary>Boşta aracı satar; oyuncunun aldığı araçta fiyatın yarısı, devralınanda 0 iade (önce alınanlar satılır).</summary>
         public FleetResult Sell(DepotId id, string modelId, int count, Treasury t)
         {
             if (!_depots.ContainsKey(id.Value)) return FleetResult.NotFound;
             if (!VehicleCatalog.TryGet(modelId, out var spec)) return FleetResult.NotFound;
             if (count < 1) return FleetResult.InvalidCount;
             if (Idle(id, modelId) < count) return FleetResult.NotIdle;
+            int paidSold = Math.Min(count, Bought(id, modelId));
+            int freeSold = count - paidSold;
+            long refund = spec.Price / 2 * paidSold;
             AddIdle(id, modelId, -count);
-            t.Earn(spec.Price / 2 * count);
+            if (freeSold > 0)
+            {
+                int left = Inherited(id, modelId) - freeSold;
+                if (left > 0) _inherited[(id.Value, modelId)] = left;
+                else _inherited.Remove((id.Value, modelId));
+            }
+            if (refund > 0) t.Earn(refund);
             _changed();
             return FleetResult.Ok;
         }
@@ -100,6 +161,10 @@ namespace Peron.Simulation
 
         public int OnLine(DepotId id, LineId line, string modelId) =>
             _onLine.TryGetValue((id.Value, modelId, line.Value), out var n) ? n : 0;
+
+        /// <summary>Depodaki bu modelin tüm araçları (boşta + hatlarda).</summary>
+        int CountOf(DepotId id, string modelId) =>
+            Idle(id, modelId) + _onLine.Where(kv => kv.Key.depot == id.Value && kv.Key.model == modelId).Sum(kv => kv.Value);
 
         /// <summary>Depoya kayıtlı tüm araçlar (boşta + hatlarda).</summary>
         public int Count(DepotId id) =>

@@ -157,6 +157,25 @@ namespace Peron.Simulation.Tests
             Assert.AreEqual(vehicles, n.Fleet.Idle(depot.Id, VehicleCatalog.Standard(TransitMode.Metro).Id));
         }
 
+        [Test]
+        public void Seeder_InheritedFleet_SellAndRemoveDepotRefundZero()
+        {
+            var data = new NetworkData(new[] { St(0, 1000, 1000), St(1, 4000, 1000) },
+                new[] { Ln("M1", TransitMode.Metro, Elevation.Underground, 5, 0, 1) });
+            var n = new TransitNetwork();
+            NetworkSeeder.Seed(n, data, Land(5000, 5000));
+            var line = n.Lines.Single();
+            var depot = n.Fleet.Depots.Single();
+            Assert.IsTrue(depot.Inherited);
+            string model = VehicleCatalog.Standard(TransitMode.Metro).Id;
+            int vehicles = n.Fleet.Service(line.Id).Vehicles;
+            var t = new Treasury(1_000);
+            Assert.AreEqual(FleetResult.Ok, n.Fleet.Assign(depot.Id, line.Id, model, -vehicles));
+            Assert.AreEqual(FleetResult.Ok, n.Fleet.Sell(depot.Id, model, vehicles, t));
+            Assert.AreEqual(FleetResult.Ok, n.Fleet.RemoveDepot(depot.Id, t));
+            Assert.AreEqual(1_000, t.Balance);
+        }
+
         [TestCase("istanbul", new[] { "M2", "Marmaray", "Metrobüs" })]
         [TestCase("ankara", new[] { "M1", "Ankaray" })]
         [TestCase("izmir", new[] { "M1", "İZBAN" })]

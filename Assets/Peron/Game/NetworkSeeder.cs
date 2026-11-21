@@ -19,8 +19,8 @@ namespace Peron.Game
     }
 
     /// <summary>
-    /// Bugünkü ağı kurar. Hat, depo ve araç bedavadır (PaidCost = 0; depo/araç yerel sınırsız bir hazineyle
-    /// alınır, oturumun hazinesine dokunulmaz). Araç = ceil(tur süresi / hedef aralık), Standart model; depo
+    /// Bugünkü ağı kurar. Hat, depo ve araç bedavadır: PaidCost = 0; depo ve araçlar devralınmış olarak verilir
+    /// (Fleet.GrantDepot/GrantVehicles; satışta ve depo kaldırmada iade 0), hazineye dokunulmaz. Araç = ceil(tur süresi / hedef aralık), Standart model; depo
     /// hattın ilk durağında (aynı türden depo varsa paylaşılır, gerekirse büyütülür); yetmezse son durağa
     /// ikinci depo; o da yetmezse araç sayısı kırpılır. Coğrafya kuralını (GeographyRules) veya hat
     /// doğrulamasını geçemeyen hat eklenmez ve Failures'a yazılır; durakları da eklenmez.
@@ -33,7 +33,6 @@ namespace Peron.Game
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (land == null) throw new ArgumentNullException(nameof(land));
 
-            var free = new Treasury(long.MaxValue / 4);
             var byId = new Dictionary<int, NetworkStation>();
             foreach (var s in data.Stations) byId[s.Id] = s;
             var placed = new Dictionary<int, StationId>();
@@ -80,10 +79,10 @@ namespace Peron.Game
                 }
                 n.SetLineIdentity(line, nl.Name, nl.ColorHex);
 
-                int got = Equip(n, free, line, VehiclesFor(n.GetLine(line)));
+                int got = Equip(n, line, VehiclesFor(n.GetLine(line)));
                 if (got == 0)
                 {
-                    Construction.RemoveLine(n, free, line);
+                    Construction.RemoveLine(n, new Treasury(0), line);   // PaidCost 0: iade yok
                     foreach (var id in added) placed.Remove(id);
                     failures.Add(label + ": depo kapasitesi yok");
                     continue;
@@ -103,16 +102,16 @@ namespace Peron.Game
         }
 
         /// <summary>İlk duraktaki, gerekirse son duraktaki depodan araç alıp atar; atanan sayıyı döndürür.</summary>
-        static int Equip(TransitNetwork n, Treasury t, LineId line, int want)
+        static int Equip(TransitNetwork n, LineId line, int want)
         {
             var l = n.GetLine(line);
-            int got = Supply(n, t, line, l.Stops[0], want);
+            int got = Supply(n, line, l.Stops[0], want);
             var last = l.Stops[l.Stops.Count - 1];
-            if (got < want && last != l.Stops[0]) got += Supply(n, t, line, last, want - got);
+            if (got < want && last != l.Stops[0]) got += Supply(n, line, last, want - got);
             return got;
         }
 
-        static int Supply(TransitNetwork n, Treasury t, LineId line, StationId station, int want)
+        static int Supply(TransitNetwork n, LineId line, StationId station, int want)
         {
             var mode = n.GetLine(line).Mode;
             int max = DepotCatalog.Get(mode).CapacityAt(DepotSpec.MaxLevel);
@@ -123,13 +122,13 @@ namespace Peron.Game
             }
             else
             {
-                Check(n.Fleet.BuildDepot(station, mode, t, out var id));
+                Check(n.Fleet.GrantDepot(station, mode, out var id));
                 depot = n.Fleet.GetDepot(id);
             }
             int take = Math.Min(want, max - n.Fleet.Count(depot.Id));
-            while (n.Fleet.Count(depot.Id) + take > depot.Capacity) Check(n.Fleet.UpgradeDepot(depot.Id, t));
+            while (n.Fleet.Count(depot.Id) + take > depot.Capacity) Check(n.Fleet.GrantUpgrade(depot.Id));
             var model = VehicleCatalog.Standard(mode).Id;
-            Check(n.Fleet.Buy(depot.Id, model, take, t));
+            Check(n.Fleet.GrantVehicles(depot.Id, model, take));
             Check(n.Fleet.Assign(depot.Id, line, model, take));
             return take;
         }
