@@ -63,23 +63,37 @@ def is_metrobus_text(*texts: str) -> bool:
     return "metrob" in text
 
 
+def _rule(table: dict[str, str], r: Route) -> str | None:
+    """Düzeltme listesi anahtarı önce ref, ref eşleşmezse ilişki adıdır (ref'siz rotalar için)."""
+    if r.ref and r.ref in table:
+        return table[r.ref]
+    return table.get(r.name) if r.name else None
+
+
+def _is_metrobus(r: Route) -> bool:
+    """Metrobüs ağı: ağ etiketi ya da adın başı "Metrobüs". Adında yalnız bir Metrobüs durağı geçen
+    besleme otobüsleri (ör. "11 Altunizade Metrobüs → Yenidoğan") alınmaz."""
+    return is_metrobus_text(r.network) or is_metrobus_text(r.name.split(" ", 1)[0])
+
+
 def route_mode(r: Route, rules: NetworkRules) -> str | None:
     """Rotanın oyun türü; oyuna girmeyecekse None."""
-    if r.ref in rules.mode:
-        return rules.mode[r.ref]
+    forced = _rule(rules.mode, r)
+    if forced:
+        return forced
     if r.route == "train":
         return None if r.service in _INTERCITY else "CommuterRail"
     if r.route == "bus":
-        return "Metrobus" if is_metrobus_text(r.name, r.network) else None
+        return "Metrobus" if _is_metrobus(r) else None
     return _MODE_BY_ROUTE.get(r.route)
 
 
 def select(routes: list[Route], rules: NetworkRules) -> list[Route]:
     out = []
     for r in routes:
-        if r.ref in rules.exclude_refs:
+        if (r.ref and r.ref in rules.exclude_refs) or (r.name and r.name in rules.exclude_refs):
             continue
-        if rules.include_refs and r.ref not in rules.include_refs:
+        if rules.include_refs and r.ref not in rules.include_refs and r.name not in rules.include_refs:
             continue
         if route_mode(r, rules) is None:
             continue
@@ -99,13 +113,12 @@ def merge_variants(routes: list[Route], rules: NetworkRules) -> list[LineDraft]:
     for key, rs in groups.items():
         base = max(rs, key=lambda r: len(r.stops))   # eşitlikte ilk
         mode = key.split(":", 1)[0]
-        ref = base.ref
         lines.append(LineDraft(
             key=key,
-            name=rules.rename.get(ref) or ref or base.name,
+            name=_rule(rules.rename, base) or base.ref or base.name,
             mode=mode,
-            elevation=rules.elevation.get(ref) or ("Underground" if mode in _UNDERGROUND_MODES else "Surface"),
-            colour=rules.colour.get(ref) or base.colour or "",
+            elevation=_rule(rules.elevation, base) or ("Underground" if mode in _UNDERGROUND_MODES else "Surface"),
+            colour=_rule(rules.colour, base) or base.colour or "",
             interval_min=base.interval_min,
             stops=list(base.stops)))
     return lines
@@ -125,8 +138,25 @@ def clip(lines: list[LineDraft], proj, w_m: float, h_m: float) -> list[LineDraft
     return out
 
 
-def merge_stations(lines: list[LineDraft], proj, merge_m: float = 250.0) -> tuple[list[dict], list[dict]]:
-    """Aynı stop_area ya da aynı ad + <= merge_m olan durakları tek istasyon yapar."""
+def _norm_name(name: str) -> str:
+    """Karşılaştırma için ad: Türkçe büyük/küçük ve ı/i farkı yok sayılır, noktalama boşluk olur."""
+    t = name.replace("İ", "i").replace("I", "i").replace("ı", "i").lower()
+    return " ".join("".join(ch if ch.isalnum() else " " for ch in t).split())
+
+
+def _alias(a: str, b: str) -> bool:
+    """Aynı yerin adı mı: normalize adlar eşit ya da biri ötekinin baştaki tam sözcükleri."""
+    na, nb = _norm_name(a), _norm_name(b)
+    if not na or not nb:
+        return False
+    short, long_ = sorted((na, nb), key=len)
+    return long_ == short or long_.startswith(short + " ")
+
+
+def merge_stations(lines: list[LineDraft], proj, merge_m: float = 250.0, near_m: float = 200.0,
+                   alias_m: float = 400.0) -> tuple[list[dict], list[dict]]:
+    """Aynı stop_area ya da aynı ad + <= merge_m olan durakları tek istasyon yapar; ardından farklı
+    hatların yakın duraklarını aktarma istasyonunda birleştirir (bkz. near_m / alias_m)."""
     stops: dict[int, Stop] = {}
     for ln in lines:
         for s in ln.stops:
@@ -149,6 +179,30 @@ def merge_stations(lines: list[LineDraft], proj, merge_m: float = 250.0) -> tupl
                                math.dist(xy[ids[a]], xy[ids[b]]) <= merge_m)
             if same_area or close_same_name:
                 parent[find(ids[a])] = find(ids[b])
+
+    # Aktarma: farklı hatların durakları. Ad benzerse (Kadıköy~Kadiköy, Konak~Konak İskele) <= alias_m,
+    # değilse <= near_m. En yakın çift önce; aynı hattın iki durağını tek istasyona indiren birleşme yapılmaz.
+    lines_of: dict[int, set[int]] = {}
+    for root in {find(i) for i in ids}:
+        lines_of[root] = set()
+    for li, ln in enumerate(lines):
+        for s in ln.stops:
+            lines_of[find(s.osm_id)].add(li)
+    cand = []
+    for a in range(len(ids)):
+        for b in range(a + 1, len(ids)):
+            ia, ib = ids[a], ids[b]
+            d = math.dist(xy[ia], xy[ib])
+            if d > alias_m:
+                continue
+            if d <= near_m or _alias(stops[ia].name, stops[ib].name):
+                cand.append((d, a, b))
+    for _, a, b in sorted(cand):
+        ra, rb = find(ids[a]), find(ids[b])
+        if ra == rb or lines_of[ra] & lines_of[rb]:
+            continue
+        parent[ra] = rb
+        lines_of[rb] |= lines_of.pop(ra)
 
     station_of: dict[int, int] = {}   # küme kökü -> istasyon id (ilk görülme sırası)
     members: dict[int, list[int]] = {}

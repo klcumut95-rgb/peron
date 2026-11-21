@@ -22,3 +22,54 @@ points = [   # ad, lon, lat, kara mı
   ["Büyükada", 29.12, 40.86, true],
   ["Fatih", 28.95, 41.015, true],
 ]
+
+[network]   # düzeltme listeleri: anahtar ref, ref'siz rotalarda ilişki adı
+required = ["M2", "Marmaray", "Metrobüs"]
+# Cevizli–Üsküdar: henüz açılmamış (ref'siz, renksiz) tramvay rotası
+# Metrobüs (Istanbul) bölümleri: 34G varyantı tüm hattı zaten kapsıyor; Uzunköprü: bölgesel tren
+exclude_refs = ["Cevizli-Üsküdar", "Üsküdar-Cevizli", "Metrobüs (Istanbul) - eastern section",
+                "Metrobüs (Istanbul) - western section", "İstanbul - Uzunköprü Bölgesel Treni"]
+
+[network.rename]
+B1 = "Marmaray"
+"34" = "Metrobüs"
+"34AS" = "Metrobüs"
+"34B" = "Metrobüs"
+"34BZ" = "Metrobüs"
+"34C" = "Metrobüs"
+"34G" = "Metrobüs"
+"34Z" = "Metrobüs"
+"M14 - Bosna Bulvarı - Ümraniye Spor Köyü Metro Hattı" = "M14"
+"Adalar Kabataş" = "Kabataş–Adalar"
+"Kabataş Adalar" = "Kabataş–Adalar"
+"3" = "Beşiktaş–Kadıköy"
+"27" = "Kabataş–Kadıköy"
+"Eminönü - Kadıköy Vapuru" = "Eminönü–Kadıköy"
+
+[network.mode]
+T6 = "Tram"          # Sirkeci–Kazlıçeşme: OSM'de route=train, işletmede tramvay
+F2 = "Funicular"     # Tünel (OSM light_rail)
+F3 = "Funicular"     # Seyrantepe–Vadistanbul (OSM light_rail)
+
+[network.elevation]
+B1 = "Underground"
+"34" = "Viaduct"
+"34AS" = "Viaduct"
+"34B" = "Viaduct"
+"34BZ" = "Viaduct"
+"34C" = "Viaduct"
+"34G" = "Viaduct"
+"34Z" = "Viaduct"
+
+[network.colour]
+B1 = "#2E9BD6"
+"34" = "#8B1E3F"
+"34AS" = "#8B1E3F"
+"34B" = "#8B1E3F"
+"34BZ" = "#8B1E3F"
+"34C" = "#8B1E3F"
+"34G" = "#8B1E3F"
+"34Z" = "#8B1E3F"
+"M14 - Bosna Bulvarı - Ümraniye Spor Köyü Metro Hattı" = "#9A9B9D"
+"Adalar Kabataş" = "#1B75BB"
+"Kabataş Adalar" = "#1B75BB"

@@ -19,3 +19,13 @@ points = [
   ["Ulus", 32.855, 39.941, true],
   ["Etimesgut", 32.68, 39.95, true],
 ]
+
+[network]   # düzeltme listeleri: anahtar ref, ref'siz rotalarda ilişki adı
+required = ["M1", "Ankaray"]
+# Millet Bahçesi içindeki nostaljik gezi tramvayı: şehir içi ulaşım değil
+# YHT: service etiketi yok, adla dışlanır
+exclude_refs = ["Başkent Millet Bahçesi Nostaljik Tramvay", "Konya - Ankara Yüksek Hızlı Tren hattı"]
+
+[network.rename]
+A = "Ankaray"
+B1 = "Başkentray"

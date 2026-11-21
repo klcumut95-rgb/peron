@@ -97,3 +97,22 @@ def write_geometry(path: Path, layers: dict) -> None:
         "districts": districts,
         "roads": roads,
     }, pretty=False)
+
+
+def write_network(path: Path, net: dict) -> None:
+    """network.json: istasyonlar (metre, 0.1 m yuvarlak) ve hatlar. Sıkı biçim, gerçek UTF-8."""
+    stations = [{"id": int(s["id"]), "name": s["name"], "x": round(float(s["x"]), 1),
+                 "y": round(float(s["y"]), 1)} for s in net["stations"]]
+    lines = [{"name": l["name"], "mode": l["mode"], "elevation": l["elevation"], "colour": l["colour"],
+              "headway_min": float(l["headway_min"]), "stops": [int(i) for i in l["stops"]]}
+             for l in net["lines"]]
+
+    def enc(x):
+        return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+
+    # satır başına bir istasyon/hat: sıkı ama okunur ve fark alınabilir
+    text = ('{"version":' + str(int(net.get("version", 1))) + ',\n"stations":[\n'
+            + ",\n".join(enc(s) for s in stations) + '],\n"lines":[\n'
+            + ",\n".join(enc(l) for l in lines) + "]}\n")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)

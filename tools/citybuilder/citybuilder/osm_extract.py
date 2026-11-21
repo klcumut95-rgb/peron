@@ -165,7 +165,9 @@ def extract_routes(pbf_path: Path, bbox) -> list[Route]:
         elif tags.get("type") == "route" and tags.get("route") in ROUTE_VALUES:
             if tags["route"] == "bus" and not is_metrobus_text(tags.get("name", ""), tags.get("network", "")):
                 continue
-            stop_m = [(t, ref) for t, ref, role in members if role.startswith("stop")]
+            # "station"/"terminal": eski şema (ör. İstanbul M14, Tünel F2) durak rolü sayılır
+            stop_m = [(t, ref) for t, ref, role in members
+                      if role.startswith("stop") or role in ("station", "terminal")]
             plat_m = [(t, ref) for t, ref, role in members if role.startswith("platform")]
             # stop_position varsa onlar (sıradan bağımsız); yoksa platform üyeleri
             rels.append((obj.id, tags, stop_m or plat_m))

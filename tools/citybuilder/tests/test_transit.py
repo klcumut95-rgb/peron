@@ -134,3 +134,77 @@ def test_extract_routes_node_and_way_same_id_stay_distinct():
     from citybuilder.transit import LineDraft
     stations, _ = merge_stations([LineDraft("t", "T1", "Tram", "Surface", "", None, r.stops)], proj)
     assert len(stations) == 2
+
+
+def test_feeder_bus_named_after_metrobus_stop_is_not_metrobus():
+    s = [st(1, "A"), st(2, "B")]
+    routes = [rt(1, "bus", "11", name="11 Altunizade Metrobüs → Yenidoğan", network="İETT", stops=s),
+              rt(2, "bus", "34", name="34 Avcılar → Zincirlikuyu", network="Metrobus", stops=s),
+              rt(3, "bus", "", name="Metrobüs (Istanbul)", network="", stops=s)]
+    assert [r.rel_id for r in select(routes, NetworkRules())] == [2, 3]
+
+
+def test_rules_match_relation_name_when_ref_empty():
+    s = [st(1, "A"), st(2, "B")]
+    routes = [rt(1, "ferry", "", name="Eminönü - Kadıköy Vapuru", stops=s),
+              rt(2, "tram", "", name="Cevizli-Üsküdar", stops=s)]
+    rules = NetworkRules(exclude_refs=["Cevizli-Üsküdar"], rename={"Eminönü - Kadıköy Vapuru": "Eminönü–Kadıköy"},
+                         colour={"Eminönü - Kadıköy Vapuru": "#123456"})
+    drafts = merge_variants(select(routes, rules), rules)
+    assert [(d.name, d.colour) for d in drafts] == [("Eminönü–Kadıköy", "#123456")]
+
+
+def test_extract_routes_accepts_station_and_terminal_roles():
+    p = Path(__file__).parent / "fixtures" / "routes3.osm"
+    got = {r.rel_id: [s.name for s in r.stops] for r in extract_routes(p, (28.9, 40.9, 29.1, 41.1))}
+    assert got == {400: ["Karaköy", "Beyoğlu"], 401: ["Bosna Bulvarı", "Ümraniye"]}
+
+
+def _ln(key, mode, stops):
+    from citybuilder.transit import LineDraft
+    return LineDraft(key, key, mode, "Surface", "", None, stops)
+
+
+def _station_of(stations, out, line_idx, stop_idx):
+    return out[line_idx]["stops"][stop_idx]
+
+
+def test_merge_stations_near_transfer_different_names():
+    proj = LocalProjection((29.0, 41.0, 29.1, 41.1))
+    d = 0.0012   # ~100 m boylam
+    m6 = [st(1, "Boğaziçi Üniversitesi/Hisarüstü", 29.05, 41.05), st(2, "Levent", 29.07, 41.05)]
+    f4 = [st(3, "Rumeli Hisarüstü", 29.05 + d, 41.05), st(4, "Aşiyan", 29.05 + d, 41.03)]
+    far = [st(5, "Uzak Ad", 29.07 + 3 * d, 41.05), st(6, "Öte", 29.09, 41.07)]   # Levent'e ~300 m
+    stations, out = merge_stations([_ln("M6", "Metro", m6), _ln("F4", "Funicular", f4),
+                                    _ln("T9", "Tram", far)], proj)
+    assert out[0]["stops"][0] == out[1]["stops"][0]          # 100 m, farklı ad → aktarma
+    assert out[2]["stops"][0] != out[0]["stops"][1]          # 300 m, farklı ad → ayrı
+    s = next(s for s in stations if s["id"] == out[0]["stops"][0])
+    assert s["name"] == "Boğaziçi Üniversitesi/Hisarüstü"   # ilk hattın adı
+
+
+def test_merge_stations_alias_names_up_to_400m():
+    proj = LocalProjection((29.0, 41.0, 29.1, 41.1))
+    d = 0.0036   # ~300 m boylam
+    m4 = [st(1, "Kadıköy", 29.05, 41.05), st(2, "Ayrılık Çeşmesi", 29.06, 41.04)]
+    ferry = [st(3, "Kadiköy", 29.05 + d, 41.05), st(4, "Beşiktaş", 29.05, 41.08)]
+    m1 = [st(5, "Konak", 29.02, 41.02), st(6, "Çankaya", 29.02, 41.03)]
+    t2 = [st(7, "Konak İskele", 29.02 + d, 41.02), st(8, "Gazi", 29.03, 41.01)]
+    m11 = [st(9, "Gayrettepe", 29.08, 41.06), st(10, "Kağıthane", 29.08, 41.07)]
+    m2 = [st(11, "Gayrettepe", 29.08 + d, 41.06), st(12, "Levent", 29.08, 41.08)]
+    _, out = merge_stations([_ln("M4", "Metro", m4), _ln("V", "Ferry", ferry), _ln("M1", "Metro", m1),
+                             _ln("T2", "Tram", t2), _ln("M11", "Metro", m11), _ln("M2", "Metro", m2)], proj)
+    assert out[0]["stops"][0] == out[1]["stops"][0]   # Kadıköy ~ Kadiköy
+    assert out[2]["stops"][0] == out[3]["stops"][0]   # Konak ~ Konak İskele
+    assert out[4]["stops"][0] == out[5]["stops"][0]   # aynı ad, 300 m
+
+
+def test_merge_stations_never_merges_two_stops_of_same_line():
+    proj = LocalProjection((29.0, 41.0, 29.1, 41.1))
+    d = 0.0008   # ~67 m
+    m4 = [st(1, "Kadıköy", 29.05, 41.05), st(2, "Ayrılık Çeşmesi", 29.07, 41.04)]
+    t3 = [st(3, "Kadıköy - İDO- Metro", 29.05 + d / 2, 41.05), st(4, "İskele Cami", 29.05 - d, 41.05),
+          st(5, "Moda", 29.04, 41.03)]
+    _, out = merge_stations([_ln("M4", "Metro", m4), _ln("T3", "Tram", t3)], proj)
+    assert out[1]["stops"][0] == out[0]["stops"][0]
+    assert len(out[1]["stops"]) == 3 and len(set(out[1]["stops"])) == 3

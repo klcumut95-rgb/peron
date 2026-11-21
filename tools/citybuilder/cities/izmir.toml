@@ -21,3 +21,13 @@ points = [
   ["Bornova", 27.22, 38.465, true],
   ["Buca", 27.17, 38.385, true],
 ]
+
+[network]   # düzeltme listeleri: anahtar ref, ref'siz rotalarda ilişki adı
+required = ["M1", "İZBAN"]
+# bölgesel ekspresler; Ataşehir–Mavişehir: ref'siz 3 duraklı bağlantı rotası (T1/T3 ile çakışır)
+exclude_refs = ["17 Eylül Ekspresi", "6 Eylül Ekspresi", "Ataşehir → Mavişehir", "Mavişehir → Ataşehir"]
+
+[network.colour]
+M1 = "#D7282F"
+"İZBAN" = "#005399"
+T3 = "#00A0DF"
