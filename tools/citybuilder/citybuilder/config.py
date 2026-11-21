@@ -63,4 +63,8 @@ def _network(v: dict) -> NetworkRules:
         elevation={str(k): str(x) for k, x in v.get("elevation", {}).items()},
         colour={str(k): str(x) for k, x in v.get("colour", {}).items()},
         required=[str(x) for x in v.get("required", [])],
+        merge=[[str(n) for n in g] for g in v.get("merge", [])],
+        station_rename={str(k): str(x) for k, x in v.get("station_rename", {}).items()},
+        keep_order=[str(x) for x in v.get("keep_order", [])],
+        drop_stops={str(k): [str(n) for n in x] for k, x in v.get("drop_stops", {}).items()},
     )

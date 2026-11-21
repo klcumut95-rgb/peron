@@ -208,3 +208,42 @@ def test_merge_stations_never_merges_two_stops_of_same_line():
     _, out = merge_stations([_ln("M4", "Metro", m4), _ln("T3", "Tram", t3)], proj)
     assert out[1]["stops"][0] == out[0]["stops"][0]
     assert len(out[1]["stops"]) == 3 and len(set(out[1]["stops"])) == 3
+
+
+def test_extract_ferry_without_stop_members_snaps_way_chain_to_terminals():
+    p = Path(__file__).parent / "fixtures" / "ferry.osm"
+    got = {r.rel_id: [s.name for s in r.stops] for r in extract_routes(p, (28.9, 40.9, 29.1, 41.1))}
+    assert got[500] == ["Konak", "Karşıyaka", "Bostanlı"]   # ara nokta (iskele yok) atıldı, ters yol düzeldi
+    assert got[501] == ["Kabataş İskelesi", "Kadıköy İskelesi"]   # tek stop üyesi → platformlar
+
+
+def test_reorder_stops_fixes_misplaced_and_reversed_stops():
+    from citybuilder.transit import reorder_stops
+    proj = LocalProjection((29.0, 41.0, 29.1, 41.1))
+    line = [st(i, f"S{i}", 29.01 + 0.008 * i, 41.05 + 0.0005 * (i % 2)) for i in range(10)]
+    # T1 gibi: S3 sona kaymış; S6-S7 ters
+    bad = line[:3] + line[4:6] + [line[7], line[6]] + line[8:] + [line[3]]
+    got = [s.name for s in reorder_stops(bad, proj)]
+    assert got in ([s.name for s in line], [s.name for s in reversed(line)])
+    # baş/son korunur yönü: ilk durak hâlâ uçta
+    assert got[0] == "S0"
+
+
+def test_merge_stations_rule_groups_and_names():
+    proj = LocalProjection((29.0, 41.0, 29.1, 41.1))
+    d = 0.0085   # ~700 m
+    m2 = [st(1, "Şişli", 29.05, 41.05), st(2, "Osmanbey", 29.05, 41.04)]
+    m7 = [st(3, "Mecidiyeköy", 29.05 + d, 41.05), st(4, "Çağlayan", 29.07, 41.06)]
+    izb = [st(5, "Atasanayi", 29.02, 41.02), st(6, "Yenişehir", 29.03, 41.03)]
+    t3 = [st(7, "Ata Sanayi", 29.02 + d, 41.02), st(8, "Evka", 29.01, 41.01)]
+    m1 = [st(9, "Sıhhiye", 29.0315, 41.0300), st(10, "Kızılay", 29.04, 41.02)]
+    lines = [_ln("B", "CommuterRail", izb), _ln("M2", "Metro", m2), _ln("M7", "Metro", m7),
+             _ln("T3", "Tram", t3), _ln("M1", "Metro", m1)]
+    stations, out = merge_stations(lines, proj, groups=[["Şişli", "Mecidiyeköy"], ["Atasanayi"]],
+                                   rename={"Şişli": "Şişli-Mecidiyeköy"})
+    name = {s["id"]: s["name"] for s in stations}
+    assert out[1]["stops"][0] == out[2]["stops"][0]                 # grup kuralı, 700 m
+    assert name[out[1]["stops"][0]] == "Şişli-Mecidiyeköy"          # istasyon adı kuralı
+    assert out[0]["stops"][0] == out[3]["stops"][0]                 # Atasanayi ~ Ata Sanayi (boşluksuz eş ad)
+    assert out[0]["stops"][1] == out[4]["stops"][0]                 # Yenişehir+Sıhhiye ~125 m
+    assert name[out[4]["stops"][0]] == "Sıhhiye"                    # Metro adı banliyöye üstün

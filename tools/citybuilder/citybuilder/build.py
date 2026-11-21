@@ -5,6 +5,7 @@ import datetime as dt
 import hashlib
 import importlib.metadata
 import inspect
+import math
 import pickle
 import time
 import zlib
@@ -21,7 +22,7 @@ from .attraction import attraction_grid
 from .land import build_land
 from .osm_extract import OsmLayers, extract, extract_routes
 from .package import write_city_json, write_geometry, write_grid, write_network
-from .transit import LineDraft, clip, merge_stations, merge_variants, select
+from .transit import LineDraft, clip, merge_stations, merge_variants, reorder_stops, select
 from .population import rasterize_population
 from .projection import LocalProjection
 from .world import build_world_layers, write_world
@@ -168,6 +169,39 @@ def _merge_same_name(drafts: list[LineDraft]) -> list[LineDraft]:
     return out
 
 
+_PIER_SUFFIXES = (" Vapur İskelesi", " İskelesi", " İskele", " Vapur Terminali", " Terminali")
+
+
+def _pier(name: str) -> str:
+    """Vapur hattı adı için iskele adı kısaltılır: "Bostanlı Vapur İskelesi" → "Bostanlı"."""
+    for suf in _PIER_SUFFIXES:
+        if name.endswith(suf) and len(name) > len(suf):
+            return name[: -len(suf)]
+    return name
+
+
+def line_warnings(net: dict, ratio_max: float = 2.0, hop_factor: float = 3.0, hop_min_m: float = 2000.0) -> list[str]:
+    """Şüpheli hatlar: yol uzunluğu / uç-uca mesafe > ratio_max (zikzak) ya da en uzun aralık
+    > hop_factor x medyan ve > hop_min_m (yanlış sıra ya da eksik istasyon)."""
+    xy = {s["id"]: (s["x"], s["y"]) for s in net["stations"]}
+    out = []
+    for l in net["lines"]:
+        pts = [xy[i] for i in l["stops"]]
+        if len(pts) < 3:
+            continue
+        hops = sorted(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+        length, ends = sum(hops), math.dist(pts[0], pts[-1])
+        median = hops[len(hops) // 2]
+        msgs = []
+        if len(pts) >= 4 and ends > 0 and length / ends > ratio_max:
+            msgs.append(f"uzunluk/uç-uca {length / ends:.2f} ({length / 1000:.1f} km / {ends / 1000:.1f} km)")
+        if hops[-1] > hop_factor * median and hops[-1] > hop_min_m:
+            msgs.append(f"en uzun aralık {hops[-1] / 1000:.1f} km (medyan {median / 1000:.1f} km)")
+        if msgs:
+            out.append(f"{l['name']}: " + "; ".join(msgs))
+    return out
+
+
 def build_network(pbf: Path, cfg, proj, w_m: float, h_m: float, routes=None) -> dict:
     """OSM rotaları → oyun ağı (network.json sözlüğü). Zorunlu hat yoksa ValueError."""
     rules = cfg.network
@@ -175,9 +209,38 @@ def build_network(pbf: Path, cfg, proj, w_m: float, h_m: float, routes=None) -> 
         routes = extract_routes(pbf, cfg.bbox)
     drafts = _merge_same_name(merge_variants(select(routes, rules), rules))
     drafts = clip(drafts, proj, w_m, h_m)
+    for d in drafts:
+        drop = set(rules.drop_stops.get(d.name, []))
+        if drop:
+            d.stops = [s for s in d.stops if s.name not in drop]
+        if d.name not in rules.keep_order:
+            d.stops = reorder_stops(d.stops, proj)
+    drafts = [d for d in drafts if len(d.stops) >= 2]
     drafts.sort(key=lambda d: (_MODE_ORDER.index(d.mode) if d.mode in _MODE_ORDER else 99, d.name))
-    stations, lines = merge_stations(drafts, proj)
+    # ref'siz ve yeniden adlandırılmamış vapur: adı uç istasyonlardan üretilir
+    auto_name = [d.mode == "Ferry" and d.key == f"Ferry:{d.name}" for d in drafts]
+    stations, lines = merge_stations(drafts, proj, groups=rules.merge, rename=rules.station_rename)
+    st_name = {s["id"]: s["name"] for s in stations}
+    for l, auto in zip(lines, auto_name):
+        l["auto"] = auto
+        if auto and len(l["stops"]) >= 2:
+            l["name"] = f"{_pier(st_name[l['stops'][0]])}–{_pier(st_name[l['stops'][-1]])}"
     lines = [l for l in lines if len(l["stops"]) >= 2]   # birleşince tek istasyona inen hat düşer
+    # aynı iki uç iskeleyi bağlayan vapur rotaları (yön, işletmeci, ara iskele farkı) tek hat: en çok duraklı
+    kept, seen = [], {}
+    for l in sorted(lines, key=lambda l: (-len(l["stops"]), l["auto"])):
+        sig = frozenset((l["stops"][0], l["stops"][-1])) if l["mode"] == "Ferry" else None
+        if sig is not None and sig in seen:
+            continue
+        if sig is not None:
+            seen[sig] = l
+        kept.append(l)
+    lines = [l for l in lines if any(l is k for k in kept)]
+    taken: dict[str, int] = {}
+    for l in lines:                                      # aynı ada düşen farklı vapurlar ayrışsın
+        n = taken[l["name"]] = taken.get(l["name"], 0) + 1
+        if n > 1:
+            l["name"] = f"{l['name']} {n}"
 
     used: dict[int, int] = {}   # eski istasyon id -> yeni (hat sırasıyla ilk görülme)
     for l in lines:
@@ -211,6 +274,8 @@ def build_network_only(city_id: str) -> Path:
     out = OUT_ROOT / cfg.id
     out.mkdir(parents=True, exist_ok=True)
     write_network(out / "network.json", net)
+    for w in line_warnings(net):
+        _log(f"UYARI şüpheli hat — {w}")
     _log(f"Ağ yazıldı: {out / 'network.json'} ({len(net['lines'])} hat, {len(net['stations'])} istasyon)")
     return out / "network.json"
 

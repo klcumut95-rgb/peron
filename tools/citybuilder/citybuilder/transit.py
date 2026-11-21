@@ -38,6 +38,10 @@ class NetworkRules:
     elevation: dict[str, str] = field(default_factory=dict)
     colour: dict[str, str] = field(default_factory=dict)
     required: list[str] = field(default_factory=list)
+    merge: list[list[str]] = field(default_factory=list)          # aynı istasyon sayılacak ad grupları
+    station_rename: dict[str, str] = field(default_factory=dict)  # birleşik istasyonun adı → görünen ad
+    keep_order: list[str] = field(default_factory=list)           # durak sırası düzeltilmeyecek hatlar
+    drop_stops: dict[str, list[str]] = field(default_factory=dict)  # hat adı → atılacak durak adları
 
 
 @dataclass
@@ -138,6 +142,50 @@ def clip(lines: list[LineDraft], proj, w_m: float, h_m: float) -> list[LineDraft
     return out
 
 
+def _path_len(pts) -> float:
+    return sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+
+
+def reorder_stops(stops: list[Stop], proj, min_gain_m: float = 1.0) -> list[Stop]:
+    """OSM üye sırası bozuk olabilir (ör. İstanbul T1'de Zeytinburnu sonda). Yol uzunluğunu kısaltan
+    2-opt (parça ters çevirme) ve or-opt (tek durak taşıma) adımları, kazanç kalmayana dek uygulanır.
+    Doğrusal hatlarda en kısa yol gerçek sıradır; ilk durak uçta kalacak biçimde yön korunur."""
+    n = len(stops)
+    if n < 4:
+        return list(stops)
+    pts = [proj.to_local(s.lon, s.lat) for s in stops]
+    order = list(range(n))
+
+    def length(o):
+        return _path_len([pts[i] for i in o])
+
+    best = length(order)
+    improved = True
+    guard = 0
+    while improved and guard < 200:
+        improved = False
+        guard += 1
+        for i in range(n - 1):                      # 2-opt: order[i..j] ters
+            for j in range(i + 1, n):
+                cand = order[:i] + order[i:j + 1][::-1] + order[j + 1:]
+                L = length(cand)
+                if L < best - min_gain_m:
+                    order, best, improved = cand, L, True
+        for i in range(n):                          # or-opt: tek durağı başka yere taşı
+            rest = order[:i] + order[i + 1:]
+            for j in range(n):
+                cand = rest[:j] + [order[i]] + rest[j:]
+                L = length(cand)
+                if L < best - min_gain_m:
+                    order, best, improved = cand, L, True
+                    break
+            if improved:
+                break
+    if order.index(0) > (n - 1) / 2:              # OSM yönü korunur: ilk durak baş yarıda
+        order.reverse()
+    return [stops[i] for i in order]
+
+
 def _norm_name(name: str) -> str:
     """Karşılaştırma için ad: Türkçe büyük/küçük ve ı/i farkı yok sayılır, noktalama boşluk olur."""
     t = name.replace("İ", "i").replace("I", "i").replace("ı", "i").lower()
@@ -145,18 +193,29 @@ def _norm_name(name: str) -> str:
 
 
 def _alias(a: str, b: str) -> bool:
-    """Aynı yerin adı mı: normalize adlar eşit ya da biri ötekinin baştaki tam sözcükleri."""
+    """Aynı yerin adı mı: normalize adlar eşit (boşluk farkı dahil: Ata Sanayi~Atasanayi) ya da biri
+    ötekinin baştaki tam sözcükleri (Konak~Konak İskele)."""
     na, nb = _norm_name(a), _norm_name(b)
     if not na or not nb:
         return False
+    if na.replace(" ", "") == nb.replace(" ", ""):
+        return True
     short, long_ = sorted((na, nb), key=len)
-    return long_ == short or long_.startswith(short + " ")
+    return long_.startswith(short + " ")
+
+
+# İstasyon adı: birleşen duraklardan en "ağır" türün adı (Sıhhiye > Yenişehir)
+_NAME_PRIORITY = {"Metro": 0, "CommuterRail": 1, "Metrobus": 2, "Tram": 3, "Funicular": 4, "Ferry": 5}
 
 
 def merge_stations(lines: list[LineDraft], proj, merge_m: float = 250.0, near_m: float = 200.0,
-                   alias_m: float = 400.0) -> tuple[list[dict], list[dict]]:
+                   alias_m: float = 400.0, groups=(), group_m: float = 2000.0,
+                   rename: dict[str, str] | None = None) -> tuple[list[dict], list[dict]]:
     """Aynı stop_area ya da aynı ad + <= merge_m olan durakları tek istasyon yapar; ardından farklı
-    hatların yakın duraklarını aktarma istasyonunda birleştirir (bkz. near_m / alias_m)."""
+    hatların yakın duraklarını aktarma istasyonunda birleştirir (bkz. near_m / alias_m). Son olarak
+    düzeltme listesi grupları (`[network] merge`: aynı yerin adları) <= group_m içinde birleşir.
+    Aynı hattın iki durağı hiçbir adımda (stop_area/aynı ad hariç) tek istasyona inmez.
+    İstasyon adı: en öncelikli türün durağı, eşitlikte en sık ad; `rename` bu adı değiştirir."""
     stops: dict[int, Stop] = {}
     for ln in lines:
         for s in ln.stops:
@@ -180,14 +239,20 @@ def merge_stations(lines: list[LineDraft], proj, merge_m: float = 250.0, near_m:
             if same_area or close_same_name:
                 parent[find(ids[a])] = find(ids[b])
 
-    # Aktarma: farklı hatların durakları. Ad benzerse (Kadıköy~Kadiköy, Konak~Konak İskele) <= alias_m,
-    # değilse <= near_m. En yakın çift önce; aynı hattın iki durağını tek istasyona indiren birleşme yapılmaz.
-    lines_of: dict[int, set[int]] = {}
-    for root in {find(i) for i in ids}:
-        lines_of[root] = set()
+    lines_of: dict[int, set[int]] = {find(i): set() for i in ids}
     for li, ln in enumerate(lines):
         for s in ln.stops:
             lines_of[find(s.osm_id)].add(li)
+
+    def union_pairs(cand):
+        for _, a, b in sorted(cand):
+            ra, rb = find(ids[a]), find(ids[b])
+            if ra == rb or lines_of[ra] & lines_of[rb]:
+                continue
+            parent[ra] = rb
+            lines_of[rb] |= lines_of.pop(ra)
+
+    # Aktarma: farklı hatların durakları. Ad benzerse <= alias_m, değilse <= near_m. En yakın çift önce.
     cand = []
     for a in range(len(ids)):
         for b in range(a + 1, len(ids)):
@@ -197,22 +262,41 @@ def merge_stations(lines: list[LineDraft], proj, merge_m: float = 250.0, near_m:
                 continue
             if d <= near_m or _alias(stops[ia].name, stops[ib].name):
                 cand.append((d, a, b))
-    for _, a, b in sorted(cand):
-        ra, rb = find(ids[a]), find(ids[b])
-        if ra == rb or lines_of[ra] & lines_of[rb]:
-            continue
-        parent[ra] = rb
-        lines_of[rb] |= lines_of.pop(ra)
+    union_pairs(cand)
+
+    # Düzeltme listesi: aynı yerin farklı adları (ya da uzak düşmüş aynı ad)
+    for group in groups:
+        norms = {_norm_name(g).replace(" ", "") for g in group}
+        mem = [k for k, i in enumerate(ids) if _norm_name(stops[i].name).replace(" ", "") in norms]
+        cand = [(math.dist(xy[ids[a]], xy[ids[b]]), a, b)
+                for x, a in enumerate(mem) for b in mem[x + 1:]
+                if math.dist(xy[ids[a]], xy[ids[b]]) <= group_m]
+        union_pairs(cand)
+
+    prio: dict[int, int] = {}      # durak → kullanan hatların en öncelikli türü
+    uses: dict[int, int] = {}      # durak → kaç hat kullanıyor
+    for ln in lines:
+        for s in {s.osm_id for s in ln.stops}:
+            prio[s] = min(prio.get(s, 99), _NAME_PRIORITY.get(ln.mode, 9))
+            uses[s] = uses.get(s, 0) + 1
 
     station_of: dict[int, int] = {}   # küme kökü -> istasyon id (ilk görülme sırası)
     members: dict[int, list[int]] = {}
     for i in ids:
         sid = station_of.setdefault(find(i), len(station_of))
         members.setdefault(sid, []).append(i)
-    stations = [{"id": sid, "name": stops[ms[0]].name,
-                 "x": sum(xy[m][0] for m in ms) / len(ms),
-                 "y": sum(xy[m][1] for m in ms) / len(ms)}
-                for sid, ms in sorted(members.items())]
+    rename = rename or {}
+    stations = []
+    for sid, ms in sorted(members.items()):
+        named = [m for m in ms if stops[m].name] or ms
+        count: dict[str, int] = {}
+        for m in named:
+            count[stops[m].name] = count.get(stops[m].name, 0) + uses.get(m, 1)
+        top = min(named, key=lambda m: (prio.get(m, 99), -count[stops[m].name], ms.index(m)))
+        name = stops[top].name
+        stations.append({"id": sid, "name": rename.get(name, name),
+                         "x": sum(xy[m][0] for m in ms) / len(ms),
+                         "y": sum(xy[m][1] for m in ms) / len(ms)})
     out = []
     for ln in lines:
         seq: list[int] = []

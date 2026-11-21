@@ -1,0 +1,13 @@
+<?xml version="1.0"?><osm version="0.6">
+<node id="1" lat="41.01" lon="29.01"><tag k="name" v="Eminönü"/></node>
+<node id="2" lat="41.02" lon="29.03"><tag k="name" v="Üsküdar"/></node>
+<node id="3" lat="41.0101" lon="29.0101"><tag k="name" v="Eminönü"/></node>
+<node id="4" lat="41.0201" lon="29.0301"><tag k="name" v="Üsküdar"/></node>
+<node id="5" lat="41.05" lon="29.05"><tag k="name" v="Konak"/></node>
+<node id="6" lat="41.06" lon="29.06"><tag k="name" v="Karşıyaka"/></node>
+<node id="7" lat="41.07" lon="29.07"><tag k="name" v="Bostanlı Vapur İskelesi"/></node>
+<relation id="700"><member type="node" ref="1" role="stop"/><member type="node" ref="2" role="stop"/><tag k="type" v="route"/><tag k="route" v="ferry"/><tag k="name" v="Eminönü - Üsküdar (Turyol)"/></relation>
+<relation id="701"><member type="node" ref="4" role="stop"/><member type="node" ref="3" role="stop"/><tag k="type" v="route"/><tag k="route" v="ferry"/><tag k="name" v="Eminönü-Üsküdar"/></relation>
+<relation id="702"><member type="node" ref="5" role="stop"/><member type="node" ref="6" role="stop"/><member type="node" ref="7" role="stop"/><tag k="type" v="route"/><tag k="route" v="ferry"/><tag k="name" v="Konak - Karşıyaka - Bostanlı"/></relation>
+<relation id="703"><member type="node" ref="7" role="stop"/><member type="node" ref="5" role="stop"/><tag k="type" v="route"/><tag k="route" v="ferry"/><tag k="name" v="Bostanlı - Konak"/></relation>
+</osm>

@@ -150,11 +150,59 @@ def _same_stop(prev: Stop, name: str, lon: float, lat: float) -> bool:
     return d <= 80
 
 
+FERRY_SNAP_M = 300.0   # yol zinciri ucunu iskeleye bağlama yarıçapı
+
+
+def _is_ferry_terminal(tags) -> bool:
+    if tags.get("amenity") == "ferry_terminal":
+        return True
+    return tags.get("ferry") == "yes" and tags.get("public_transport") in ("stop_position", "platform", "station")
+
+
+def _dist_m(lon1, lat1, lon2, lat2) -> float:
+    return math.hypot((lon2 - lon1) * 111000 * math.cos(math.radians(lat1)), (lat2 - lat1) * 111000)
+
+
+def _chain_ends(way_ends: list) -> list[tuple[float, float]]:
+    """Yol üyelerinin uçlarını üye sırasıyla zincirler (yön düzeltilerek): bacak uçları = iskele adayları."""
+    seq: list[tuple[int, float, float]] = []
+    for a, b in way_ends:
+        if not seq:
+            seq = [a, b]
+        elif seq[-1][0] == a[0]:
+            seq.append(b)
+        elif seq[-1][0] == b[0]:
+            seq.append(a)
+        elif len(seq) == 2 and seq[0][0] in (a[0], b[0]):   # ilk yol ters yönde
+            seq.reverse()
+            seq.append(b if seq[-1][0] == a[0] else a)
+        else:                                               # boşluk: iki ucu da ekle
+            seq.extend([a, b])
+    return [(lon, lat) for _, lon, lat in seq]
+
+
+def _snap_ferry(points, terminals) -> list[Stop]:
+    """Zincir noktalarını FERRY_SNAP_M içindeki en yakın adlı iskeleye bağlar; bağlanamayan nokta atılır."""
+    stops: list[Stop] = []
+    for lon, lat in points:
+        best = None
+        for sid, name, tlon, tlat in terminals:
+            if abs(tlat - lat) > 0.005 or abs(tlon - lon) > 0.007:
+                continue
+            d = _dist_m(lon, lat, tlon, tlat)
+            if d <= FERRY_SNAP_M and (best is None or d < best[0]):
+                best = (d, sid, name, tlon, tlat)
+        if best and not (stops and stops[-1].osm_id == best[1]):
+            stops.append(Stop(best[1], best[2], best[3], best[4]))
+    return stops
+
+
 def extract_routes(pbf_path: Path, bbox) -> list[Route]:
-    """Toplu taşıma rotalarını ve duraklarını çıkarır. İki geçiş: önce ilişkiler, sonra düğüm/yol konumları."""
+    """Toplu taşıma rotalarını ve duraklarını çıkarır. İki geçiş: önce ilişkiler, sonra düğüm/yol konumları.
+    Durak üyesi olmayan vapur rotalarında yol zincirinin uçları en yakın iskeleye bağlanır."""
     min_lon, min_lat, max_lon, max_lat = bbox
     # Geçiş 1: rota ilişkileri + stop_area üyelikleri
-    rels = []   # (id, etiketler, [(tür, ref)])
+    rels = []   # (id, etiketler, durak üyeleri, platform üyeleri, vapur yol üyeleri)
     area_of: dict[tuple[str, int], int] = {}
     for obj in osmium.FileProcessor(str(pbf_path), osmium.osm.RELATION):
         tags = {t.k: t.v for t in obj.tags}
@@ -169,36 +217,60 @@ def extract_routes(pbf_path: Path, bbox) -> list[Route]:
             stop_m = [(t, ref) for t, ref, role in members
                       if role.startswith("stop") or role in ("station", "terminal")]
             plat_m = [(t, ref) for t, ref, role in members if role.startswith("platform")]
-            # stop_position varsa onlar (sıradan bağımsız); yoksa platform üyeleri
-            rels.append((obj.id, tags, stop_m or plat_m))
-    needed = {m for _, _, ms in rels for m in ms}
+            way_m = ([ref for t, ref, role in members if t == "w" and not role.startswith(("stop", "platform"))]
+                     if tags["route"] == "ferry" else [])
+            rels.append((obj.id, tags, stop_m, plat_m, way_m))
+    needed = {m for _, _, s, p, _ in rels for m in s + p}
+    ferry_ways = {w for *_, ws in rels for w in ws}
+    need_ferry = bool(ferry_ways)
 
-    # Geçiş 2: gerekli düğümlerin / yolların konum ve adları
+    # Geçiş 2: gerekli düğümlerin / yolların konum ve adları; vapur yollarının uçları; iskeleler
     info: dict[tuple[str, int], tuple[str, float, float]] = {}
+    ends: dict[int, tuple] = {}
+    terminals: list[tuple[int, str, float, float]] = []
+
+    def in_box(lon, lat):
+        return min_lon <= lon <= max_lon and min_lat <= lat <= max_lat
+
     fp = (osmium.FileProcessor(str(pbf_path)).with_locations()
           .with_filter(osmium.filter.EntityFilter(osmium.osm.NODE | osmium.osm.WAY)))
     for obj in fp:
         if obj.is_node():
             if ("n", obj.id) in needed and obj.location.valid():
                 info[("n", obj.id)] = (obj.tags.get("name", ""), obj.location.lon, obj.location.lat)
-        elif ("w", obj.id) in needed:
-            try:
-                pts = [(n.lon, n.lat) for n in obj.nodes]
-            except osmium.InvalidLocationError:
-                continue
-            if pts:
-                info[("w", obj.id)] = (obj.tags.get("name", ""), sum(p[0] for p in pts) / len(pts),
-                                       sum(p[1] for p in pts) / len(pts))
+            if need_ferry and len(obj.tags) and obj.location.valid() and _is_ferry_terminal(obj.tags):
+                name = obj.tags.get("name", "")
+                if name and in_box(obj.location.lon, obj.location.lat):
+                    terminals.append((obj.id, name, obj.location.lon, obj.location.lat))
+            continue
+        key_needed = ("w", obj.id) in needed
+        is_ferry_way = obj.id in ferry_ways
+        is_term = need_ferry and len(obj.tags) and _is_ferry_terminal(obj.tags) and obj.tags.get("name")
+        if not (key_needed or is_ferry_way or is_term):
+            continue
+        try:
+            nodes = [(n.ref, n.lon, n.lat) for n in obj.nodes]
+        except osmium.InvalidLocationError:
+            continue
+        if not nodes:
+            continue
+        clon = sum(p[1] for p in nodes) / len(nodes)
+        clat = sum(p[2] for p in nodes) / len(nodes)
+        if key_needed:
+            info[("w", obj.id)] = (obj.tags.get("name", ""), clon, clat)
+        if is_ferry_way:
+            ends[obj.id] = (nodes[0], nodes[-1])
+        if is_term and in_box(clon, clat):
+            terminals.append((-obj.id, obj.tags.get("name"), clon, clat))
 
-    routes = []
-    for rel_id, tags, members in sorted(rels, key=lambda r: r[0]):
+    def resolve(members) -> list[Stop]:
         stops: list[Stop] = []
         for key in members:
             got = info.get(key)
             if got is None:
                 continue
             name, lon, lat = got
-            if not (min_lon <= lon <= max_lon and min_lat <= lat <= max_lat):
+            if not in_box(lon, lat):
                 continue
             area = area_of.get(key)
             if stops and _same_stop(stops[-1], name, lon, lat):
@@ -207,6 +279,16 @@ def extract_routes(pbf_path: Path, bbox) -> list[Route]:
                 continue
             # düğüm ve yol kimlikleri çakışmasın: yol kimliği negatif saklanır
             stops.append(Stop(key[1] if key[0] == "n" else -key[1], name, lon, lat, area))
+        return stops
+
+    terminals.sort()
+    routes = []
+    for rel_id, tags, stop_m, plat_m, way_m in sorted(rels, key=lambda r: r[0]):
+        stops = resolve(stop_m)                 # stop_position varsa onlar; yoksa / eksikse platformlar
+        if len(stops) < 2:
+            stops = resolve(plat_m)
+        if len(stops) < 2 and way_m:            # durak üyesiz vapur: yol zinciri → iskeleler
+            stops = _snap_ferry(_chain_ends([ends[w] for w in way_m if w in ends]), terminals)
         if len(stops) >= 2:
             routes.append(Route(rel_id, tags["route"], tags.get("ref", ""), tags.get("name", ""),
                                 tags.get("network", ""), tags.get("colour"), _interval(tags),

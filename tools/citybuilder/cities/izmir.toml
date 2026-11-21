@@ -26,6 +26,10 @@ points = [
 required = ["M1", "İZBAN"]
 # bölgesel ekspresler; Ataşehir–Mavişehir: ref'siz 3 duraklı bağlantı rotası (T1/T3 ile çakışır)
 exclude_refs = ["17 Eylül Ekspresi", "6 Eylül Ekspresi", "Ataşehir → Mavişehir", "Mavişehir → Ataşehir"]
+# birleştirme: İZBAN ↔ tramvay aktarmaları (ad grupları, <= 2 km)
+merge = [["Atasanayi", "Ata Sanayi"], ["Alaybey"], ["Mavişehir"]]
+# Çiğli tramvayı halka hat: OSM sırası korunur
+keep_order = ["T3"]
 
 [network.colour]
 M1 = "#D7282F"

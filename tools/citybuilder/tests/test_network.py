@@ -54,3 +54,26 @@ def test_colour_normalised_to_hex():
     assert normalise_colour("blue", "Metro") == "#0000FF"
     assert normalise_colour("", "Ferry") == normalise_colour(None, "Ferry")
     assert normalise_colour("not-a-colour", "Tram").startswith("#")
+
+
+def test_zigzag_reordered_and_warnings():
+    from citybuilder.build import line_warnings
+    net = _run(NetworkRules(), fixture="zigzag.osm")
+    t1 = next(l for l in net["lines"] if l["name"] == "T1")
+    names = [net["stations"][i]["name"] for i in t1["stops"]]
+    assert names == ["A", "B", "C", "D", "E", "F"]            # sona kaymış C yerine döndü
+    assert line_warnings(net) == []
+    kept = _run(NetworkRules(keep_order=["T1"]), fixture="zigzag.osm")
+    k1 = next(l for l in kept["lines"] if l["name"] == "T1")
+    assert [kept["stations"][i]["name"] for i in k1["stops"]][-1] == "C"
+    warns = line_warnings(kept)
+    assert len(warns) == 1 and warns[0].startswith("T1:")
+    dropped = _run(NetworkRules(drop_stops={"T1": ["C"]}), fixture="zigzag.osm")
+    d1 = next(l for l in dropped["lines"] if l["name"] == "T1")
+    assert len(d1["stops"]) == 5
+
+
+def test_ferry_lines_named_by_ends_and_deduplicated():
+    net = _run(NetworkRules(), fixture="ferry2.osm")
+    ferries = sorted((l["name"], len(l["stops"])) for l in net["lines"] if l["mode"] == "Ferry")
+    assert ferries == [("Eminönü–Üsküdar", 2), ("Konak–Bostanlı", 3)]

@@ -29,6 +29,15 @@ required = ["M2", "Marmaray", "Metrobüs"]
 # Metrobüs (Istanbul) bölümleri: 34G varyantı tüm hattı zaten kapsıyor; Uzunköprü: bölgesel tren
 exclude_refs = ["Cevizli-Üsküdar", "Üsküdar-Cevizli", "Metrobüs (Istanbul) - eastern section",
                 "Metrobüs (Istanbul) - western section", "İstanbul - Uzunköprü Bölgesel Treni"]
+# vapur hatlarının adı uç iskelelerden üretilir (yeniden adlandırma yoksa)
+# birleştirme: sezginin kaçırdığı gerçek aktarmalar (ad grupları, <= 2 km)
+merge = [["Şişli", "Mecidiyeköy"], ["Aksaray"]]
+# halka hat: en kısa yol sıralaması halkayı yanlış yerden açar, OSM sırası korunur
+keep_order = ["T3"]
+
+[network.station_rename]   # birleşik istasyonun seçilen adı → görünen ad
+"Mecidiyeköy" = "Şişli-Mecidiyeköy"
+"Şişhane" = "Şişhane-Tünel"
 
 [network.rename]
 B1 = "Marmaray"
@@ -40,11 +49,6 @@ B1 = "Marmaray"
 "34G" = "Metrobüs"
 "34Z" = "Metrobüs"
 "M14 - Bosna Bulvarı - Ümraniye Spor Köyü Metro Hattı" = "M14"
-"Adalar Kabataş" = "Kabataş–Adalar"
-"Kabataş Adalar" = "Kabataş–Adalar"
-"3" = "Beşiktaş–Kadıköy"
-"27" = "Kabataş–Kadıköy"
-"Eminönü - Kadıköy Vapuru" = "Eminönü–Kadıköy"
 
 [network.mode]
 T6 = "Tram"          # Sirkeci–Kazlıçeşme: OSM'de route=train, işletmede tramvay
