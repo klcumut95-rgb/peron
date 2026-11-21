@@ -127,12 +127,17 @@ def normalise_colour(colour: str | None, mode: str) -> str:
     return COLOUR_DEFAULT[mode]
 
 
+# osm_extract.extract_routes'un transit.py'den kullandıkları; önbellek anahtarına girer
+_ROUTES_EXTRACT_DEPS = (transit.Stop, transit.Route, transit.is_metrobus_text)
+
+
 def _routes_cache_key(pbf: Path, cfg) -> str:
     here = Path(__file__).resolve().parent
     h = hashlib.sha1()
     h.update((here / "osm_extract.py").read_bytes())
-    # transit.py'nin yalnız veri sınıfları: kural/birleştirme kodu değişince pahalı ayıklama yinelenmesin
-    h.update((inspect.getsource(transit.Stop) + inspect.getsource(transit.Route)).encode())
+    # transit.py'den yalnız ayıklamanın kullandıkları (veri sınıfları ve metrobüs süzgeci): kural/birleştirme
+    # kodu değişince pahalı ayıklama yinelenmesin
+    h.update("".join(inspect.getsource(o) for o in _ROUTES_EXTRACT_DEPS).encode())
     st = pbf.stat()
     h.update(f"{st.st_size}|{st.st_mtime_ns}|{cfg.bbox}|{importlib.metadata.version('osmium')}".encode())
     return h.hexdigest()[:12]
