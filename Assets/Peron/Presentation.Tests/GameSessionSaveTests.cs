@@ -66,6 +66,41 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void Session_Load_RidersComputedWhilePaused()
+        {
+            var a = _a = GameSession.Create("istanbul", StartMode.Today);
+            Days(a, 3);
+            Assert.Greater(a.State.LastRiders.TotalDailyRiders, 0);
+            var b = Reload(a);
+            Assert.AreEqual(0, b.Clock.Speed);
+            Assert.AreEqual(a.State.LastRiders.TotalDailyRiders, b.State.LastRiders.TotalDailyRiders);
+        }
+
+        [Test]
+        public void LeaveToMenu_SaveFails_WarnsOnceThenAllows()
+        {
+            var s = _a = GameSession.Create("istanbul", StartMode.Empty);
+            var svc = new SaveService(Slots(), s);
+            Directory.CreateDirectory(Slots().PathOf("auto") + ".tmp");   // otomatik kayıt yazılamaz
+            Days(s, 2);
+            Assert.IsFalse(svc.TryLeaveToMenu());
+            Assert.IsTrue(s.Toasts.Visible(Time.unscaledTimeAsDouble).Any(t => t.Key == SaveService.FailedLeaveKey));
+            Assert.IsTrue(svc.TryLeaveToMenu());   // ikinci basış: kayıtsız çıkmayı kabul
+        }
+
+        [Test]
+        public void LeaveToMenu_CleanOrSaved_LeavesAtOnce()
+        {
+            var s = _a = GameSession.Create("istanbul", StartMode.Empty);
+            var svc = new SaveService(Slots(), s);
+            Assert.IsTrue(svc.TryLeaveToMenu());           // temiz: kayıt yok
+            Assert.IsFalse(Slots().List()[0].Exists);
+            Days(s, 1);
+            Assert.IsTrue(svc.TryLeaveToMenu());           // kirli: otomatik kayıt yazılır
+            Assert.IsTrue(Slots().List()[0].Exists);
+        }
+
+        [Test]
         public void Session_Capture_FillsHeader()
         {
             var d = (_a = GameSession.Create("istanbul", StartMode.Empty)).Capture();

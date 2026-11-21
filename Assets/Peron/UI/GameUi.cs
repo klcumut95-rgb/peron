@@ -105,7 +105,7 @@ namespace Peron.UI
             Pause.SettingsRequested += () => { SettingsService.SyncFullscreenFromScreen(); Settings.Show(); };
             Pause.MainMenuRequested += () =>
             {
-                SaveService.Current?.AutosaveIfDirty();
+                if (SaveService.Current != null && !SaveService.Current.TryLeaveToMenu()) return;   // uyarı toast'ı görünsün
                 Pause.Close();
                 SceneManager.LoadScene(Boot.MenuSceneName);
             };

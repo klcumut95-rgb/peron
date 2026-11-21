@@ -50,6 +50,37 @@ namespace Peron.Simulation.Tests
         }
 
         [Test]
+        public void SaveFile_RoundTrip_FutureMatches()
+        {
+            var grid = TestCities.Uniform(1000, 1);
+            var n = new TransitNetwork();
+            var a = n.AddStation(new Float2(251.123456789012, 1249.98765432101));
+            var b = n.AddStation(new Float2(2233.33333333333, 1250.0000000001));
+            var c = n.AddStation(new Float2(1234.5678901234, 271.828182845905));
+            var t = new Treasury(Treasury.DefaultStartingBalance);
+            TestFleet.AddEquipped(n, TransitMode.Metro, Elevation.Underground, new[] { a, b, c }, 4.123456789, 3);
+            TestFleet.AddEquipped(n, TransitMode.Tram, Elevation.Surface, new[] { c, a }, 1.0 / 3.0, 2);
+            var s = new SimulationState(grid, n, t);
+            for (int i = 0; i < 120; i++) s.AdvanceDay();
+
+            var d = SaveState.Capture(n, t, s, null);
+            Assert.AreEqual(SaveError.None, SaveFile.Write(P("slot-1"), d));
+            Assert.AreEqual(SaveError.None, SaveFile.Read(P("slot-1"), out var r));
+            Assert.AreEqual(SaveResult.Ok, SaveState.Restore(r, grid, out var n2, out var t2, out var s2, out _));
+            Assert.AreEqual(n.Lines.First().LengthMeters, n2.Lines.First().LengthMeters);   // bit bit
+            Assert.AreEqual(n.Lines.Last().TargetHeadwayMinutes, n2.Lines.Last().TargetHeadwayMinutes);
+
+            var ya = new System.Collections.Generic.List<YearReport>();
+            var yb = new System.Collections.Generic.List<YearReport>();
+            s.YearEnded += ya.Add;
+            s2.YearEnded += yb.Add;
+            for (int i = 0; i < 400; i++) { s.AdvanceDay(); s2.AdvanceDay(); }
+            Assert.AreEqual(t.Balance, t2.Balance);
+            Assert.AreEqual(s.LastRiders.TotalDailyRiders, s2.LastRiders.TotalDailyRiders);
+            CollectionAssert.AreEqual(ya, yb);
+        }
+
+        [Test]
         public void SaveFile_CorruptMain_FallsBackToBak()
         {
             SaveFile.Write(P("slot-1"), Sample(year: 3));

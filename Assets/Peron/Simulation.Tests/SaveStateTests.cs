@@ -168,6 +168,17 @@ namespace Peron.Simulation.Tests
             yield return new TestCaseData((System.Action<SaveData>)(d => d.stations = null)).SetName("Corrupt_NullStations");
             yield return new TestCaseData((System.Action<SaveData>)(d => d.nextLine = 0)).SetName("Corrupt_CounterBelowIds");
             yield return new TestCaseData((System.Action<SaveData>)(d => d.depots[0].station = 99)).SetName("Corrupt_DepotUnknownStation");
+            yield return new TestCaseData((System.Action<SaveData>)(d =>
+            {
+                var metroDepot = d.idle.First(x => x.model.StartsWith("metro.")).depot;
+                d.idle = d.idle.Concat(new[]
+                {
+                    new CountDto { depot = metroDepot, model = "metro.karayel", count = int.MaxValue },
+                }).ToArray();
+            })).SetName("Corrupt_CountOverflow");
+            yield return new TestCaseData((System.Action<SaveData>)(d => d.stations[0].x = double.NaN)).SetName("Corrupt_NaNPosition");
+            yield return new TestCaseData((System.Action<SaveData>)(d => d.stations[1].y = double.PositiveInfinity)).SetName("Corrupt_InfinitePosition");
+            yield return new TestCaseData((System.Action<SaveData>)(d => d.lines[0].targetHeadwayMinutes = double.PositiveInfinity)).SetName("Corrupt_InfiniteHeadway");
         }
 
         [TestCaseSource(nameof(CorruptCases))]

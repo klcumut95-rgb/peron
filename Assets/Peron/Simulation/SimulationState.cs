@@ -44,14 +44,19 @@ namespace Peron.Simulation
         /// Ağdaki değişiklikler TransitNetwork.Version ile kendiliğinden algılanır.</summary>
         public void MarkNetworkDirty() => _dirty = true;
 
+        /// <summary>Ağ değiştiyse yolcu talebini şimdi hesaplar (AdvanceDay de çağırır); kayıttan açılan duraklatılmış
+        /// oyunda gösterge ilk günü beklemeden doğru yolcuyu gösterir.</summary>
+        public void RefreshRiders()
+        {
+            if (!_dirty && _seenVersion == _network.Version) return;
+            LastRiders = DemandModel.Compute(_grid, _network);
+            _dirty = false;
+            _seenVersion = _network.Version;
+        }
+
         public void AdvanceDay()
         {
-            if (_dirty || _seenVersion != _network.Version)
-            {
-                LastRiders = DemandModel.Compute(_grid, _network);
-                _dirty = false;
-                _seenVersion = _network.Version;
-            }
+            RefreshRiders();
 
             long revenue = LastRiders.TotalDailyRiders * FarePerTrip;
             long expenses = CostCalculator.DailyOperatingCost(_network);

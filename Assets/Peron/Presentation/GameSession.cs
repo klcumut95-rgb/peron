@@ -93,6 +93,7 @@ namespace Peron.Presentation
         public static GameSession Load(PreparedSave p)
         {
             if (p == null) throw new System.ArgumentNullException(nameof(p));
+            p.State.RefreshRiders();
             var s = Assemble(p.CityId, p.Mode, p.Grid, p.World, p.Network, p.Treasury, p.State, p.Reports);
             s.Clock.Speed = 0;
             return s;

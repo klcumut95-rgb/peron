@@ -682,6 +682,10 @@ MonoBehaviour:
     m_Localized: "Bu kayd\u0131n \u015Fehri oyunda yok"
     m_Metadata:
       m_Items: []
+  - m_Id: 724393824718848
+    m_Localized: "Otomatik kay\u0131t yap\u0131lamad\u0131. Kaydetmeden \xE7\u0131kmak i\xE7in Ana men\xFC'ye yeniden bas"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

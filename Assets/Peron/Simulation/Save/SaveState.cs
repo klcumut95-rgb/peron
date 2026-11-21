@@ -72,7 +72,8 @@ namespace Peron.Simulation
                 return SaveResult.Ok;
             }
             catch (Exception e) when (e is ArgumentException || e is KeyNotFoundException || e is FormatException
-                                      || e is InvalidOperationException || e is NullReferenceException)
+                                      || e is InvalidOperationException || e is NullReferenceException
+                                      || e is OverflowException)
             {
                 return SaveResult.Corrupt;
             }

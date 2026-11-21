@@ -128,6 +128,7 @@ namespace Peron.Presentation.Tests
             StringAssert.Contains("İzmir", tr);
             StringAssert.Contains(Loc.Get("menu.mode_today"), tr);
             StringAssert.Contains(Fmt.Money(2_500_000, "tr"), tr);
+            StringAssert.Contains("13. gün", tr);   // kayıttaki Day 12 (0 tabanlı) → HUD gibi 13. gün
             Assert.AreEqual(Loc.Get("save.empty"), root.Q<Button>("save-slot-1").text);
             Assert.AreEqual(Loc.Get("save.title_load"), root.Q<Label>("save-title").text);
 

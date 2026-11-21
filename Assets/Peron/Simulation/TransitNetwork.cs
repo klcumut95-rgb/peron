@@ -132,6 +132,8 @@ namespace Peron.Simulation
         internal void RestoreStation(StationId id, Float2 position)
         {
             if (_stations.ContainsKey(id)) throw new ArgumentException("Yinelenen istasyon: " + id);
+            if (!double.IsFinite(position.X) || !double.IsFinite(position.Y))
+                throw new ArgumentException("İstasyon konumu sonlu değil: " + id);
             _stations.Add(id, new Station(id, position));
             Version++;
         }
@@ -142,6 +144,7 @@ namespace Peron.Simulation
         {
             if (_lines.ContainsKey(id.Value)) throw new ArgumentException("Yinelenen hat: " + id);
             if (paidCost < 0) throw new ArgumentException("Negatif bedel: " + id);
+            if (!double.IsFinite(targetHeadwayMinutes)) throw new ArgumentException("Sefer aralığı sonlu değil: " + id);
             double length = ValidateLine(mode, elevation, stops, targetHeadwayMinutes);
             _lines.Add(id.Value, new Line(id, mode, elevation, Array.AsReadOnly(stops.ToArray()), targetHeadwayMinutes, length)
             {

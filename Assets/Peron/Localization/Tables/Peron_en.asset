@@ -682,6 +682,10 @@ MonoBehaviour:
     m_Localized: This save's city is not in the game
     m_Metadata:
       m_Items: []
+  - m_Id: 724393824718848
+    m_Localized: Autosave failed. Press Main menu again to leave without saving
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

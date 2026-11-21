@@ -150,7 +150,7 @@ namespace Peron.UI
                 string mode = Loc.Get(s.Mode == "Today" ? "menu.mode_today" : "menu.mode_empty");
                 string when = DateTime.TryParse(s.SavedAtUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var t)
                     ? Fmt.DateTime(t.ToLocalTime(), Loc.Language) : "";
-                body = Loc.Get("save.row", city, mode, s.Year, s.Day, Fmt.Money(s.Balance, Loc.Language), when);
+                body = Loc.Get("save.row", city, mode, s.Year, s.Day + 1, Fmt.Money(s.Balance, Loc.Language), when);
                 if (!s.CityAvailable) body = Loc.Get("save.error.city_missing") + " " + body;
             }
             return s.IsAuto ? Loc.Get("save.row_auto", Loc.Get("save.auto"), body) : body;

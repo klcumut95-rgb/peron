@@ -679,6 +679,10 @@ MonoBehaviour:
     m_Key: save.error.city_missing_title
     m_Metadata:
       m_Items: []
+  - m_Id: 724393824718848
+    m_Key: save.failed_leave
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
