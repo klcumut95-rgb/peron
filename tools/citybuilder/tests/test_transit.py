@@ -267,3 +267,34 @@ def test_merge_stations_position_prefers_land_stops_over_piers():
     x, y = proj.to_local(29.05, 41.05)
     assert out[1]["stops"][0] == s["id"]
     assert abs(s["x"] - x) < 0.01 and abs(s["y"] - y) < 0.01
+
+
+def test_merge_stations_rule_group_beats_near_heuristic():
+    # T4 Şehitlik Metrobüs Edirnekapı'ya 130 m (yakınlık sezgisi), T4 Edirnekapı ~450 m: grup kuralı önce
+    # uygulanır, T4 iki ardışık "Edirnekapı" göstermez
+    proj = LocalProjection((29.0, 41.0, 29.1, 41.1))
+    mb = [st(1, "Edirnekapı", 29.05, 41.05), st(2, "Vatan", 29.05, 41.06)]
+    t4 = [st(3, "Şehitlik", 29.05 - 0.00155, 41.05), st(4, "Edirnekapı", 29.05 + 0.00536, 41.05),
+          st(5, "Topkapı", 29.07, 41.05)]
+    lines = [_ln("Metrobüs", "Metrobus", mb), _ln("T4", "Tram", t4)]
+    stations, out = merge_stations(lines, proj, groups=[["Edirnekapı"]])
+    name = {s["id"]: s["name"] for s in stations}
+    assert out[1]["stops"][1] == out[0]["stops"][0]
+    assert [name[i] for i in out[1]["stops"]] == ["Şehitlik", "Edirnekapı", "Topkapı"]
+    _, plain = merge_stations(lines, proj)                         # kural yoksa sezgi Şehitlik'i birleştirir
+    assert plain[1]["stops"][0] == plain[0]["stops"][0]
+
+
+def test_merge_stations_rule_group_collapses_same_line_piers():
+    # Adalar vapurunda 90 m arayla "Heybeliada" ve "Heybeliada - Büyükada": grup kuralı tek iskele yapar
+    proj = LocalProjection((29.0, 41.0, 29.1, 41.1))
+    far = [st(1, "Kınalıada", 29.02, 41.02), st(2, "Heybeliada", 29.05, 41.05),
+           st(3, "Heybeliada - Büyükada", 29.05 + 0.00107, 41.05), st(4, "Adalar", 29.07, 41.04)]
+    lines = [_ln("V", "Ferry", far)]
+    _, out = merge_stations(lines, proj, groups=[["Heybeliada", "Heybeliada - Büyükada"]])
+    assert len(out[0]["stops"]) == 3
+    _, plain = merge_stations(lines, proj)
+    assert len(plain[0]["stops"]) == 4                              # kural yoksa aynı hattın durakları ayrı
+    apart = [far[0], far[1], st(3, "Heybeliada - Büyükada", 29.05 + 0.004, 41.05), far[3]]   # ~340 m
+    _, out2 = merge_stations([_ln("V", "Ferry", apart)], proj, groups=[["Heybeliada", "Heybeliada - Büyükada"]])
+    assert len(out2[0]["stops"]) == 4                               # aynı hatta yalnız <= merge_m

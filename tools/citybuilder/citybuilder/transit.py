@@ -212,10 +212,10 @@ _NAME_PRIORITY = {"Metro": 0, "CommuterRail": 1, "Metrobus": 2, "Tram": 3, "Funi
 def merge_stations(lines: list[LineDraft], proj, merge_m: float = 250.0, near_m: float = 200.0,
                    alias_m: float = 400.0, groups=(), group_m: float = 2000.0,
                    rename: dict[str, str] | None = None) -> tuple[list[dict], list[dict]]:
-    """Aynı stop_area ya da aynı ad + <= merge_m olan durakları tek istasyon yapar; ardından farklı
-    hatların yakın duraklarını aktarma istasyonunda birleştirir (bkz. near_m / alias_m). Son olarak
-    düzeltme listesi grupları (`[network] merge`: aynı yerin adları) <= group_m içinde birleşir.
-    Aynı hattın iki durağı hiçbir adımda (stop_area/aynı ad hariç) tek istasyona inmez.
+    """Aynı stop_area ya da aynı ad + <= merge_m olan durakları tek istasyon yapar; ardından
+    düzeltme listesi grupları (`[network] merge`: aynı yerin adları) <= group_m içinde birleşir; ardından
+    farklı hatların yakın duraklarını aktarma istasyonunda birleştirir (bkz. near_m / alias_m).
+    Aynı hattın iki durağı tek istasyona yalnız stop_area / aynı ad ya da düzeltme grubu (<= merge_m) ile iner.
     İstasyon adı: en öncelikli türün durağı, eşitlikte en sık ad; `rename` bu adı değiştirir."""
     stops: dict[int, Stop] = {}
     for ln in lines:
@@ -245,13 +245,24 @@ def merge_stations(lines: list[LineDraft], proj, merge_m: float = 250.0, near_m:
         for s in ln.stops:
             lines_of[find(s.osm_id)].add(li)
 
-    def union_pairs(cand):
-        for _, a, b in sorted(cand):
+    def union_pairs(cand, same_line_m: float = -1.0):
+        for d, a, b in sorted(cand):
             ra, rb = find(ids[a]), find(ids[b])
-            if ra == rb or lines_of[ra] & lines_of[rb]:
+            if ra == rb or (lines_of[ra] & lines_of[rb] and d > same_line_m):
                 continue
             parent[ra] = rb
             lines_of[rb] |= lines_of.pop(ra)
+
+    # Düzeltme listesi: aynı yerin farklı adları (ya da uzak düşmüş aynı ad). Sezgilerden önce: açık kural
+    # kazanır (ör. T4 Edirnekapı, yakındaki Şehitlik'ten önce Metrobüs Edirnekapı ile birleşir). Aynı yerin
+    # adları olduğundan aynı hattın <= merge_m iki durağı da tek istasyona iner (ör. 90 m arayla iki iskele).
+    for group in groups:
+        norms = {_norm_name(g).replace(" ", "") for g in group}
+        mem = [k for k, i in enumerate(ids) if _norm_name(stops[i].name).replace(" ", "") in norms]
+        cand = [(math.dist(xy[ids[a]], xy[ids[b]]), a, b)
+                for x, a in enumerate(mem) for b in mem[x + 1:]
+                if math.dist(xy[ids[a]], xy[ids[b]]) <= group_m]
+        union_pairs(cand, same_line_m=merge_m)
 
     # Aktarma: farklı hatların durakları. Ad benzerse <= alias_m, değilse <= near_m. En yakın çift önce.
     cand = []
@@ -264,15 +275,6 @@ def merge_stations(lines: list[LineDraft], proj, merge_m: float = 250.0, near_m:
             if d <= near_m or _alias(stops[ia].name, stops[ib].name):
                 cand.append((d, a, b))
     union_pairs(cand)
-
-    # Düzeltme listesi: aynı yerin farklı adları (ya da uzak düşmüş aynı ad)
-    for group in groups:
-        norms = {_norm_name(g).replace(" ", "") for g in group}
-        mem = [k for k, i in enumerate(ids) if _norm_name(stops[i].name).replace(" ", "") in norms]
-        cand = [(math.dist(xy[ids[a]], xy[ids[b]]), a, b)
-                for x, a in enumerate(mem) for b in mem[x + 1:]
-                if math.dist(xy[ids[a]], xy[ids[b]]) <= group_m]
-        union_pairs(cand)
 
     prio: dict[int, int] = {}      # durak → kullanan hatların en öncelikli türü
     uses: dict[int, int] = {}      # durak → kaç hat kullanıyor

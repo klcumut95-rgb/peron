@@ -77,3 +77,27 @@ def test_ferry_lines_named_by_ends_and_deduplicated():
     net = _run(NetworkRules(), fixture="ferry2.osm")
     ferries = sorted((l["name"], len(l["stops"])) for l in net["lines"] if l["mode"] == "Ferry")
     assert ferries == [("Eminönü–Üsküdar", 2), ("Konak–Bostanlı", 3)]
+
+
+def test_ferry_direction_pairs_and_partial_variants_merge():
+    from citybuilder.transit import Route, Stop
+    k, kr, e = Stop(1, "Kadıköy", 29.02, 40.99), Stop(2, "Karaköy", 28.975, 41.022), Stop(3, "Eminönü", 28.972, 41.017)
+    kn, b, a = Stop(4, "Kınalıada", 29.05, 40.91), Stop(5, "Burgazada", 29.07, 40.88), Stop(6, "Adalar", 29.09, 40.87)
+    bbox = (28.9, 40.85, 29.1, 41.1)
+
+    def fr(rel, name, stops, ref="", colour=None):
+        return Route(rel, "ferry", ref, name, "", colour, None, None, stops)
+
+    routes = [fr(1, "Kadıköy - Karaköy - Eminönü", [k, kr, e]),
+              fr(2, "Kadıköy - Eminönü - Karaköy", [k, e, kr]),              # aynı sefer, öbür yön
+              fr(3, "Bostancı - Kınalıada", [b, kn]),                        # iskelesi eksik üye listesi
+              fr(4, "Kabataş - Kadıköy - Büyükada", [k, kn, b, a], ref="Kabataş Adalar", colour="#123456"),
+              fr(5, "Büyükada - Kadıköy - Kabataş", [a, b, kn, k], ref="Adalar Kabataş")]
+    cfg = dataclasses.replace(config.load("istanbul"), bbox=bbox, network=NetworkRules())
+    proj = LocalProjection(bbox)
+    net = build_network(None, cfg, proj, proj.width_m, proj.height_m, routes=routes)
+    name = {s["id"]: s["name"] for s in net["stations"]}
+    ferries = sorted(tuple(sorted(name[i] for i in l["stops"])) for l in net["lines"])
+    assert ferries == [("Adalar", "Burgazada", "Kadıköy", "Kınalıada"), ("Eminönü", "Kadıköy", "Karaköy")]
+    adalar = next(l for l in net["lines"] if len(l["stops"]) == 4)
+    assert adalar["colour"] == "#123456"                             # renksiz kalan, düşen yönden alır

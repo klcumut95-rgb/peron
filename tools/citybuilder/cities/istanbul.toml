@@ -35,7 +35,8 @@ exclude_refs = ["Cevizli-Üsküdar", "Üsküdar-Cevizli", "Metrobüs (Istanbul) 
                 "Ferry 3 Beşiktaş → Kadıköy", "Ferry 3 Kadıköy → Beşiktaş", "rel:326181"]
 # vapur hatlarının adı uç iskelelerden üretilir (yeniden adlandırma yoksa)
 # birleştirme: sezginin kaçırdığı gerçek aktarmalar (ad grupları, <= 2 km)
-merge = [["Şişli", "Mecidiyeköy"], ["Aksaray"]]
+merge = [["Şişli", "Mecidiyeköy"], ["Aksaray"], ["Edirnekapı"],   # Edirnekapı: Metrobüs ↔ T4 (~450 m)
+         ["Heybeliada", "Heybeliada - Büyükada"]]           # 90 m arayla iki iskele
 # halka hat: en kısa yol sıralaması halkayı yanlış yerden açar, OSM sırası korunur
 keep_order = ["T3"]
 

@@ -185,6 +185,22 @@ def _pier(name: str) -> str:
     return name
 
 
+def _merge_ferry_variants(lines: list[dict]) -> list[dict]:
+    """Aynı vapur seferinin ayrı OSM ilişkileri (gidiş/dönüş, iskelesi eksik üye listesi, işletmeci farkı)
+    tek hat olur. En çok iskeleli hat (eşitlikte adlandırılmış olan) kalır; iskele kümesi kalan bir hattın
+    kümesinin alt kümesi olan ya da aynı iki uç iskeleyi bağlayan hat düşer. Rengi yoksa düşenden alır."""
+    kept: list[dict] = []
+    for l in sorted((l for l in lines if l["mode"] == "Ferry"), key=lambda l: (-len(set(l["stops"])), l["auto"])):
+        ends = frozenset((l["stops"][0], l["stops"][-1]))
+        host = next((k for k in kept if set(l["stops"]) <= set(k["stops"])
+                     or ends == frozenset((k["stops"][0], k["stops"][-1]))), None)
+        if host is None:
+            kept.append(l)
+        elif not host["colour"] and l["colour"]:
+            host["colour"] = l["colour"]
+    return [l for l in lines if l["mode"] != "Ferry" or any(l is k for k in kept)]
+
+
 def line_warnings(net: dict, ratio_max: float = 2.0, hop_factor: float = 3.0, hop_min_m: float = 2000.0) -> list[str]:
     """Şüpheli hatlar: yol uzunluğu / uç-uca mesafe > ratio_max (zikzak) ya da en uzun aralık
     > hop_factor x medyan ve > hop_min_m (yanlış sıra ya da eksik istasyon)."""
@@ -231,16 +247,7 @@ def build_network(pbf: Path, cfg, proj, w_m: float, h_m: float, routes=None) -> 
         if auto and len(l["stops"]) >= 2:
             l["name"] = f"{_pier(st_name[l['stops'][0]])}–{_pier(st_name[l['stops'][-1]])}"
     lines = [l for l in lines if len(l["stops"]) >= 2]   # birleşince tek istasyona inen hat düşer
-    # aynı iki uç iskeleyi bağlayan vapur rotaları (yön, işletmeci, ara iskele farkı) tek hat: en çok duraklı
-    kept, seen = [], {}
-    for l in sorted(lines, key=lambda l: (-len(l["stops"]), l["auto"])):
-        sig = frozenset((l["stops"][0], l["stops"][-1])) if l["mode"] == "Ferry" else None
-        if sig is not None and sig in seen:
-            continue
-        if sig is not None:
-            seen[sig] = l
-        kept.append(l)
-    lines = [l for l in lines if any(l is k for k in kept)]
+    lines = _merge_ferry_variants(lines)
     taken: dict[str, int] = {}
     for l in lines:                                      # aynı ada düşen farklı vapurlar ayrışsın
         n = taken[l["name"]] = taken.get(l["name"], 0) + 1
