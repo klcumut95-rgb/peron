@@ -25,11 +25,17 @@ points = [
 [network]   # düzeltme listeleri: anahtar ref, ref'siz rotalarda ilişki adı
 required = ["M1", "İZBAN"]
 # bölgesel ekspresler; Ataşehir–Mavişehir: ref'siz 3 duraklı bağlantı rotası (T1/T3 ile çakışır)
-exclude_refs = ["17 Eylül Ekspresi", "6 Eylül Ekspresi", "Ataşehir → Mavişehir", "Mavişehir → Ataşehir"]
+# T2 (Konak tramvayı): kıyı yolu boyunca düz kirişler denize taşıyor (Güzelyalı–Göztepe 411 m, Karantina–Konak
+#   25–50 m); Surface tramvay suyu geçemez, 18 duraktan 9'u atılmadan olmuyor → coğrafya kuralları nedeniyle dışarıda
+exclude_refs = ["17 Eylül Ekspresi", "6 Eylül Ekspresi", "Ataşehir → Mavişehir", "Mavişehir → Ataşehir", "T2"]
 # birleştirme: İZBAN ↔ tramvay aktarmaları (ad grupları, <= 2 km)
 merge = [["Atasanayi", "Ata Sanayi"], ["Alaybey"], ["Mavişehir"]]
 # Çiğli tramvayı halka hat: OSM sırası korunur
 keep_order = ["T3"]
+
+[network.elevation]
+# Turan–Bayraklı kirişi körfez köşesinde ~790 m su geçiyor (gerçekte hat kıyıyı izler); Surface geçemez
+"İZBAN" = "Viaduct"
 
 [network.colour]
 M1 = "#D7282F"

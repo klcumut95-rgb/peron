@@ -95,7 +95,8 @@ def route_mode(r: Route, rules: NetworkRules) -> str | None:
 def select(routes: list[Route], rules: NetworkRules) -> list[Route]:
     out = []
     for r in routes:
-        if (r.ref and r.ref in rules.exclude_refs) or (r.name and r.name in rules.exclude_refs):
+        if ((r.ref and r.ref in rules.exclude_refs) or (r.name and r.name in rules.exclude_refs)
+                or f"rel:{r.rel_id}" in rules.exclude_refs):   # ref'siz, adsız rota: ilişki kimliği
             continue
         if rules.include_refs and r.ref not in rules.include_refs and r.name not in rules.include_refs:
             continue
@@ -275,10 +276,13 @@ def merge_stations(lines: list[LineDraft], proj, merge_m: float = 250.0, near_m:
 
     prio: dict[int, int] = {}      # durak → kullanan hatların en öncelikli türü
     uses: dict[int, int] = {}      # durak → kaç hat kullanıyor
+    on_land: set[int] = set()      # vapur dışı bir hatta geçen duraklar
     for ln in lines:
         for s in {s.osm_id for s in ln.stops}:
             prio[s] = min(prio.get(s, 99), _NAME_PRIORITY.get(ln.mode, 9))
             uses[s] = uses.get(s, 0) + 1
+            if ln.mode != "Ferry":
+                on_land.add(s)
 
     station_of: dict[int, int] = {}   # küme kökü -> istasyon id (ilk görülme sırası)
     members: dict[int, list[int]] = {}
@@ -294,9 +298,11 @@ def merge_stations(lines: list[LineDraft], proj, merge_m: float = 250.0, near_m:
             count[stops[m].name] = count.get(stops[m].name, 0) + uses.get(m, 1)
         top = min(named, key=lambda m: (prio.get(m, 99), -count[stops[m].name], ms.index(m)))
         name = stops[top].name
+        # konum: kara duraklarının ortası (iskele suda olabilir; iskele kara istasyonunun kıyısına iner)
+        at = [m for m in ms if m in on_land] or ms
         stations.append({"id": sid, "name": rename.get(name, name),
-                         "x": sum(xy[m][0] for m in ms) / len(ms),
-                         "y": sum(xy[m][1] for m in ms) / len(ms)})
+                         "x": sum(xy[m][0] for m in at) / len(at),
+                         "y": sum(xy[m][1] for m in at) / len(at)})
     out = []
     for ln in lines:
         seq: list[int] = []

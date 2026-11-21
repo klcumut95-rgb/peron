@@ -38,6 +38,13 @@ def test_select_exclude_and_include():
     assert [r.ref for r in select(routes, NetworkRules(include_refs=["M1"]))] == ["M1"]
 
 
+def test_select_exclude_by_relation_id():
+    # ref'siz ve adsız rota yalnız ilişki kimliğiyle dışlanabilir
+    s = [st(1, "A"), st(2, "B")]
+    routes = [rt(326181, "ferry", "", stops=s), rt(2, "ferry", "", stops=s)]
+    assert [r.rel_id for r in select(routes, NetworkRules(exclude_refs=["rel:326181"]))] == [2]
+
+
 def test_merge_variants_direction_pair_one_line():
     a, b, c = st(1, "A"), st(2, "B"), st(3, "C")
     routes = [rt(1, "subway", "M2", stops=[a, b, c]), rt(2, "subway", "M2", stops=[c, b, a])]
@@ -247,3 +254,16 @@ def test_merge_stations_rule_groups_and_names():
     assert out[0]["stops"][0] == out[3]["stops"][0]                 # Atasanayi ~ Ata Sanayi (boşluksuz eş ad)
     assert out[0]["stops"][1] == out[4]["stops"][0]                 # Yenişehir+Sıhhiye ~125 m
     assert name[out[4]["stops"][0]] == "Sıhhiye"                    # Metro adı banliyöye üstün
+
+
+def test_merge_stations_position_prefers_land_stops_over_piers():
+    # Aktarma istasyonu iskele + kara durağından oluşuyorsa konum kara durağınınki (iskele suda kalabilir)
+    proj = LocalProjection((29.0, 41.0, 29.1, 41.1))
+    d = 0.0012   # ~100 m boylam
+    m4 = [st(1, "Kadıköy", 29.05, 41.05), st(2, "Ayrılık Çeşmesi", 29.06, 41.04)]
+    ferry = [st(3, "Kadıköy İskele", 29.05 + d, 41.05), st(4, "Beşiktaş", 29.05, 41.08)]
+    stations, out = merge_stations([_ln("M4", "Metro", m4), _ln("V", "Ferry", ferry)], proj)
+    s = next(s for s in stations if s["id"] == out[0]["stops"][0])
+    x, y = proj.to_local(29.05, 41.05)
+    assert out[1]["stops"][0] == s["id"]
+    assert abs(s["x"] - x) < 0.01 and abs(s["y"] - y) < 0.01
