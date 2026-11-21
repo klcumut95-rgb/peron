@@ -17,39 +17,104 @@ namespace Peron.Simulation
         public const double TransferPenaltyMinutes = 5;
 
         readonly TransitNetwork _network;
-        readonly Dictionary<int, LineService> _services = new Dictionary<int, LineService>();
+        Graph _graph;
+        int _graphVersion;
 
         public RoutePlanner(TransitNetwork network) { _network = network; }
 
-        LineService Service(LineId id)
+        // Düğümler yoğun tamsayıdır: [0, S) Platform (istasyonda, araçta değil); S + 2p Boarded (p. hat-istasyon
+        // çiftinde yeni bindi, kalkışta durak beklemesi yok); S + 2p + 1 Riding (bu istasyona hatla geldi, devam
+        // ederse durak beklemesi eklenir). Kenarlar ağ sürümü başına bir kez dizinlenir: eskiden her düğümde tüm
+        // hatlar (LinesAt) ve hattın tüm durakları taranıyor, her kenar için nesne ayrılıyordu; ~35 hatlı bugünkü
+        // ağda tüm istasyonlardan planlama (DemandModel) bu yüzden yavaştı. Kenar sırası ve maliyet aritmetiği
+        // eskisiyle aynıdır, eşitlikte de aynı yol seçilir.
+        sealed class Graph
         {
-            if (!_services.TryGetValue(id.Value, out var s)) _services[id.Value] = s = _network.Fleet.Service(id);
-            return s;
+            public StationId[] Stations;
+            public Dictionary<StationId, int> StationIndex;
+            public int[][] Boardings;      // istasyon → binilebilen çiftler (hat kimliği sırasıyla, yalnız çalışan hatlar)
+            public double[] BoardWait;     // çift → hattın aralığı / 2
+            public int[] PairStation;      // çift → istasyon
+            public LineId[] PairLine;      // çift → hat
+            public int[][] Next;           // çift → komşu çiftler (durak sırası; her geçişte önce i-1, sonra i+1)
+            public double[][] Ride;        // çift → komşuya yolculuk süresi (dk)
+            public int NodeCount => Stations.Length + 2 * PairStation.Length;
         }
 
-        // Düğüm türleri: Platform = istasyonda, araçta değil.
-        // Boarded = hatta bu istasyonda yeni bindi (kalkışta durak beklemesi yok).
-        // Riding = bu istasyona hatla geldi (devam ederse durak beklemesi eklenir).
-        enum Kind { Platform, Boarded, Riding }
-
-        readonly struct Node : IEquatable<Node>
+        Graph GetGraph()
         {
-            public readonly Kind Kind;
-            public readonly StationId Station;
-            public readonly LineId Line;
-            public Node(Kind kind, StationId station, LineId line) { Kind = kind; Station = station; Line = line; }
-            public bool Equals(Node o) => Kind == o.Kind && Station == o.Station && Line == o.Line;
-            public override bool Equals(object obj) => obj is Node o && Equals(o);
-            public override int GetHashCode() => HashCode.Combine((int)Kind, Station.Value, Line.Value);
+            if (_graph != null && _graphVersion == _network.Version) return _graph;
+            var g = new Graph
+            {
+                Stations = new StationId[_network.Stations.Count],
+                StationIndex = new Dictionary<StationId, int>(_network.Stations.Count),
+            };
+            int si = 0;
+            foreach (var st in _network.Stations)
+            {
+                g.Stations[si] = st.Id;
+                g.StationIndex[st.Id] = si++;
+            }
+
+            var boardings = new List<int>[g.Stations.Length];
+            var wait = new List<double>();
+            var pairStation = new List<int>();
+            var pairLine = new List<LineId>();
+            var next = new List<List<int>>();
+            var ride = new List<List<double>>();
+            var pairOf = new Dictionary<StationId, int>();
+            foreach (var line in _network.Lines)   // hat kimliği sırasıyla (LinesAt ile aynı)
+            {
+                var service = _network.Fleet.Service(line.Id);
+                if (!service.Running) continue;   // araçsız hat yolcu taşımaz, aktarmada da kullanılmaz
+                double speedMetersPerMinute = service.SpeedKmh * 1000.0 / 60.0;
+                pairOf.Clear();
+                foreach (var stop in line.Stops)
+                {
+                    if (pairOf.ContainsKey(stop)) continue;   // kapalı halkada ilk/son durak aynı düğüm
+                    int p = pairStation.Count;
+                    pairOf[stop] = p;
+                    int s = g.StationIndex[stop];
+                    pairStation.Add(s);
+                    pairLine.Add(line.Id);
+                    wait.Add(service.HeadwayMinutes / 2);
+                    next.Add(new List<int>());
+                    ride.Add(new List<double>());
+                    (boardings[s] ?? (boardings[s] = new List<int>())).Add(p);
+                }
+                for (int i = 0; i < line.Stops.Count; i++)
+                {
+                    int p = pairOf[line.Stops[i]];
+                    var here = _network.GetStation(line.Stops[i]).Position;
+                    for (int j = i - 1; j <= i + 1; j += 2)
+                    {
+                        if (j < 0 || j >= line.Stops.Count) continue;
+                        next[p].Add(pairOf[line.Stops[j]]);
+                        ride[p].Add(Float2.Distance(here, _network.GetStation(line.Stops[j]).Position) / speedMetersPerMinute);
+                    }
+                }
+            }
+
+            g.Boardings = new int[boardings.Length][];
+            for (int s = 0; s < boardings.Length; s++) g.Boardings[s] = boardings[s]?.ToArray() ?? Array.Empty<int>();
+            g.BoardWait = wait.ToArray();
+            g.PairStation = pairStation.ToArray();
+            g.PairLine = pairLine.ToArray();
+            g.Next = next.ConvertAll(l => l.ToArray()).ToArray();
+            g.Ride = ride.ConvertAll(l => l.ToArray()).ToArray();
+            _graph = g;
+            _graphVersion = _network.Version;
+            return g;
         }
 
         public RouteResult Plan(StationId from, StationId to)
         {
             if (!_network.HasStation(from) || !_network.HasStation(to)) return null;
             if (from == to) return new RouteResult(0, Array.Empty<LineId>(), 0);
-            var (dist, prev) = Search(from, to);
-            var end = new Node(Kind.Platform, to, default);
-            return dist.TryGetValue(end, out double d) ? Build(end, d, prev) : null;
+            var g = GetGraph();
+            int end = g.StationIndex[to];
+            var search = Search(g, g.StationIndex[from], end);
+            return search.Seen[end] ? Build(g, end, search.Dist[end], search.Prev) : null;
         }
 
         /// <summary>Tek aramada <paramref name="from"/>'dan ulaşılabilen tüm istasyonlara rota (kendisi hariç).</summary>
@@ -57,85 +122,80 @@ namespace Peron.Simulation
         {
             var result = new Dictionary<StationId, RouteResult>();
             if (!_network.HasStation(from)) return result;
-            var (dist, prev) = Search(from, null);
-            foreach (var kv in dist)
+            var g = GetGraph();
+            int origin = g.StationIndex[from];
+            var search = Search(g, origin, -1);
+            foreach (int node in search.Order)   // ilk bulunma sırası: DemandModel'in toplama sırası değişmesin
             {
-                if (kv.Key.Kind != Kind.Platform || kv.Key.Station == from) continue;
-                result[kv.Key.Station] = Build(kv.Key, kv.Value, prev);
+                if (node >= g.Stations.Length || node == origin) continue;
+                result[g.Stations[node]] = Build(g, node, search.Dist[node], search.Prev);
             }
             return result;
         }
 
-        (Dictionary<Node, double> dist, Dictionary<Node, Node> prev) Search(StationId from, StationId? target)
+        sealed class SearchState
         {
-            var dist = new Dictionary<Node, double>();
-            var prev = new Dictionary<Node, Node>();
-            var done = new HashSet<Node>();
-            var heap = new MinHeap<Node>();
-            var start = new Node(Kind.Platform, from, default);
-            dist[start] = 0;
-            heap.Push(start, 0);
+            public double[] Dist;
+            public int[] Prev;
+            public bool[] Seen;
+            public List<int> Order;
+        }
+
+        static SearchState Search(Graph g, int origin, int target)
+        {
+            int count = g.NodeCount, stations = g.Stations.Length;
+            var r = new SearchState { Dist = new double[count], Prev = new int[count], Seen = new bool[count], Order = new List<int>() };
+            for (int i = 0; i < count; i++) r.Prev[i] = -1;
+            var done = new bool[count];
+            var heap = new MinHeap<int>();
+            r.Seen[origin] = true;
+            r.Order.Add(origin);
+            heap.Push(origin, 0);
+
+            void Relax(int from, int to, double nd)
+            {
+                if (r.Seen[to] && r.Dist[to] <= nd) return;
+                if (!r.Seen[to]) { r.Seen[to] = true; r.Order.Add(to); }
+                r.Dist[to] = nd;
+                r.Prev[to] = from;
+                heap.Push(to, nd);
+            }
 
             while (heap.Count > 0)
             {
-                var node = heap.Pop(out double d);
-                if (!done.Add(node)) continue;
-                if (target.HasValue && node.Kind == Kind.Platform && node.Station == target.Value) break;
+                int node = heap.Pop(out double d);
+                if (done[node]) continue;
+                done[node] = true;
+                if (node == target) break;
 
-                foreach (var (next, cost) in Edges(node, from))
+                if (node < stations)
                 {
-                    double nd = d + cost;
-                    if (dist.TryGetValue(next, out double old) && old <= nd) continue;
-                    dist[next] = nd;
-                    prev[next] = node;
-                    heap.Push(next, nd);
+                    double penalty = node == origin ? 0 : TransferPenaltyMinutes;
+                    foreach (int p in g.Boardings[node])
+                        Relax(node, stations + 2 * p, d + (g.BoardWait[p] + penalty));
+                    continue;
                 }
+
+                int pair = (node - stations) >> 1;
+                bool riding = ((node - stations) & 1) == 1;
+                if (riding) Relax(node, g.PairStation[pair], d + 0);
+                double dwell = riding ? DwellMinutes : 0;
+                var nexts = g.Next[pair];
+                var rides = g.Ride[pair];
+                for (int k = 0; k < nexts.Length; k++)
+                    Relax(node, stations + 2 * nexts[k] + 1, d + (dwell + rides[k]));
             }
-            return (dist, prev);
+            return r;
         }
 
-        IEnumerable<(Node, double)> Edges(Node node, StationId origin)
+        static RouteResult Build(Graph g, int end, double minutes, int[] prev)
         {
-            if (node.Kind == Kind.Platform)
-            {
-                foreach (var lineId in _network.LinesAt(node.Station))
-                {
-                    if (!Service(lineId).Running) continue;   // araçsız hat yolcu taşımaz, aktarmada da kullanılmaz
-                    double wait = Service(lineId).HeadwayMinutes / 2;
-                    double penalty = node.Station == origin ? 0 : TransferPenaltyMinutes;
-                    yield return (new Node(Kind.Boarded, node.Station, lineId), wait + penalty);
-                }
-                yield break;
-            }
-
-            var line = _network.GetLine(node.Line);
-            if (node.Kind == Kind.Riding)
-                yield return (new Node(Kind.Platform, node.Station, default), 0);
-
-            double speedMetersPerMinute = Service(line.Id).SpeedKmh * 1000.0 / 60.0;
-            double dwell = node.Kind == Kind.Riding ? DwellMinutes : 0;
-            var here = _network.GetStation(node.Station).Position;
-            for (int i = 0; i < line.Stops.Count; i++)
-            {
-                if (line.Stops[i] != node.Station) continue;
-                foreach (int j in new[] { i - 1, i + 1 })
-                {
-                    if (j < 0 || j >= line.Stops.Count) continue;
-                    var nextStation = line.Stops[j];
-                    double ride = Float2.Distance(here, _network.GetStation(nextStation).Position) / speedMetersPerMinute;
-                    yield return (new Node(Kind.Riding, nextStation, line.Id), dwell + ride);
-                }
-            }
-        }
-
-        static RouteResult Build(Node end, double minutes, Dictionary<Node, Node> prev)
-        {
+            int stations = g.Stations.Length;
             var lines = new List<LineId>();
-            var cur = end;
-            while (prev.TryGetValue(cur, out var p))
+            for (int cur = end; prev[cur] >= 0; cur = prev[cur])
             {
-                if (cur.Kind == Kind.Boarded) lines.Add(cur.Line);
-                cur = p;
+                int k = cur - stations;
+                if (k >= 0 && (k & 1) == 0) lines.Add(g.PairLine[k >> 1]);   // Boarded düğümü
             }
             lines.Reverse();
             return new RouteResult(minutes, lines, Math.Max(0, lines.Count - 1));
