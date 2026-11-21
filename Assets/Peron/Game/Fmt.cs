@@ -16,6 +16,9 @@ namespace Peron.Game
 
         public static string Decimal(double v, string lang) => v.ToString("0.0", Culture(lang));
 
+        /// <summary>Kısa tarih + saat (tr: 22.11.2026 13:30, en: 11/22/2026 1:30 PM).</summary>
+        public static string DateTime(System.DateTime t, string lang) => t.ToString("g", Culture(lang));
+
         public static string Money(long amount, string lang)
         {
             bool negative = amount < 0;

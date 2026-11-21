@@ -5,6 +5,8 @@
         <ui:VisualElement class="panel dialog">
             <ui:Label name="pause-title" class="title" />
             <ui:Button name="pause-resume" class="btn btn--active" />
+            <ui:Button name="pause-save" class="btn" />
+            <ui:Button name="pause-load" class="btn" />
             <ui:Button name="pause-settings" class="btn" />
             <ui:Button name="pause-main-menu" class="btn" />
             <ui:Button name="pause-quit" class="btn" />

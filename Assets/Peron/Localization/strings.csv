@@ -144,3 +144,24 @@ line.headway_limited,{0}: araç yetersiz — sefer aralığı {1},{0}: not enoug
 line.capacity,Kapasite: {0} yolcu/gün,Capacity: {0} riders/day,0=günlük kapasite
 depot.qty,Adet,Qty,
 depot.move,→ {0},→ {0},0=hedef hat
+menu.continue,Devam et,Continue,Ana menü: en yeni kaydı açar
+menu.load,Yükle,Load game,
+pause.save,Kaydet,Save game,
+pause.load,Yükle,Load game,
+save.title_save,Kaydet,Save game,
+save.title_load,Kayıt yükle,Load game,
+save.empty,Boş,Empty,
+save.auto,Otomatik kayıt,Autosave,
+save.row_auto,{0}: {1},{0}: {1},{0} = save.auto; {1} = satır
+save.row,"{0}, {1}: {2}. yıl {3}. gün, {4} ({5})","{0}, {1}: year {2} day {3}, {4} ({5})",şehir; mod; yıl; gün; bütçe; kayıt zamanı
+save.saved,Kaydedildi,Game saved,
+save.failed,Kaydedilemedi,Couldn't save the game,
+save.confirm_overwrite,Bu kaydın üzerine yazılsın mı?,Overwrite this save?,
+save.confirm_load_unsaved,Kaydedilmemiş ilerleme kaybolacak. Yine de yüklensin mi?,Unsaved progress will be lost. Load anyway?,
+save.yes,Evet,Yes,
+save.no,Vazgeç,Cancel,
+save.back,Geri,Back,
+save.error.corrupt,Bu kayıt okunamıyor,This save can't be read,
+save.error.newer,Bu kayıt oyunun daha yeni bir sürümüyle yapılmış,This save was made with a newer version of the game,
+save.error.city_missing,Şehir bulunamadı:,City not found:,
+save.error.city_missing_title,Bu kaydın şehri oyunda yok,This save's city is not in the game,

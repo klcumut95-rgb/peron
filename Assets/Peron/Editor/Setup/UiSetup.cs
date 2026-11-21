@@ -71,6 +71,7 @@ namespace Peron.EditorTools
             cat.PauseMenu = Tree("PauseMenu");
             cat.Settings = Tree("Settings");
             cat.Credits = Tree("Credits");
+            cat.SaveList = Tree("SaveList");
             EditorUtility.SetDirty(cat);
             AssetDatabase.SaveAssets();
         }

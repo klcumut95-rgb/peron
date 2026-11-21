@@ -35,8 +35,15 @@ namespace Peron.Presentation
             var argMode = LaunchRequest.ParseMode(Arg(args, "-mode"));
             var mode = argMode ?? LaunchRequest.Mode;
             int i = Array.IndexOf(args, "-smoketest");
-            bool smoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "play";
-            if (smoke)
+            bool saveSmoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "save";
+            bool smoke = saveSmoke || (i >= 0 && i + 2 < args.Length && args[i + 1] == "play");
+            if (saveSmoke)
+            {
+                city = args[i + 2];
+                mode = StartMode.Today;
+                Application.logMessageReceived += OnLog;
+            }
+            else if (smoke)
             {
                 city = args[i + 2];
                 mode = (i + 3 < args.Length ? LaunchRequest.ParseMode(args[i + 3]) : null) ?? argMode ?? StartMode.Empty;
@@ -58,7 +65,8 @@ namespace Peron.Presentation
                 Fail("oturum kurulamadı: " + e);
                 return;
             }
-            if (smoke)
+            if (saveSmoke) StartCoroutine(SaveSmoke(Arg(args, "-savedir")));
+            else if (smoke)
                 StartCoroutine(mode == StartMode.Today ? PlayTodaySmoke(Arg(args, "-shot")) : PlaySmoke(city, Arg(args, "-shot")));
         }
 
@@ -78,6 +86,35 @@ namespace Peron.Presentation
         void OnDestroy()
         {
             SaveService.Current = null;   // menüye dönünce eski oturumun servisi kalmasın
+        }
+
+        /// <summary>"-smoketest save &lt;city&gt;": bugünkü ağla 3 gün oynar, geçici klasöre (-savedir, yoksa
+        /// temporaryCachePath) slot-1'e kaydeder, dosyadan okuyup kayıttan oturum kurar; bütçe, gün ve hat sayısı eşitse 0.</summary>
+        IEnumerator SaveSmoke(string dir)
+        {
+            yield return null;
+            var s = _session;
+            s.Clock.Speed = 4;
+            while (s.State.Day < 3) { s.Tick(60f / s.Clock.Speed); yield return null; }
+            dir ??= System.IO.Path.Combine(Application.temporaryCachePath, "save-smoke");
+            if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+            var slots = new SaveSlots(dir, id => id == s.CityId);
+            var svc = new SaveService(slots, s);
+            var w = svc.SaveTo("slot-1");
+            if (w != SaveError.None) { Fail("kayıt yazılamadı: " + w); yield break; }
+            var r = slots.Load("slot-1", out var d);
+            if (r != SaveError.None) { Fail("kayıt okunamadı: " + r); yield break; }
+            r = GameSession.TryBuild(d, out var p);
+            if (r != SaveError.None) { Fail("kayıttan oturum kurulamadı: " + r); yield break; }
+            var loaded = GameSession.Load(p);
+            bool same = loaded.Treasury.Balance == s.Treasury.Balance && loaded.State.Day == s.State.Day
+                        && loaded.Network.Lines.Count == s.Network.Lines.Count && loaded.Clock.Speed == 0;
+            string summary = $"mode=save lines={loaded.Network.Lines.Count}/{s.Network.Lines.Count} " +
+                             $"balance={loaded.Treasury.Balance}/{s.Treasury.Balance} day={loaded.State.Day}";
+            Destroy(loaded.gameObject);
+            if (!same) { Fail("kayıttan açılan durum farklı: " + summary); yield break; }
+            Debug.Log("PERON_SMOKE_OK " + summary);
+            Application.Quit(0);
         }
 
         /// <summary>Bugünkü ağ: hat çizmeden yüklenen ağı 4× hızda birkaç gün yürütür, ağı kadraja alıp görüntü yazar.</summary>

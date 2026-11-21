@@ -11,7 +11,7 @@ $exe = Join-Path $root 'Builds/Windows/Peron.exe'
 if (-not (Test-Path $exe)) { Write-Output "BUILD FAILED: $exe yok"; exit 1 }
 $allOk = $true
 # Oynanış duman testleri grafik aygıtıyla çalışır (görüntü + kare süresi); simülasyon testleri -nographics.
-foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'), @('play', 'istanbul'), @('play', 'ankara'), @('play', 'izmir'), @('play', 'istanbul', 'today'), @('play', 'ankara', 'today'), @('play', 'izmir', 'today'), @('ui', 'tr'), @('ui', 'en'))) {
+foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'), @('play', 'istanbul'), @('play', 'ankara'), @('play', 'izmir'), @('play', 'istanbul', 'today'), @('play', 'ankara', 'today'), @('play', 'izmir', 'today'), @('save', 'istanbul'), @('ui', 'tr'), @('ui', 'en'))) {
     $name = if ($smoke.Count) { $smoke -join '-' } else { 'sabit' }
     $smokeLog = Join-Path $root "Logs/smoke-$name.log"
     if (Test-Path $smokeLog) { Remove-Item $smokeLog }
