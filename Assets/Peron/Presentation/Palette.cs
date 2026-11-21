@@ -35,6 +35,13 @@ namespace Peron.Presentation
 
         public static Color LineColor(int lineId) => LineColors[(lineId % LineColors.Length + LineColors.Length) % LineColors.Length];
 
+        /// <summary>Hattın rengi: ColorHex geçerliyse o, yoksa paletten.</summary>
+        public static Color ColorOf(Peron.Simulation.Line line)
+        {
+            if (!string.IsNullOrEmpty(line.ColorHex) && ColorUtility.TryParseHtmlString(line.ColorHex, out var c)) return c;
+            return LineColor(line.Id.Value);
+        }
+
         static Color Hex(string hex)
         {
             ColorUtility.TryParseHtmlString(hex, out var c);

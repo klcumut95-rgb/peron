@@ -17,6 +17,24 @@ namespace Peron.Presentation.Tests
             SmokeTest.Equip(n, new Treasury(long.MaxValue / 4), id, vehicles);
             return id;
         }
+        [Test]
+        public void Palette_ColorOf_UsesHex()
+        {
+            var n = new TransitNetwork();
+            var a = n.AddStation(new Float2(0, 0));
+            var b = n.AddStation(new Float2(2500, 0));
+            var id = n.AddLine(TransitMode.Metro, Elevation.Underground, new[] { a, b }, 5);
+            var line = n.GetLine(id);
+            Assert.AreEqual(Palette.LineColor(id.Value), Palette.ColorOf(line));
+            n.SetLineIdentity(id, "M1", "#00A650");
+            var c = Palette.ColorOf(line);
+            Assert.AreEqual(0f, c.r, 0.01f); Assert.AreEqual(0.65f, c.g, 0.01f); Assert.AreEqual(0.31f, c.b, 0.01f);
+            n.SetLineIdentity(id, "M1", "nonsense");
+            Assert.AreEqual(Palette.LineColor(id.Value), Palette.ColorOf(line));
+            n.SetLineIdentity(id, null, null);
+            Assert.AreEqual(Palette.LineColor(id.Value), Palette.ColorOf(line));
+        }
+
         readonly List<GameObject> _made = new List<GameObject>();
 
         [TearDown]

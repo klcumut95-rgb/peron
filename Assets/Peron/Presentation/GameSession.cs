@@ -130,7 +130,7 @@ namespace Peron.Presentation
                 var go = new GameObject("line_" + line.Id.Value);
                 go.transform.SetParent(_visualRoot, false);
                 var v = go.AddComponent<LineVisual>();
-                v.Init(line, line.Stops.Select(id => Network.GetStation(id).Position).ToList(), Palette.LineColor(line.Id.Value));
+                v.Init(line, line.Stops.Select(id => Network.GetStation(id).Position).ToList(), Palette.ColorOf(line));
                 _lineVisuals[line.Id.Value] = v;
                 _vehicles.Register(v, line, Network.Fleet.Service(line.Id));
             }
@@ -160,7 +160,7 @@ namespace Peron.Presentation
                 foreach (var sid in line.Stops.Distinct())
                 {
                     used.TryGetValue(sid.Value, out var u);
-                    used[sid.Value] = (Mathf.Max(u.y, y), u.lines == 0 ? Palette.LineColor(line.Id.Value) : u.color, u.lines + 1);
+                    used[sid.Value] = (Mathf.Max(u.y, y), u.lines == 0 ? Palette.ColorOf(line) : u.color, u.lines + 1);
                 }
             }
             // Yalnız deposu olan durak da görünür (hat çizerken üzerine yapışılabilsin).

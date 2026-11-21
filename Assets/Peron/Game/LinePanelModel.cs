@@ -12,6 +12,8 @@ namespace Peron.Game
         const double Eps = 1e-9;
 
         public LineId Id { get; }
+        /// <summary>Devralınan hat adı; null = oyuncu hattı.</summary>
+        public string Name { get; }
         public TransitMode Mode { get; }
         public Elevation Elevation { get; }
         public double LengthKm { get; }
@@ -42,7 +44,7 @@ namespace Peron.Game
 
         LinePanelModel(Line line, bool loop, LineService service, IReadOnlyList<(string, int)> models, IReadOnlyList<DepotId> depots)
         {
-            Id = line.Id; Mode = line.Mode; Elevation = line.Elevation; LengthKm = line.LengthMeters / 1000.0;
+            Id = line.Id; Name = line.Name; Mode = line.Mode; Elevation = line.Elevation; LengthKm = line.LengthMeters / 1000.0;
             IsLoop = loop;
             StopCount = loop ? line.Stops.Count - 1 : line.Stops.Count;
             Vehicles = service.Vehicles; SpeedKmh = service.SpeedKmh;

@@ -13,7 +13,9 @@ namespace Peron.UI
         public LineId Id { get; }
         public TransitMode Mode { get; }
         public Color Color { get; }
-        public LineChip(LineId id, TransitMode mode, Color color) { Id = id; Mode = mode; Color = color; }
+        /// <summary>Çip etiketi (LineLabel.For); null ise tür adı + Id+1.</summary>
+        public string Label { get; }
+        public LineChip(LineId id, TransitMode mode, Color color, string label = null) { Id = id; Mode = mode; Color = color; Label = label; }
     }
 
     /// <summary>
@@ -216,13 +218,13 @@ namespace Peron.UI
             for (int i = 0; i < _chips.Count && i < _list.childCount; i++)
             {
                 var label = _list[i].Q<Label>("chip-label");
-                if (label != null) label.text = Loc.Get(TextKeys.For(_chips[i].Mode)) + " " + (_chips[i].Id.Value + 1);
+                if (label != null) label.text = _chips[i].Label ?? Loc.Get(TextKeys.For(_chips[i].Mode)) + " " + (_chips[i].Id.Value + 1);
             }
 
             if (!_model.HasValue) return;
             var m = _model.Value;
             string lang = Loc.Language;
-            _title.text = Loc.Get("line.title", Loc.Get(TextKeys.For(m.Mode)));
+            _title.text = m.Name ?? Loc.Get("line.title", Loc.Get(TextKeys.For(m.Mode)));
             _kind.text = Loc.Get(TextKeys.For(m.Elevation)) + (m.IsLoop ? " · " + Loc.Get("line.loop") : "");
             _length.text = Loc.Get("line.km", Fmt.Decimal(m.LengthKm, lang));
             _stops.text = Fmt.Count(m.StopCount, lang);
