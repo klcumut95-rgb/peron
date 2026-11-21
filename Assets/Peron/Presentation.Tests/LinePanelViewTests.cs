@@ -134,6 +134,45 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void LineList_ManyChips_CollapsedBehindMoreButton()
+        {
+            // bugünkü ağ ~35 hat: çipler haritanın batısını kapatmasın
+            var chips = Enumerable.Range(100, 35).Select(i => new LineChip(new LineId(i), TransitMode.Metro, Color.red)).ToList();
+            chips[20] = new LineChip(_line, TransitMode.Metro, Color.red);
+            _view.RenderList(chips);
+            var list = _root.Q("line-list");
+            int Visible() => list.Children().Count(c => c.style.display != DisplayStyle.None);
+            var more = _root.Q<Button>(LinePanelView.MoreButtonName);
+            Assert.IsNotNull(more);
+            Assert.AreEqual(LinePanelView.CollapsedChipCount + 1, Visible());
+            Assert.AreEqual("+27 hat", more.text);
+            Assert.IsFalse(more.focusable);
+
+            _view.Show(Model(), Color.red);                                  // açık hattın çipi gizli kalmaz
+            Assert.AreNotEqual(DisplayStyle.None, list.Q("line-chip-" + _line.Value).style.display.value);
+            Assert.AreEqual("+26 hat", more.text);
+
+            Assert.IsTrue(_view.Press(LinePanelView.MoreButtonName));
+            Assert.IsTrue(_view.ListExpanded);
+            Assert.AreEqual(36, Visible());
+            Assert.AreEqual("Daralt", more.text);
+            Loc.SetLanguage("en");
+            Assert.AreEqual("Show fewer", more.text);
+            _view.Press(LinePanelView.MoreButtonName);
+            Assert.AreEqual("+26 lines", more.text);
+            Assert.AreEqual(LinePanelView.CollapsedChipCount + 2, Visible());
+        }
+
+        [Test]
+        public void LineList_FewChips_NoMoreButton()
+        {
+            _view.RenderList(Enumerable.Range(0, LinePanelView.CollapsedChipCount)
+                .Select(i => new LineChip(new LineId(i), TransitMode.Tram, Color.red)).ToList());
+            Assert.IsNull(_root.Q(LinePanelView.MoreButtonName));
+            Assert.AreEqual(LinePanelView.CollapsedChipCount, _root.Q("line-list").childCount);
+        }
+
+        [Test]
         public void LinePanelView_Hide_ClosesAndResetsConfirm()
         {
             _view.Show(Model(), Color.red);

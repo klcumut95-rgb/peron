@@ -47,6 +47,8 @@ line.minutes,{0} dk,{0} min,0=dakika
 line.loop,Halka hat,Loop line,
 line.delete,Hattı kaldır · +{0} ₺,Remove line · +{0} ₺,0=iade
 line.delete_confirm,Emin misiniz? Tekrar tıklayın,Are you sure? Click again,
+line.list_more,+{0} hat,+{0} lines,Daraltılmış hat listesinde gizli çip sayısı
+line.list_less,Daralt,Show fewer,Açık hat listesini daraltır
 line.close,Kapat,Close,
 report.title,{0}. yıl sonu raporu,Year {0} report,0=yıl
 report.revenue,Gelir,Revenue,
