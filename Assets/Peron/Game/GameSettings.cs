@@ -95,6 +95,8 @@ namespace Peron.Game
     {
         public static string CityId;
         public static StartMode Mode = StartMode.Today;
+        /// <summary>Doluysa oyun sahnesi yeni oyun yerine bu kaydı açar (GameBootstrap okuyup temizler).</summary>
+        public static Peron.Simulation.SaveData Save;
 
         /// <summary>"today" / "empty" → mod; başka her şey null.</summary>
         public static StartMode? ParseMode(string s)

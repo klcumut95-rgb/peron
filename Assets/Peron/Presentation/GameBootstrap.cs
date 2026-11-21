@@ -47,7 +47,9 @@ namespace Peron.Presentation
             {
                 Loc.UseUnityLocalization();
                 _ = SettingsService.Current;   // ayarları yükle ve uygula (dil, tam ekran)
-                _session = GameSession.Create(city, mode);
+                _session = smoke ? null : OpenPendingSave();
+                if (_session == null) _session = GameSession.Create(city, mode);
+                SaveService.Current = new SaveService(SaveService.DefaultSlots(), _session);
                 _session.gameObject.AddComponent<GameInput>().Init(_session);
                 SessionCreated?.Invoke(_session);
             }
@@ -58,6 +60,24 @@ namespace Peron.Presentation
             }
             if (smoke)
                 StartCoroutine(mode == StartMode.Today ? PlayTodaySmoke(Arg(args, "-shot")) : PlaySmoke(city, Arg(args, "-shot")));
+        }
+
+        /// <summary>Menüden seçilen kayıt (LaunchRequest.Save) varsa onu açar ve alanı temizler. Kayıt menüde doğrulandığı
+        /// için burada başarısızlık beklenmez; olursa hata loglanır ve seçili şehirde yeni oyun açılır.</summary>
+        static GameSession OpenPendingSave()
+        {
+            var d = LaunchRequest.Save;
+            LaunchRequest.Save = null;
+            if (d == null) return null;
+            var e = GameSession.TryBuild(d, out var p);
+            if (e == SaveError.None) return GameSession.Load(p);
+            Debug.LogError("Save could not be opened: " + e);
+            return null;
+        }
+
+        void OnDestroy()
+        {
+            SaveService.Current = null;   // menüye dönünce eski oturumun servisi kalmasın
         }
 
         /// <summary>Bugünkü ağ: hat çizmeden yüklenen ağı 4× hızda birkaç gün yürütür, ağı kadraja alıp görüntü yazar.</summary>

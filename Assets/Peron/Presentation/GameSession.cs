@@ -20,6 +20,7 @@ namespace Peron.Presentation
         readonly Dictionary<int, StationVisual> _stationVisuals = new Dictionary<int, StationVisual>();
         readonly Dictionary<int, DepotVisual> _depotVisuals = new Dictionary<int, DepotVisual>();
         int _syncedVersion = -1;
+        int _savedVersion, _savedDay, _savedYear;
 
         CityGrid _grid;
         VehicleRenderer _vehicles;
@@ -51,20 +52,93 @@ namespace Peron.Presentation
         /// Debug.LogError ile yazılır, oyun sürer. Empty: boş ağ, 50 milyar.</summary>
         public static GameSession Create(string cityId, StartMode mode = StartMode.Empty)
         {
+            var grid = CityPackage.LoadGrid(cityId);
+            var world = CityPackage.LoadWorld(cityId);
+            var network = new TransitNetwork();
+            if (mode == StartMode.Today) SeedToday(network, cityId, world.Land);
+            var treasury = new Treasury(mode == StartMode.Today ? Treasury.TodayStartingBalance : Treasury.DefaultStartingBalance);
+            var state = new SimulationState(grid, network, treasury);
+            return Assemble(cityId, mode, grid, world, network, treasury, state, null);
+        }
+
+        /// <summary>Kaydı oturuma çevirmeye hazırlar (şehir paketi + SaveState.Restore); sahneye dokunmaz.
+        /// Başarısızsa p null ve mevcut oyun değişmez.</summary>
+        public static SaveError TryBuild(SaveData d, out PreparedSave p)
+        {
+            p = null;
+            if (d == null || string.IsNullOrEmpty(d.cityId) || string.IsNullOrEmpty(d.mode)) return SaveError.Corrupt;
+            if (!CityPackage.ListCities().Any(c => c.Id == d.cityId)) return SaveError.CityMissing;
+            if (char.IsDigit(d.mode[0]) || !System.Enum.TryParse<StartMode>(d.mode, false, out var mode)
+                || !System.Enum.IsDefined(typeof(StartMode), mode))
+                return SaveError.Corrupt;
+            CityGrid grid;
+            WorldData world;
+            try
+            {
+                grid = CityPackage.LoadGrid(d.cityId);
+                world = CityPackage.LoadWorld(d.cityId);
+            }
+            catch (System.Exception e) when (e is System.IO.IOException || e is System.ArgumentException)
+            {
+                Debug.LogError("Save: city package unreadable: " + e.Message);
+                return SaveError.CityMissing;
+            }
+            if (SaveState.Restore(d, grid, out var net, out var t, out var s, out var reports) != SaveResult.Ok)
+                return SaveError.Corrupt;
+            p = new PreparedSave(d.cityId, mode, grid, world, net, t, s, reports);
+            return SaveError.None;
+        }
+
+        /// <summary>Hazırlanmış kayıttan oturum: Create ile aynı görsel kurulum; duraklatılmış ve temiz açılır.</summary>
+        public static GameSession Load(PreparedSave p)
+        {
+            if (p == null) throw new System.ArgumentNullException(nameof(p));
+            var s = Assemble(p.CityId, p.Mode, p.Grid, p.World, p.Network, p.Treasury, p.State, p.Reports);
+            s.Clock.Speed = 0;
+            return s;
+        }
+
+        /// <summary>Anlık durum: ağ, filo, bütçe, takvim, rapor geçmişi + üst bilgi.</summary>
+        public SaveData Capture()
+        {
+            var d = SaveState.Capture(Network, Treasury, State, Reports.History);
+            d.cityId = CityId;
+            d.mode = Mode.ToString();
+            d.gameVersion = Application.version;
+            d.savedAtUtc = System.DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
+            return d;
+        }
+
+        /// <summary>Son kayıt/yüklemeden beri gün ilerledi ya da ağ değişti.</summary>
+        public bool IsDirty => Network.Version != _savedVersion || State.Day != _savedDay || State.Year != _savedYear;
+
+        public void MarkSaved()
+        {
+            _savedVersion = Network.Version;
+            _savedDay = State.Day;
+            _savedYear = State.Year;
+        }
+
+        /// <summary>Bir tick içinde en az bir yıl bittiyse, gün döngüsünden sonra bir kez (otomatik kayıt için).</summary>
+        public event System.Action YearEndedAfterTick;
+
+        static GameSession Assemble(string cityId, StartMode mode, CityGrid grid, WorldData world, TransitNetwork network,
+            Treasury treasury, SimulationState state, IEnumerable<YearReport> history)
+        {
             var go = new GameObject("GameSession");
             var s = go.AddComponent<GameSession>();
             s.CityId = cityId;
             s.Mode = mode;
-            s._grid = CityPackage.LoadGrid(cityId);
-            s.World = CityPackage.LoadWorld(cityId);
+            s._grid = grid;
+            s.World = world;
             s.CityBounds = new Rect(0, 0, (float)(s._grid.Width * s._grid.CellSize), (float)(s._grid.Height * s._grid.CellSize));
 
-            s.Network = new TransitNetwork();
-            if (mode == StartMode.Today) SeedToday(s.Network, cityId, s.World.Land);
-            s.Treasury = new Treasury(mode == StartMode.Today ? Treasury.TodayStartingBalance : Treasury.DefaultStartingBalance);
-            s.State = new SimulationState(s._grid, s.Network, s.Treasury);
+            s.Network = network;
+            s.Treasury = treasury;
+            s.State = state;
             s.Clock = new SimulationClock();
             s.Reports = new ReportQueue(s.Clock);
+            if (history != null) s.Reports.RestoreHistory(history);
             s.State.YearEnded += s.Reports.Enqueue;
             s.Editor = new LineEditor(s.Network, s.Treasury, s.World.Land);
 
@@ -88,6 +162,7 @@ namespace Peron.Presentation
             draft.transform.SetParent(go.transform, false);
             draft.AddComponent<DraftVisual>().Init(s.Editor, s.Treasury);
             s.BuildHeatmapPlane();
+            s.MarkSaved();
             return s;
         }
 
@@ -116,7 +191,9 @@ namespace Peron.Presentation
             if (dt > 0 && !float.IsInfinity(dt))
             {
                 int days = Clock.Tick(dt);
+                int year = State.Year;
                 for (int i = 0; i < days; i++) State.AdvanceDay();
+                if (State.Year != year) YearEndedAfterTick?.Invoke();
             }
             SyncVisuals();
         }
@@ -310,6 +387,26 @@ namespace Peron.Presentation
             Kill(_heatmapMaterial);
             Kill(_populationTex);
             Kill(_attractionTex);
+        }
+    }
+
+    /// <summary>Kayıttan kurulmuş ama henüz sahneye konmamış oturum durumu (GameSession.TryBuild → Load).</summary>
+    public sealed class PreparedSave
+    {
+        public string CityId { get; }
+        public StartMode Mode { get; }
+        public CityGrid Grid { get; }
+        public WorldData World { get; }
+        public TransitNetwork Network { get; }
+        public Treasury Treasury { get; }
+        public SimulationState State { get; }
+        public IReadOnlyList<YearReport> Reports { get; }
+
+        public PreparedSave(string cityId, StartMode mode, CityGrid grid, WorldData world, TransitNetwork network,
+            Treasury treasury, SimulationState state, IReadOnlyList<YearReport> reports)
+        {
+            CityId = cityId; Mode = mode; Grid = grid; World = world; Network = network;
+            Treasury = treasury; State = state; Reports = reports;
         }
     }
 }
