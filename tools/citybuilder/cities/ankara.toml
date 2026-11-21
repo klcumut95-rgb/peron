@@ -34,3 +34,10 @@ Maltepe = "Maltepe-Ankara Gar"
 [network.rename]
 A = "Ankaray"
 B1 = "Başkentray"
+
+[network.colour]
+# OSM'de M1/M2/M3 rotalarının hepsi #BF0E1C; resmi ayrı renkler doğrulanamadı (Wikipedia modülü üçüne de
+# #3497D6 veriyor). Haritada ayrışsınlar diye: M1 OSM kırmızısı, M2 Wikipedia mavisi, M3 mor (seçim).
+M1 = "#BF0E1C"
+M2 = "#3497D6"
+M3 = "#7B3F98"

@@ -78,6 +78,6 @@
 {"name":"Başkentray","mode":"CommuterRail","elevation":"Surface","colour":"#00A49F","headway_min":15.0,"stops":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]},
 {"name":"Ankaray","mode":"Metro","elevation":"Underground","colour":"#056D2E","headway_min":5.0,"stops":[24,25,26,27,28,10,29,30,31,8,32]},
 {"name":"M1","mode":"Metro","elevation":"Underground","colour":"#BF0E1C","headway_min":5.0,"stops":[30,9,33,34,35,36,37,38,39,40,41,42]},
-{"name":"M2","mode":"Metro","elevation":"Underground","colour":"#BF0E1C","headway_min":5.0,"stops":[30,43,44,45,46,47,48,49,50,51,52,53]},
-{"name":"M3","mode":"Metro","elevation":"Underground","colour":"#BF0E1C","headway_min":5.0,"stops":[42,54,55,56,57,58,59,60,61,62,63,64]},
+{"name":"M2","mode":"Metro","elevation":"Underground","colour":"#3497D6","headway_min":5.0,"stops":[30,43,44,45,46,47,48,49,50,51,52,53]},
+{"name":"M3","mode":"Metro","elevation":"Underground","colour":"#7B3F98","headway_min":5.0,"stops":[42,54,55,56,57,58,59,60,61,62,63,64]},
 {"name":"M4","mode":"Metro","elevation":"Underground","colour":"#EDAF2E","headway_min":5.0,"stops":[30,65,10,34,66,67,68,69,70,71,72,73]}]}
