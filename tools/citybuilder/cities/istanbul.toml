@@ -27,7 +27,8 @@ points = [   # ad, lon, lat, kara mı
 required = ["M2", "Marmaray", "Metrobüs"]
 # Cevizli–Üsküdar: henüz açılmamış (ref'siz, renksiz) tramvay rotası
 # Metrobüs (Istanbul) bölümleri: 34G varyantı tüm hattı zaten kapsıyor; Uzunköprü: bölgesel tren
-# Coğrafya kuralları (GeographyRules, 50 m kara maskesi, duraklar arası düz kiriş) geçilemeyenler:
+# Coğrafya kuralları (GeographyRules, 50 m kara maskesi, duraklar arası düz kiriş) geçilemeyenler
+# (vapur su payı kuralı; yüzey hatlarının 800 m kısa köprü kuralı vapurları etkilemez):
 #   Ferry 3 Kadıköy↔Beşiktaş: düz kiriş Harem/Salacak karasından geçiyor (su payı %37 < %60)
 #   rel:326181 (adsız Haliç vapuru, Üsküdar–Kasımpaşa–Feshane): Haliç kıvrımı, su payı %38
 exclude_refs = ["Cevizli-Üsküdar", "Üsküdar-Cevizli", "Metrobüs (Istanbul) - eastern section",
@@ -46,12 +47,10 @@ merge = [["Şişli", "Mecidiyeköy"], ["Aksaray"], ["Edirnekapı"],   # Edirneka
 # halka hat: en kısa yol sıralaması halkayı yanlış yerden açar, OSM sırası korunur
 keep_order = ["T3"]
 
-[network.drop_stops]   # coğrafya kuralları: durak suda / yüzey hattı suyu geçiyor
-"M2" = ["Haliç"]                                            # Haliç Metro Köprüsü üstündeki istasyon (suda)
-"T1" = ["Kabataş", "Fındıklı - MSÜ", "Tophane", "Karaköy"]  # Galata Köprüsü: Surface tramvay suyu geçemez
-# T5: Haliç kıyısındaki kirişler koyları kesiyor, Eyüpsultan Teleferik durağı suda; en uzun geçerli parça
-# Alibeyköy Cep Otogarı – Eyüpsultan Devlet Hastanesi (6 durak)
-"T5" = ["Eyüpsultan Teleferik", "Feshane", "Ayvansaray", "Balat", "Fener", "Cibali", "Küçükpazar", "Eminönü"]
+[network.drop_stops]   # coğrafya kuralları: durak suda
+"M2" = ["Haliç"]                     # Haliç Metro Köprüsü üstündeki istasyon (StationInWater; köprü kuralı durağı kurtarmaz)
+# T5: Eyüpsultan Teleferik durağı 50 m kara maskesinde suda (StationInWater); Haliç kıyısı kirişleri kısa köprü (<= 800 m)
+"T5" = ["Eyüpsultan Teleferik"]
 
 [network.station_rename]   # birleşik istasyonun seçilen adı → görünen ad
 "Mecidiyeköy" = "Şişli-Mecidiyeköy"

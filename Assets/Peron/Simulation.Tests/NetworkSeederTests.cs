@@ -121,8 +121,8 @@ namespace Peron.Simulation.Tests
         [Test]
         public void Seeder_GeographyFailure_Reported()
         {
-            // x 2000–2500 arası su kanalı
-            var mask = Land(5000, 2000, (x, y) => x < 2000 || x >= 2500);
+            // x 2000–3500 arası su kanalı (1500 m: kısa köprü sınırı 800 m aşılır)
+            var mask = Land(5000, 2000, (x, y) => x < 2000 || x >= 3500);
             var data = new NetworkData(new[] { St(0, 500, 1000), St(1, 4500, 1000), St(2, 500, 1500) },
                 new[]
                 {

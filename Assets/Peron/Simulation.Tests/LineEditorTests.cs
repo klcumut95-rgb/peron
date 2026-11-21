@@ -22,14 +22,14 @@ namespace Peron.Simulation.Tests
 
         static TerrainMask ChannelMask()
         {
-            // 4 km kare, hücre 50 m, x 1900–2100 su
+            // 4 km kare, hücre 50 m, x 1500–2500 su (1 km: yüzey hattının kısa köprü sınırından uzun)
             int w = 80, h = 80;
             var bits = new byte[(w * h + 7) / 8];
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
                     double cx = (x + 0.5) * 50;
-                    if (cx < 1900 || cx >= 2100) { int i = y * w + x; bits[i >> 3] |= (byte)(1 << (i & 7)); }
+                    if (cx < 1500 || cx >= 2500) { int i = y * w + x; bits[i >> 3] |= (byte)(1 << (i & 7)); }
                 }
             return new TerrainMask(50, w, h, bits);
         }

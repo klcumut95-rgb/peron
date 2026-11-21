@@ -33,16 +33,6 @@ merge = [["Atasanayi", "Ata Sanayi"], ["Alaybey"], ["Mavişehir"],
 # Çiğli tramvayı halka hat: OSM sırası korunur
 keep_order = ["T3"]
 
-[network.drop_stops]
-# T2 (Konak tramvayı): kıyı yolu boyunca düz kirişler denize taşıyor (Güzelyalı–Göztepe 411 m, Karantina–Konak
-# 25–50 m); Surface tramvay suyu geçemez. En uzun geçerli parça Konak İskele – Halkapınar (9 durak)
-"T2" = ["Fahrettin Altay", "Üçkuyular", "Ahmed Adnan Saygun Sanat Merkezi", "Güzelyalı", "Göztepe", "Sadıkbey",
-        "Köprü", "Karantina", "Karataş"]
-
-[network.elevation]
-# Turan–Bayraklı kirişi körfez köşesinde ~790 m su geçiyor (gerçekte hat kıyıyı izler); Surface geçemez
-"İZBAN" = "Viaduct"
-
 [network.colour]
 M1 = "#D7282F"
 "İZBAN" = "#005399"
