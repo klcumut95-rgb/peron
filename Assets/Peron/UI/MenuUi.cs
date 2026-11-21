@@ -47,7 +47,7 @@ namespace Peron.UI
             Settings = new SettingsView(AddScreen(root, catalog.Settings), settings);
             Credits = new CreditsView(AddScreen(root, catalog.Credits), cities);
 
-            Main.CityChosen += Play;
+            WirePlay(Main, LoadGame);
             Main.SettingsRequested += () => { SettingsService.SyncFullscreenFromScreen(); Settings.Show(); };
             Main.CreditsRequested += () => Credits.Show();
             Main.QuitRequested += Application.Quit;
@@ -68,11 +68,20 @@ namespace Peron.UI
             return c;
         }
 
-        public void Play(string cityId)
+        public void Play(string cityId) => Launch(Main, cityId, LoadGame);
+
+        static void LoadGame() => SceneManager.LoadScene(Boot.GameSceneName);
+
+        /// <summary>Menüde şehir seçilince (Oyna) Launch çalışır; Start bunu kullanır.</summary>
+        public static void WirePlay(MainMenuView main, System.Action loadGame) =>
+            main.CityChosen += cityId => Launch(main, cityId, loadGame);
+
+        /// <summary>"Oyna": seçilen şehir ve menüde seçili mod LaunchRequest'e yazılır, ardından oyun sahnesi yüklenir.</summary>
+        public static void Launch(MainMenuView main, string cityId, System.Action loadGame)
         {
             LaunchRequest.CityId = cityId;
-            LaunchRequest.Mode = Main.Mode;
-            SceneManager.LoadScene(Boot.GameSceneName);
+            LaunchRequest.Mode = main.Mode;
+            loadGame();
         }
 
         void Update()

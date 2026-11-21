@@ -95,6 +95,35 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void MenuUi_Play_PassesChosenModeToLaunchRequest()
+        {
+            var root = Load("MainMenu");
+            var view = Keep(new MainMenuView(root, CityPackage.ListCities()));
+            string city = LaunchRequest.CityId;
+            var mode = LaunchRequest.Mode;
+            int loads = 0;
+            MenuUi.WirePlay(view, () => loads++);
+            try
+            {
+                view.Press("menu-mode-empty");
+                view.Press("city-izmir");
+                view.Press("menu-play");
+                Assert.AreEqual(1, loads);
+                Assert.AreEqual("izmir", LaunchRequest.CityId);
+                Assert.AreEqual(StartMode.Empty, LaunchRequest.Mode);
+                view.Press("menu-mode-today");
+                view.Press("menu-play");
+                Assert.AreEqual(2, loads);
+                Assert.AreEqual(StartMode.Today, LaunchRequest.Mode);
+            }
+            finally
+            {
+                LaunchRequest.CityId = city;
+                LaunchRequest.Mode = mode;
+            }
+        }
+
+        [Test]
         public void PauseMenu_RestoresSpeed()
         {
             var clock = new SimulationClock { Speed = 2 };
