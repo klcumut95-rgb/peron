@@ -36,7 +36,13 @@ exclude_refs = ["Cevizli-Üsküdar", "Üsküdar-Cevizli", "Metrobüs (Istanbul) 
 # vapur hatlarının adı uç iskelelerden üretilir (yeniden adlandırma yoksa)
 # birleştirme: sezginin kaçırdığı gerçek aktarmalar (ad grupları, <= 2 km)
 merge = [["Şişli", "Mecidiyeköy"], ["Aksaray"], ["Edirnekapı"],   # Edirnekapı: Metrobüs ↔ T4 (~450 m)
-         ["Heybeliada", "Heybeliada - Büyükada"]]           # 90 m arayla iki iskele
+         ["Heybeliada", "Heybeliada - Büyükada"],          # 90 m arayla iki iskele
+         ["Bakırköy", "Özgürlük Meydanı"],                 # Marmaray ↔ M3 (~220 m)
+         ["Bağcılar", "Bağcılar Meydan"],                  # T1 ↔ M1B (~440 m)
+         ["Yenibosna"],                                    # M1A/M9 ↔ Metrobüs (~460 m)
+         ["Ünalan", "Uzunçayır"],                          # M4 ↔ Metrobüs (~320 m)
+         ["Gayrettepe", "Zincirlikuyu"],                   # M2/M11 ↔ Metrobüs (~290 m)
+         ["Topkapı Ulubatlı", "Vatan"]]                    # M1 ↔ T4 (~220 m)
 # halka hat: en kısa yol sıralaması halkayı yanlış yerden açar, OSM sırası korunur
 keep_order = ["T3"]
 
@@ -50,6 +56,7 @@ keep_order = ["T3"]
 [network.station_rename]   # birleşik istasyonun seçilen adı → görünen ad
 "Mecidiyeköy" = "Şişli-Mecidiyeköy"
 "Şişhane" = "Şişhane-Tünel"
+"Özgürlük Meydanı" = "Bakırköy-Özgürlük Meydanı"
 
 [network.rename]
 B1 = "Marmaray"
