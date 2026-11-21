@@ -71,6 +71,30 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void MenuViews_ModeButtons_Select()
+        {
+            var root = Load("MainMenu");
+            var view = Keep(new MainMenuView(root, CityPackage.ListCities()));
+            var today = root.Q<Button>("menu-mode-today");
+            var empty = root.Q<Button>("menu-mode-empty");
+            Assert.AreEqual(StartMode.Today, view.Mode);              // varsayılan bugünkü ağ
+            Assert.IsTrue(today.ClassListContains("btn--active"));
+            Assert.IsFalse(empty.ClassListContains("btn--active"));
+            Assert.AreEqual("Bugünkü ağ", today.text);
+            Assert.AreEqual("Boş şehir", empty.text);
+            Assert.IsTrue(view.Press("menu-mode-empty"));
+            Assert.AreEqual(StartMode.Empty, view.Mode);
+            Assert.IsFalse(today.ClassListContains("btn--active"));
+            Assert.IsTrue(empty.ClassListContains("btn--active"));
+            Loc.SetLanguage("en");
+            Assert.AreEqual("Today's network", today.text);
+            Assert.AreEqual("Empty city", empty.text);
+            view.Press("menu-mode-today");
+            Assert.AreEqual(StartMode.Today, view.Mode);
+            Assert.IsTrue(today.ClassListContains("btn--active"));
+        }
+
+        [Test]
         public void PauseMenu_RestoresSpeed()
         {
             var clock = new SimulationClock { Speed = 2 };

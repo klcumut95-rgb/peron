@@ -62,6 +62,27 @@ namespace Peron.Game
             return report;
         }
 
+        /// <summary>Şehrin bugünkü ağını (network.json) 70 milyarla kurar ve bir yıl çalıştırır; yıl boyunca her gün
+        /// sonundaki en düşük bakiyeyi de döner.</summary>
+        public static (YearReport report, long minBalance) RunToday(string cityId)
+        {
+            var grid = CityPackage.LoadGrid(cityId);
+            var land = CityPackage.LoadWorld(cityId).Land;
+            var network = new TransitNetwork();
+            NetworkSeeder.Seed(network, CityPackage.LoadNetwork(cityId), land);
+            var treasury = new Treasury(Treasury.TodayStartingBalance);
+            var state = new SimulationState(grid, network, treasury);
+            YearReport report = null;
+            state.YearEnded += r => report = r;
+            long min = treasury.Balance;
+            for (int d = 0; d < SimulationState.DaysPerYear; d++)
+            {
+                state.AdvanceDay();
+                min = Math.Min(min, treasury.Balance);
+            }
+            return (report, min);
+        }
+
         /// <summary>En yoğun nüfuslu hücre ve ondan 3–6 km uzaktaki en yoğun ikinci hücrenin merkezleri.</summary>
         public static (Float2 a, Float2 b) PickStations(CityGrid grid)
         {

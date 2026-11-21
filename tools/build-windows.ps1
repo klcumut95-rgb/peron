@@ -11,7 +11,7 @@ $exe = Join-Path $root 'Builds/Windows/Peron.exe'
 if (-not (Test-Path $exe)) { Write-Output "BUILD FAILED: $exe yok"; exit 1 }
 $allOk = $true
 # Oynanış duman testleri grafik aygıtıyla çalışır (görüntü + kare süresi); simülasyon testleri -nographics.
-foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'), @('play', 'istanbul'), @('play', 'ankara'), @('play', 'izmir'), @('ui', 'tr'), @('ui', 'en'))) {
+foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'), @('play', 'istanbul'), @('play', 'ankara'), @('play', 'izmir'), @('play', 'istanbul', 'today'), @('play', 'ankara', 'today'), @('play', 'izmir', 'today'), @('ui', 'tr'), @('ui', 'en'))) {
     $name = if ($smoke.Count) { $smoke -join '-' } else { 'sabit' }
     $smokeLog = Join-Path $root "Logs/smoke-$name.log"
     if (Test-Path $smokeLog) { Remove-Item $smokeLog }
@@ -19,7 +19,7 @@ foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'), @('play', 'ist
         $shotDir = Join-Path $root 'Logs/shots'
         $argList = @('-batchmode', '-smoketest') + $smoke + @('-shotdir', "`"$shotDir`"", '-screen-width', '1920', '-screen-height', '1080', '-logFile', "`"$smokeLog`"")
     } elseif ($smoke.Count -and $smoke[0] -eq 'play') {
-        $shot = Join-Path $root "Logs/shots/play-$($smoke[1]).png"
+        $shot = Join-Path $root "Logs/shots/$name.png"
         $argList = @('-batchmode', '-smoketest') + $smoke + @('-shot', "`"$shot`"", '-logFile', "`"$smokeLog`"")
     } else {
         $argList = @('-batchmode', '-nographics', '-smoketest') + $smoke + @('-logFile', "`"$smokeLog`"")

@@ -61,6 +61,8 @@ menu.title,Peron,Peron,
 menu.tagline,Şehrin raylarını sen döşe,Lay the tracks of the city,
 menu.play,Oyna,Play,
 menu.choose_city,Şehir seç,Choose a city,
+menu.mode_today,Bugünkü ağ,Today's network,Başlangıç modu: gerçek bugünkü ağ (70 milyar)
+menu.mode_empty,Boş şehir,Empty city,Başlangıç modu: boş şehir (50 milyar)
 menu.settings,Ayarlar,Settings,
 menu.credits,Krediler,Credits,
 menu.quit,Çıkış,Quit,

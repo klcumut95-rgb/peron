@@ -71,6 +71,7 @@ namespace Peron.UI
         public void Play(string cityId)
         {
             LaunchRequest.CityId = cityId;
+            LaunchRequest.Mode = Main.Mode;
             SceneManager.LoadScene(Boot.GameSceneName);
         }
 

@@ -18,5 +18,21 @@ namespace Peron.Simulation.Tests
             Assert.GreaterOrEqual(r.Revenue - r.Expenses, -0.05 * r.Expenses,
                 $"gelir {r.Revenue}, gider {r.Expenses}");
         }
+
+        /// <summary>Bugünkü ağ, 70 milyarla: ilk yıl yolcu taşır ve bütçe hiç eksiye düşmez (zarar serbest).</summary>
+        [TestCase("istanbul")]
+        [TestCase("ankara")]
+        [TestCase("izmir")]
+        public void Economy_Today_FirstYearNeverNegative(string city)
+        {
+            var dir = Path.Combine(Application.dataPath, "StreamingAssets/Cities", city);
+            if (!File.Exists(Path.Combine(dir, "network.json")) || !File.Exists(Path.Combine(dir, "grid.bin")))
+                Assert.Ignore(city + " paketi yok");
+            var (r, minBalance) = SmokeTest.RunToday(city);
+            TestContext.WriteLine($"ECONOMY {city} gelir={r.Revenue} gider={r.Expenses} yolcu={r.AverageDailyRiders} " +
+                                  $"min={minBalance} son={r.EndBalance}");
+            Assert.Greater(r.AverageDailyRiders, 0);
+            Assert.GreaterOrEqual(minBalance, 0, $"gelir {r.Revenue}, gider {r.Expenses}");
+        }
     }
 }
