@@ -52,6 +52,7 @@ Kaçınılacaklar (çalışsa bile başarısızlık sayılır)
   `colorHex`), sayaçlar `nextStation`, `nextLine`.
 - Filo: depolar (`id`, `station`, `mode`, `level`, `inherited`), `nextDepot`, düz listeler: boşta (`depot`, `model`, `count`),
   hatta (`depot`, `model`, `line`, `count`), devralınan (`depot`, `model`, `count`).
+- Yıl sonu rapor geçmişi (son 10, rapor grafiği için) — Claude'un kararı.
 - Kaydedilmeyenler (yüklemede yeniden hesaplanır): `LastRiders` (talep), `Version`, görseller, kamera, saat hızı (yükleme
   duraklatılmış açılır), açık rapor/bildirim kuyrukları.
 
