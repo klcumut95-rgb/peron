@@ -28,6 +28,12 @@ namespace Peron.UI
         public DepotId? Shown => IsOpen && _model != null ? _model.Id : (DepotId?)null;
         public VisualElement[] PointerBlockers { get; }
 
+        /// <summary>Hat etiketi (LineLabel.For); atanmamışsa tür adı + Id+1.</summary>
+        public Func<LineId, string> LineLabelOf { get; set; }
+
+        string LabelOf(LineId id, TransitMode mode) =>
+            LineLabelOf != null ? LineLabelOf(id) : Loc.Get("line.title", Loc.Get(TextKeys.For(mode))) + " " + (id.Value + 1);
+
         public event Action<string, int> Buy;
         public event Action<string> Sell;
         public event Action<LineId, string, int> Assign;
@@ -205,7 +211,7 @@ namespace Peron.UI
             foreach (var row in m.Lines)
             {
                 var name = _lines.Q<Label>("depot-line-name-" + row.Line.Value);
-                if (name != null) name.text = Loc.Get("line.title", Loc.Get(TextKeys.For(m.Mode))) + " " + (row.Line.Value + 1);
+                if (name != null) name.text = LabelOf(row.Line, m.Mode);
                 foreach (var spec in m.Models.Select(x => x.Spec))
                 {
                     var t = _lines.Q<Label>($"depot-line-{row.Line.Value}-{spec.Id}-text");
@@ -214,7 +220,7 @@ namespace Peron.UI
                     t.text = Loc.Get(spec.NameKey) + " × " + Fmt.Count(on, lang);
                     var mv = _lines.Q<Button>($"depot-line-{row.Line.Value}-{spec.Id}-move");
                     if (mv != null && mv.userData is LineId to)
-                        mv.text = Loc.Get("depot.move", Loc.Get(TextKeys.For(m.Mode)) + " " + (to.Value + 1));
+                        mv.text = Loc.Get("depot.move", LabelOf(to, m.Mode));
                 }
             }
             var none = _lines.Q<Label>("depot-no-lines");

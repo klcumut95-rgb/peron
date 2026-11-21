@@ -71,7 +71,7 @@ namespace Peron.UI
             depot.style.position = Position.Absolute;
             depot.style.left = 0; depot.style.top = 0; depot.style.right = 0; depot.style.bottom = 0;
             _doc.rootVisualElement.Add(depot);
-            Depot = new DepotPanelView(depot);
+            Depot = new DepotPanelView(depot) { LineLabelOf = id => LineLabel.For(_session.Network.GetLine(id), _session.Network) };
             Depot.Buy += (model, count) => OnFleet((f, d) => f.Buy(d, model, count, _session.Treasury),
                 TextKeys.VehicleBought, Loc.Get(VehicleCatalog.Get(model).NameKey) + " × " + count);
             Depot.Sell += model => OnFleet((f, d) => f.Sell(d, model, 1, _session.Treasury),

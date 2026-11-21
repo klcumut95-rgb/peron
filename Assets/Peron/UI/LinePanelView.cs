@@ -218,13 +218,13 @@ namespace Peron.UI
             for (int i = 0; i < _chips.Count && i < _list.childCount; i++)
             {
                 var label = _list[i].Q<Label>("chip-label");
-                if (label != null) label.text = _chips[i].Label ?? Loc.Get(TextKeys.For(_chips[i].Mode)) + " " + (_chips[i].Id.Value + 1);
+                if (label != null) label.text = !string.IsNullOrEmpty(_chips[i].Label) ? _chips[i].Label : Loc.Get(TextKeys.For(_chips[i].Mode)) + " " + (_chips[i].Id.Value + 1);
             }
 
             if (!_model.HasValue) return;
             var m = _model.Value;
             string lang = Loc.Language;
-            _title.text = m.Name ?? Loc.Get("line.title", Loc.Get(TextKeys.For(m.Mode)));
+            _title.text = !string.IsNullOrEmpty(m.Name) ? m.Name : Loc.Get("line.title", Loc.Get(TextKeys.For(m.Mode)));
             _kind.text = Loc.Get(TextKeys.For(m.Elevation)) + (m.IsLoop ? " · " + Loc.Get("line.loop") : "");
             _length.text = Loc.Get("line.km", Fmt.Decimal(m.LengthKm, lang));
             _stops.text = Fmt.Count(m.StopCount, lang);

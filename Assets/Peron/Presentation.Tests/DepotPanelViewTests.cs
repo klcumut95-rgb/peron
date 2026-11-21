@@ -43,6 +43,21 @@ namespace Peron.Presentation.Tests
         string Text(string name) => _root.Q<TextElement>(name).text;
 
         [Test]
+        public void DepotPanelView_LineRowsAndMoveButton_UseLineLabels()
+        {
+            var stops = _net.GetLine(_line).Stops;
+            _net.SetLineIdentity(_line, "M1", "#00A650");
+            var player = _net.AddLine(TransitMode.Metro, Elevation.Underground, stops, 2);
+            _net.Fleet.Assign(_depot, player, "metro.poyraz", 1);
+            _view.LineLabelOf = id => LineLabel.For(_net.GetLine(id), _net);
+            _view.Show(Model());
+            Assert.AreEqual("M1", Text("depot-line-name-" + _line.Value));
+            Assert.AreEqual(Loc.Get(TextKeys.For(TransitMode.Metro)) + " 1", Text("depot-line-name-" + player.Value));
+            StringAssert.Contains("M1", Text($"depot-line-{player.Value}-metro.poyraz-move"));
+            StringAssert.Contains(Loc.Get(TextKeys.For(TransitMode.Metro)) + " 1", Text($"depot-line-{_line.Value}-metro.poyraz-move"));
+        }
+
+        [Test]
         public void DepotPanelView_ShowsCountsAndModels_TrEn()
         {
             _view.Show(Model());
