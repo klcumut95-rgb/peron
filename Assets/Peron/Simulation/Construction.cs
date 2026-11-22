@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Peron.Simulation
@@ -18,7 +19,44 @@ namespace Peron.Simulation
             }
             id = n.AddLine(mode, e, stops, targetHeadway);
             n.GetLine(id).PaidCost = cost;
+            n.GetLine(id).TotalCost = cost;
             return true;
+        }
+
+        /// <summary>İnşaat süresi (gün): vapur 30; diğerleri max(30, ceil(km × gün/km)), yer altı 8, viyadük 5, yüzey 3.</summary>
+        public static int BuildDays(TransitMode mode, Elevation e, double lengthMeters)
+        {
+            if (mode == TransitMode.Ferry) return MinBuildDays;
+            double perKm = e == Elevation.Underground ? 8 : e == Elevation.Viaduct ? 5 : 3;
+            return Math.Max(MinBuildDays, (int)Math.Ceiling(lengthMeters / 1000.0 * perKm - 1e-9));
+        }
+
+        public const int MinBuildDays = 30;
+
+        /// <summary>Meclisten geçen projeyi para çekmeden inşaattaki hat olarak ekler (doğrular; geçersizse
+        /// ArgumentException). Toplam maliyeti döndürür; taksitler SimulationState.AdvanceDay'de ödenir.</summary>
+        public static long StartProject(TransitNetwork n, TransitMode mode, Elevation e, IReadOnlyList<StationId> stops,
+            double targetHeadway, string projectName, out LineId id)
+        {
+            double length = n.ValidateLine(mode, e, stops, targetHeadway);
+            long cost = CostCalculator.LineCost(mode, e, length, stops.Count);
+            id = n.AddLine(mode, e, stops, targetHeadway);
+            var l = n.GetLine(id);
+            l.Status = LineStatus.Construction;
+            l.TotalCost = cost;
+            l.PaidCost = 0;
+            l.BuildDaysTotal = BuildDays(mode, e, length);
+            l.BuildDaysDone = 0;
+            l.ProjectName = projectName;
+            return cost;
+        }
+
+        /// <summary>Bugünkü taksit: toplam / gün; son gün kalanın tamamı (toplam tam tutar).</summary>
+        public static long DailyInstalment(Line l)
+        {
+            if (l.Status != LineStatus.Construction || l.BuildDaysTotal <= 0) return 0;
+            if (l.BuildDaysDone >= l.BuildDaysTotal - 1) return l.TotalCost - l.PaidCost;
+            return l.TotalCost / l.BuildDaysTotal;
         }
 
         /// <summary>Hat kaldırılınca bütçeye dönen pay (yüzde).</summary>

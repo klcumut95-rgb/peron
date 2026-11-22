@@ -23,6 +23,31 @@ namespace Peron.Simulation
         public IReadOnlyCollection<Station> Stations => _stations.Values;
         public IReadOnlyCollection<Line> Lines => _lines.Values;
 
+        /// <summary>Yolcu taşıyan (inşaatta olmayan) hatlar, kimlik sırasıyla.</summary>
+        public IEnumerable<Line> OpenLines => _lines.Values.Where(l => l.Status == LineStatus.Open).OrderBy(l => l.Id.Value);
+
+        /// <summary>Durak hizmette mi: açık bir hattın durağıysa ya da hiçbir hatta değilse (eski davranış) true;
+        /// yalnız inşaattaki hatlarda olan durak false.</summary>
+        public bool IsServed(StationId station)
+        {
+            bool any = false;
+            foreach (var l in _lines.Values)
+            {
+                if (!l.Stops.Contains(station)) continue;
+                if (l.Status == LineStatus.Open) return true;
+                any = true;
+            }
+            return !any;
+        }
+
+        /// <summary>İnşaatı biten hattı açar.</summary>
+        internal void OpenLine(LineId id)
+        {
+            var l = GetLine(id);
+            l.Status = LineStatus.Open;
+            Version++;
+        }
+
         /// <summary>Her değişiklikte artar; önbellekler bununla eskiyip eskimediğini anlar.</summary>
         public int Version { get; private set; }
 
