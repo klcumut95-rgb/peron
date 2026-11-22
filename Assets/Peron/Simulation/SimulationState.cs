@@ -22,6 +22,12 @@ namespace Peron.Simulation
         public RiderReport LastRiders { get; private set; } = RiderReport.Empty;
 
         public event Action<YearReport> YearEnded;
+
+        /// <summary>Kariyer durumu (halk desteği, sayaçlar); serbest oyunda null.</summary>
+        public CareerState Career { get; set; }
+
+        /// <summary>Son kapanan yılın raporu (desteğin kâr/zarar etkeni); ilk yıl null.</summary>
+        public YearReport LastYear { get; internal set; }
         /// <summary>İnşaatı biten hat açıldı (son taksitin ödendiği gün).</summary>
         public event Action<LineId> LineOpened;
 
@@ -77,6 +83,7 @@ namespace Peron.Simulation
             {
                 _network.OpenLine(id);
                 _dirty = true;
+                Career?.OnLineOpened();
                 LineOpened?.Invoke(id);
             }
         }
@@ -93,11 +100,14 @@ namespace Peron.Simulation
             _yearExpenses += expenses;
             _yearRiders += LastRiders.TotalDailyRiders;
             PayInstalments();
+            Career?.AdvanceDay(_grid, _network, LastRiders, LastYear);
             Day++;
 
             if (Day < DaysPerYear) return;
             var report = new YearReport(Year, _yearRevenue, _yearExpenses,
-                (long)Math.Round((double)_yearRiders / DaysPerYear), _treasury.Balance, _yearInvestment);
+                (long)Math.Round((double)_yearRiders / DaysPerYear), _treasury.Balance, _yearInvestment,
+                Career?.CloseYear());
+            LastYear = report;
             Day = 0;
             Year++;
             _yearRevenue = _yearExpenses = _yearRiders = _yearInvestment = 0;
