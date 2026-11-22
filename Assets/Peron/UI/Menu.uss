@@ -15,6 +15,8 @@
 .menu-column { width: 460px; }
 .city-list { flex-direction: row; flex-wrap: wrap; margin: 8px 0 24px 0; }
 .city { min-width: 140px; min-height: 56px; font-size: 20px; margin-right: 8px; }
+.mode-list { flex-direction: row; margin: -12px 0 24px 0; }
+.mode { flex-grow: 1; min-height: 46px; font-size: 18px; margin-right: 8px; }
 .menu-play { min-height: 64px; font-size: 26px; margin-bottom: 18px; }
 .menu-btn { min-height: 46px; font-size: 18px; -unity-text-align: middle-left; padding-left: 18px; }
 

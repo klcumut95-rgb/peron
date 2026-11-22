@@ -71,6 +71,59 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void MenuViews_ModeButtons_Select()
+        {
+            var root = Load("MainMenu");
+            var view = Keep(new MainMenuView(root, CityPackage.ListCities()));
+            var today = root.Q<Button>("menu-mode-today");
+            var empty = root.Q<Button>("menu-mode-empty");
+            Assert.AreEqual(StartMode.Today, view.Mode);              // varsayılan bugünkü ağ
+            Assert.IsTrue(today.ClassListContains("btn--active"));
+            Assert.IsFalse(empty.ClassListContains("btn--active"));
+            Assert.AreEqual("Bugünkü ağ", today.text);
+            Assert.AreEqual("Boş şehir", empty.text);
+            Assert.IsTrue(view.Press("menu-mode-empty"));
+            Assert.AreEqual(StartMode.Empty, view.Mode);
+            Assert.IsFalse(today.ClassListContains("btn--active"));
+            Assert.IsTrue(empty.ClassListContains("btn--active"));
+            Loc.SetLanguage("en");
+            Assert.AreEqual("Today's network", today.text);
+            Assert.AreEqual("Empty city", empty.text);
+            view.Press("menu-mode-today");
+            Assert.AreEqual(StartMode.Today, view.Mode);
+            Assert.IsTrue(today.ClassListContains("btn--active"));
+        }
+
+        [Test]
+        public void MenuUi_Play_PassesChosenModeToLaunchRequest()
+        {
+            var root = Load("MainMenu");
+            var view = Keep(new MainMenuView(root, CityPackage.ListCities()));
+            string city = LaunchRequest.CityId;
+            var mode = LaunchRequest.Mode;
+            int loads = 0;
+            MenuUi.WirePlay(view, () => loads++);
+            try
+            {
+                view.Press("menu-mode-empty");
+                view.Press("city-izmir");
+                view.Press("menu-play");
+                Assert.AreEqual(1, loads);
+                Assert.AreEqual("izmir", LaunchRequest.CityId);
+                Assert.AreEqual(StartMode.Empty, LaunchRequest.Mode);
+                view.Press("menu-mode-today");
+                view.Press("menu-play");
+                Assert.AreEqual(2, loads);
+                Assert.AreEqual(StartMode.Today, LaunchRequest.Mode);
+            }
+            finally
+            {
+                LaunchRequest.CityId = city;
+                LaunchRequest.Mode = mode;
+            }
+        }
+
+        [Test]
         public void PauseMenu_RestoresSpeed()
         {
             var clock = new SimulationClock { Speed = 2 };

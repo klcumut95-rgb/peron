@@ -28,6 +28,27 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void Session_Today_LoadsNetworkAndBudget()
+        {
+            var s = _session = GameSession.Create("istanbul", StartMode.Today);
+            Assert.Greater(s.Network.Lines.Count, 0);
+            Assert.AreEqual(Treasury.TodayStartingBalance, s.Treasury.Balance);
+            Assert.AreEqual(StartMode.Today, s.Mode);
+            s.SyncVisuals();
+            Assert.AreEqual(s.Network.Lines.Count, s.GetComponentsInChildren<LineVisual>().Length);
+        }
+
+        [Test]
+        public void Session_Empty_Unchanged()
+        {
+            var s = _session = GameSession.Create("istanbul", StartMode.Empty);
+            Assert.AreEqual(0, s.Network.Lines.Count);
+            Assert.AreEqual(0, s.Network.Stations.Count);
+            Assert.AreEqual(0, s.Network.Fleet.Depots.Count);
+            Assert.AreEqual(Treasury.DefaultStartingBalance, s.Treasury.Balance);
+        }
+
+        [Test]
         public void Create_LoadsCityAndWorld()
         {
             var s = Istanbul();

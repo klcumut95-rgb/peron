@@ -69,6 +69,8 @@ namespace Peron.UI
         readonly Dictionary<string, Button> _cityButtons = new Dictionary<string, Button>();
 
         public string Selected { get; private set; }
+        /// <summary>Başlangıç modu; varsayılan bugünkü ağ.</summary>
+        public StartMode Mode { get; private set; } = StartMode.Today;
         public event Action<string> CityChosen;
         public event Action SettingsRequested, CreditsRequested, QuitRequested;
 
@@ -87,6 +89,8 @@ namespace Peron.UI
                 _cityButtons[c.Id] = b;
             }
             Selected = _cities.Any(c => c.Id == "istanbul") ? "istanbul" : _cities.FirstOrDefault()?.Id;
+            Bind(Q<Button>("menu-mode-today"), () => SelectMode(StartMode.Today));
+            Bind(Q<Button>("menu-mode-empty"), () => SelectMode(StartMode.Empty));
             Bind(Q<Button>("menu-play"), () => { if (Selected != null) CityChosen?.Invoke(Selected); });
             Bind(Q<Button>("menu-settings"), () => SettingsRequested?.Invoke());
             Bind(Q<Button>("menu-credits"), () => CreditsRequested?.Invoke());
@@ -101,9 +105,21 @@ namespace Peron.UI
             Refresh();
         }
 
+        public void SelectMode(StartMode mode)
+        {
+            Mode = mode;
+            Refresh();
+        }
+
         protected override void Refresh()
         {
             Q<Label>("menu-title").text = Loc.Get("menu.title");
+            var today = Q<Button>("menu-mode-today");
+            var empty = Q<Button>("menu-mode-empty");
+            today.text = Loc.Get("menu.mode_today");
+            empty.text = Loc.Get("menu.mode_empty");
+            today.EnableInClassList("btn--active", Mode == StartMode.Today);
+            empty.EnableInClassList("btn--active", Mode == StartMode.Empty);
             Q<Label>("menu-tagline").text = Loc.Get("menu.tagline");
             Q<Label>("menu-choose-city").text = Loc.Get("menu.choose_city");
             Q<Label>("attribution").text = Loc.Get("attrib.osm");

@@ -98,6 +98,14 @@ namespace Peron.Simulation
             Version++;
         }
 
+        /// <summary>Hattın adını ve rengini yazar (null = oyuncu hattı / palet rengi).</summary>
+        public void SetLineIdentity(LineId id, string name, string colorHex)
+        {
+            var line = GetLine(id);
+            line.Name = name; line.ColorHex = colorHex;
+            Version++;
+        }
+
         /// <summary>Hedef sefer aralığını yazar; gerçekleşen aralık filo yetmezse bundan uzun olur.</summary>
         public void SetHeadway(LineId id, double minutes)
         {

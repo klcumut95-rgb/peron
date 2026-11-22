@@ -30,6 +30,7 @@ namespace Peron.Presentation
         float _heatmapAlpha;
 
         public string CityId { get; private set; }
+        public StartMode Mode { get; private set; }
         public CityGrid Grid => _grid;
         public TransitNetwork Network { get; private set; }
         public Treasury Treasury { get; private set; }
@@ -46,17 +47,21 @@ namespace Peron.Presentation
         /// <summary>Yıl sonu raporları: açıkken oyun duraklar.</summary>
         public ReportQueue Reports { get; private set; }
 
-        public static GameSession Create(string cityId)
+        /// <summary>Today: bugünkü ağ bedava kurulur (NetworkSeeder), bütçe 70 milyar; kurulamayan hatlar
+        /// Debug.LogError ile yazılır, oyun sürer. Empty: boş ağ, 50 milyar.</summary>
+        public static GameSession Create(string cityId, StartMode mode = StartMode.Empty)
         {
             var go = new GameObject("GameSession");
             var s = go.AddComponent<GameSession>();
             s.CityId = cityId;
+            s.Mode = mode;
             s._grid = CityPackage.LoadGrid(cityId);
             s.World = CityPackage.LoadWorld(cityId);
             s.CityBounds = new Rect(0, 0, (float)(s._grid.Width * s._grid.CellSize), (float)(s._grid.Height * s._grid.CellSize));
 
             s.Network = new TransitNetwork();
-            s.Treasury = new Treasury(Treasury.DefaultStartingBalance);
+            if (mode == StartMode.Today) SeedToday(s.Network, cityId, s.World.Land);
+            s.Treasury = new Treasury(mode == StartMode.Today ? Treasury.TodayStartingBalance : Treasury.DefaultStartingBalance);
             s.State = new SimulationState(s._grid, s.Network, s.Treasury);
             s.Clock = new SimulationClock();
             s.Reports = new ReportQueue(s.Clock);
@@ -84,6 +89,19 @@ namespace Peron.Presentation
             draft.AddComponent<DraftVisual>().Init(s.Editor, s.Treasury);
             s.BuildHeatmapPlane();
             return s;
+        }
+
+        static void SeedToday(TransitNetwork network, string cityId, TerrainMask land)
+        {
+            NetworkData data;
+            try { data = CityPackage.LoadNetwork(cityId); }
+            catch (System.IO.FileNotFoundException e)
+            {
+                Debug.LogError("Today mode: " + e.Message + " (starting with an empty network)");
+                return;
+            }
+            var report = NetworkSeeder.Seed(network, data, land);
+            foreach (var f in report.Failures) Debug.LogError("Today mode: line not seeded: " + f);
         }
 
         void Update()
@@ -130,7 +148,7 @@ namespace Peron.Presentation
                 var go = new GameObject("line_" + line.Id.Value);
                 go.transform.SetParent(_visualRoot, false);
                 var v = go.AddComponent<LineVisual>();
-                v.Init(line, line.Stops.Select(id => Network.GetStation(id).Position).ToList(), Palette.LineColor(line.Id.Value));
+                v.Init(line, line.Stops.Select(id => Network.GetStation(id).Position).ToList(), Palette.ColorOf(line));
                 _lineVisuals[line.Id.Value] = v;
                 _vehicles.Register(v, line, Network.Fleet.Service(line.Id));
             }
@@ -160,7 +178,7 @@ namespace Peron.Presentation
                 foreach (var sid in line.Stops.Distinct())
                 {
                     used.TryGetValue(sid.Value, out var u);
-                    used[sid.Value] = (Mathf.Max(u.y, y), u.lines == 0 ? Palette.LineColor(line.Id.Value) : u.color, u.lines + 1);
+                    used[sid.Value] = (Mathf.Max(u.y, y), u.lines == 0 ? Palette.ColorOf(line) : u.color, u.lines + 1);
                 }
             }
             // Yalnız deposu olan durak da görünür (hat çizerken üzerine yapışılabilsin).

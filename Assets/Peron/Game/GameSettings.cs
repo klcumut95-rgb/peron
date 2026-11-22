@@ -87,9 +87,24 @@ namespace Peron.Game
         }
     }
 
-    /// <summary>Menüden Game sahnesine geçerken seçilen şehir ("-city" argümanı önceliklidir).</summary>
+    /// <summary>Başlangıç modu: bugünkü gerçek ağ (70 milyar) ya da boş şehir (50 milyar).</summary>
+    public enum StartMode { Empty, Today }
+
+    /// <summary>Menüden Game sahnesine geçerken seçilen şehir ve mod ("-city" / "-mode" argümanları önceliklidir).</summary>
     public static class LaunchRequest
     {
         public static string CityId;
+        public static StartMode Mode = StartMode.Today;
+
+        /// <summary>"today" / "empty" → mod; başka her şey null.</summary>
+        public static StartMode? ParseMode(string s)
+        {
+            switch (s)
+            {
+                case "today": return StartMode.Today;
+                case "empty": return StartMode.Empty;
+                default: return null;
+            }
+        }
     }
 }

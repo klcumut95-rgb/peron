@@ -74,3 +74,23 @@ def test_geometry_coordinates_rounded(tmp_path):
     assert d["roads"][0] == {"class": "primary", "points": [[0.1, 0.5], [10.0, 10.0]]}
     xs = [pt[0] for pt in d["land"][0][0]]
     assert 100.0 in xs
+
+
+def test_write_network_roundtrip(tmp_path):
+    from citybuilder.package import write_network
+    net = {"version": 1,
+           "stations": [{"id": 0, "name": "Yenikapı", "x": 12345.64, "y": 7890.11},
+                        {"id": 1, "name": "Üsküdar", "x": 1.0, "y": 2.0}],
+           "lines": [{"name": "M2", "mode": "Metro", "elevation": "Underground", "colour": "#00A650",
+                      "headway_min": 5.0, "stops": [0, 1]}]}
+    write_network(tmp_path / "network.json", net)
+    raw = (tmp_path / "network.json").read_bytes()
+    assert "Üsküdar".encode("utf-8") in raw and b"\\u" not in raw and b"\r\n" not in raw
+    d = json.loads(raw)
+    assert d["version"] == 1
+    assert set(d["stations"][0]) == {"id", "name", "x", "y"}
+    assert d["stations"][0]["name"] == "Yenikapı" and d["stations"][0]["x"] == 12345.6
+    ln = d["lines"][0]
+    assert set(ln) == {"name", "mode", "elevation", "colour", "headway_min", "stops"}
+    assert ln["mode"] == "Metro" and ln["elevation"] == "Underground" and ln["headway_min"] == 5.0
+    assert ln["stops"] == [0, 1]

@@ -71,7 +71,7 @@ namespace Peron.UI
             depot.style.position = Position.Absolute;
             depot.style.left = 0; depot.style.top = 0; depot.style.right = 0; depot.style.bottom = 0;
             _doc.rootVisualElement.Add(depot);
-            Depot = new DepotPanelView(depot);
+            Depot = new DepotPanelView(depot) { LineLabelOf = id => LineLabel.For(_session.Network.GetLine(id), _session.Network) };
             Depot.Buy += (model, count) => OnFleet((f, d) => f.Buy(d, model, count, _session.Treasury),
                 TextKeys.VehicleBought, Loc.Get(VehicleCatalog.Get(model).NameKey) + " × " + count);
             Depot.Sell += model => OnFleet((f, d) => f.Sell(d, model, 1, _session.Treasury),
@@ -141,7 +141,7 @@ namespace Peron.UI
             {
                 _listedVersion = net.Version;
                 Lines.RenderList(net.Lines.OrderBy(l => l.Id.Value)
-                    .Select(l => new LineChip(l.Id, l.Mode, Palette.LineColor(l.Id.Value))).ToList());
+                    .Select(l => new LineChip(l.Id, l.Mode, Palette.ColorOf(l), LineLabel.For(l, _session.Network))).ToList());
                 if (Lines.Shown is LineId shown)
                 {
                     if (net.Lines.Any(l => l.Id == shown)) ShowLine(shown);
@@ -236,7 +236,7 @@ namespace Peron.UI
                 bool limited = s.Running && s.HeadwayMinutes > l.TargetHeadwayMinutes + 1e-9;
                 if (!limited) { _limitedWarned.Remove(l.Id.Value); continue; }
                 if (!_limitedWarned.Add(l.Id.Value)) continue;
-                _session.Notify(TextKeys.HeadwayLimited, Loc.Get(TextKeys.For(l.Mode)) + " " + (l.Id.Value + 1),
+                _session.Notify(TextKeys.HeadwayLimited, LineLabel.For(l, _session.Network),
                     Loc.Get("line.minutes", Fmt.Count((long)System.Math.Round(s.HeadwayMinutes), Loc.Language)));
             }
             _limitedWarned.RemoveWhere(id => !live.Contains(id));
@@ -245,7 +245,7 @@ namespace Peron.UI
         public void ShowLine(LineId id)
         {
             var line = _session.Network.GetLine(id);
-            Lines.Show(LinePanelModel.From(line, _session.Network), Palette.LineColor(id.Value));
+            Lines.Show(LinePanelModel.From(line, _session.Network), Palette.ColorOf(line));
         }
 
         void StepHeadway(int direction)

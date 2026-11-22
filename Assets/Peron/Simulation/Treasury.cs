@@ -6,6 +6,8 @@ namespace Peron.Simulation
     public sealed class Treasury
     {
         public const long DefaultStartingBalance = 50_000_000_000;
+        /// <summary>Bugünkü ağ modunda başlangıç bütçesi (devralınan ağ bedava).</summary>
+        public const long TodayStartingBalance = 70_000_000_000;
 
         public long Balance { get; private set; }
 

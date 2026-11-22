@@ -183,5 +183,11 @@ namespace Peron.Simulation.Tests
         {
             Assert.AreEqual(50_000_000_000L, Treasury.DefaultStartingBalance);
         }
+
+        [Test]
+        public void StartingBalance_Today_SeventyBillion()
+        {
+            Assert.AreEqual(70_000_000_000L, Treasury.TodayStartingBalance);
+        }
     }
 }

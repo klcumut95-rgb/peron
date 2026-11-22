@@ -19,3 +19,25 @@ points = [
   ["Ulus", 32.855, 39.941, true],
   ["Etimesgut", 32.68, 39.95, true],
 ]
+
+[network]   # düzeltme listeleri: anahtar ref, ref'siz rotalarda ilişki adı
+required = ["M1", "Ankaray"]
+# Millet Bahçesi içindeki nostaljik gezi tramvayı: şehir içi ulaşım değil
+# YHT: service etiketi yok, adla dışlanır
+exclude_refs = ["Başkent Millet Bahçesi Nostaljik Tramvay", "Konya - Ankara Yüksek Hızlı Tren hattı"]
+# birleştirme: Başkentray Ankara Gar ↔ M4 Gar ↔ Ankaray Maltepe (yürüme bağlantısı)
+merge = [["Ankara", "Gar", "Maltepe"]]
+
+[network.station_rename]   # birleşik istasyonun seçilen adı → görünen ad
+Maltepe = "Maltepe-Ankara Gar"
+
+[network.rename]
+A = "Ankaray"
+B1 = "Başkentray"
+
+[network.colour]
+# OSM'de M1/M2/M3 rotalarının hepsi #BF0E1C; resmi ayrı renkler doğrulanamadı (Wikipedia modülü üçüne de
+# #3497D6 veriyor). Haritada ayrışsınlar diye: M1 OSM kırmızısı, M2 Wikipedia mavisi, M3 mor (seçim).
+M1 = "#BF0E1C"
+M2 = "#3497D6"
+M3 = "#7B3F98"

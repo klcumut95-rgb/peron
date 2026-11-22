@@ -13,16 +13,22 @@ namespace Peron.UI
         public LineId Id { get; }
         public TransitMode Mode { get; }
         public Color Color { get; }
-        public LineChip(LineId id, TransitMode mode, Color color) { Id = id; Mode = mode; Color = color; }
+        /// <summary>Çip etiketi (LineLabel.For); null ise tür adı + Id+1.</summary>
+        public string Label { get; }
+        public LineChip(LineId id, TransitMode mode, Color color, string label = null) { Id = id; Mode = mode; Color = color; Label = label; }
     }
 
     /// <summary>
-    /// Sol üstte hat listesi (renkli çipler), sağda kayarak açılan hat paneli: uzunluk, durak, araç, sefer sıklığı −/+,
+    /// Sol üstte hat listesi (renkli çipler; CollapsedChipCount'tan çoksa ilk çipler + "+N hat" düğmesiyle daraltılmış,
+    /// bugünkü ağın ~35 çipi haritanın batısını kapatmasın), sağda kayarak açılan hat paneli: uzunluk, durak, araç, sefer sıklığı −/+,
     /// iki tıklamalı silme (ikinci tıklama 3 sn içinde gelmeli).
     /// </summary>
     public sealed class LinePanelView : IDisposable
     {
         public const double DeleteConfirmSeconds = 3.0;
+        /// <summary>Daraltılmış listede görünen en çok çip; açık hattın çipi bunun dışında kalsa da görünür.</summary>
+        public const int CollapsedChipCount = 8;
+        public const string MoreButtonName = "line-list-more";
 
         readonly VisualElement _root, _panel, _list, _color, _depots;
         readonly Label _title, _kind, _length, _stops, _vehicles, _headway, _lengthLabel, _stopsLabel, _vehiclesLabel, _headwayLabel,
@@ -33,6 +39,10 @@ namespace Peron.UI
 
         LinePanelModel? _model;
         double _armedAt = double.NegativeInfinity;
+        Button _more;
+
+        /// <summary>Hat listesi tümüyle açık mı (çip sayısı CollapsedChipCount'u aşmıyorsa önemsiz).</summary>
+        public bool ListExpanded { get; private set; }
 
         public Func<double> Clock { get; set; } = () => Time.unscaledTimeAsDouble;
         public bool IsOpen { get; private set; }
@@ -118,6 +128,7 @@ namespace Peron.UI
             IsOpen = true;
             _panel.RemoveFromClassList("line-panel--hidden");
             RebuildDepotButtons(m);
+            ApplyCollapse();
             Refresh();
         }
 
@@ -159,6 +170,7 @@ namespace Peron.UI
             IsOpen = false;
             _armedAt = double.NegativeInfinity;
             _panel.AddToClassList("line-panel--hidden");
+            ApplyCollapse();
             Refresh();
         }
 
@@ -196,8 +208,39 @@ namespace Peron.UI
                 Bind(b, () => LineSelected?.Invoke(id));
                 _list.Add(b);
             }
+            _more = null;
+            if (chips.Count > CollapsedChipCount)
+            {
+                _more = new Button { name = MoreButtonName };
+                _more.AddToClassList("btn");
+                _more.AddToClassList("line-chip");
+                _more.AddToClassList("line-list-more");
+                Bind(_more, () => { ListExpanded = !ListExpanded; ApplyCollapse(); Refresh(); });
+                _list.Add(_more);
+            }
             _root.Query<Button>().ForEach(b => b.focusable = false);   // Enter odaktaki düğmeyi yeniden tetiklemesin
+            ApplyCollapse();
             Refresh();
+        }
+
+        /// <summary>Daraltılmışken ilk CollapsedChipCount çip ve açık hattın çipi görünür, gerisi gizlenir.</summary>
+        void ApplyCollapse()
+        {
+            var shown = Shown;
+            for (int i = 0; i < _chips.Count && i < _list.childCount; i++)
+            {
+                bool visible = _more == null || ListExpanded || i < CollapsedChipCount ||
+                               (shown.HasValue && _chips[i].Id == shown.Value);
+                _list[i].style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
+        int HiddenChipCount()
+        {
+            int hidden = 0;
+            for (int i = 0; i < _chips.Count && i < _list.childCount; i++)
+                if (_list[i].style.display == DisplayStyle.None) hidden++;
+            return hidden;
         }
 
         void Refresh()
@@ -216,13 +259,15 @@ namespace Peron.UI
             for (int i = 0; i < _chips.Count && i < _list.childCount; i++)
             {
                 var label = _list[i].Q<Label>("chip-label");
-                if (label != null) label.text = Loc.Get(TextKeys.For(_chips[i].Mode)) + " " + (_chips[i].Id.Value + 1);
+                if (label != null) label.text = !string.IsNullOrEmpty(_chips[i].Label) ? _chips[i].Label : Loc.Get(TextKeys.For(_chips[i].Mode)) + " " + (_chips[i].Id.Value + 1);
             }
+            if (_more != null)
+                _more.text = ListExpanded ? Loc.Get("line.list_less") : Loc.Get("line.list_more", Fmt.Count(HiddenChipCount(), Loc.Language));
 
             if (!_model.HasValue) return;
             var m = _model.Value;
             string lang = Loc.Language;
-            _title.text = Loc.Get("line.title", Loc.Get(TextKeys.For(m.Mode)));
+            _title.text = !string.IsNullOrEmpty(m.Name) ? m.Name : Loc.Get("line.title", Loc.Get(TextKeys.For(m.Mode)));
             _kind.text = Loc.Get(TextKeys.For(m.Elevation)) + (m.IsLoop ? " · " + Loc.Get("line.loop") : "");
             _length.text = Loc.Get("line.km", Fmt.Decimal(m.LengthKm, lang));
             _stops.text = Fmt.Count(m.StopCount, lang);
@@ -263,7 +308,8 @@ namespace Peron.UI
             if (panel == null) return false;
             var p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y));
             if (IsOpen && _panel.worldBound.Contains(p)) return true;
-            foreach (var chip in _list.Children()) if (chip.worldBound.Contains(p)) return true;
+            foreach (var chip in _list.Children())
+                if (chip.resolvedStyle.display != DisplayStyle.None && chip.worldBound.Contains(p)) return true;
             return false;
         }
     }

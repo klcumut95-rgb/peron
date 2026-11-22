@@ -23,6 +23,8 @@ namespace Peron.Simulation.Tests
 
         // 4 km kare, x 1900–2100 arası 200 m'lik kanal
         static TerrainMask Channel() => Mask(4000, 4000, (x, y) => x < 1900 || x >= 2100);
+        // 4 km kare, x 1600'den başlayan verilen genişlikte su
+        static TerrainMask Strait(double widthM) => Mask(4000, 4000, (x, y) => x < 1600 || x >= 1600 + widthM);
         // 8 km genişlik: kara | 2,5 km deniz (x 2500–5000) | kara
         static TerrainMask WideSea() => Mask(8000, 4000, (x, y) => x < 2500 || x >= 5000);
 
@@ -46,7 +48,42 @@ namespace Peron.Simulation.Tests
         [Test]
         public void SurfaceMetroAcrossWater_Rejected() =>
             Assert.AreEqual(GeographyIssue.SurfaceCrossesWater,
-                Check(TransitMode.Metro, Elevation.Surface, Channel(), (1000, 2000), (3000, 2000)));
+                Check(TransitMode.Metro, Elevation.Surface, WideSea(), (1000, 2000), (6000, 2000)));
+
+        // Kısa köprü: yüzey hattı ≤ 800 m kesintisiz su geçer (25 m örnekle ölçülür)
+        [TestCase(TransitMode.Tram, 200)]
+        [TestCase(TransitMode.Tram, 750)]
+        [TestCase(TransitMode.Tram, 800)]
+        [TestCase(TransitMode.CommuterRail, 750)]
+        [TestCase(TransitMode.Metrobus, 750)]
+        public void SurfaceShortBridge_Allowed(TransitMode mode, double water) =>
+            Assert.AreEqual(GeographyIssue.None,
+                Check(mode, Elevation.Surface, Strait(water), (1000, 2000), (3000, 2000)));
+
+        [TestCase(TransitMode.Tram, 900)]
+        [TestCase(TransitMode.CommuterRail, 900)]
+        [TestCase(TransitMode.Metro, 1000)]
+        public void SurfaceLongBridge_Rejected(TransitMode mode, double water) =>
+            Assert.AreEqual(GeographyIssue.SurfaceCrossesWater,
+                Check(mode, Elevation.Surface, Strait(water), (1000, 2000), (3000, 2000)));
+
+        [Test]
+        public void SurfaceBridge_RunIsPerContinuousWater() =>
+            // iki 600 m'lik su (aradaki 400 m kara): toplam 1200 m ama her köprü kısa
+            Assert.AreEqual(GeographyIssue.None,
+                Check(TransitMode.Tram, Elevation.Surface,
+                    Mask(4000, 4000, (x, y) => !(x >= 1000 && x < 1600) && !(x >= 2000 && x < 2600)),
+                    (500, 2000), (3500, 2000)));
+
+        [Test]
+        public void ViaductLimitUnchanged()
+        {
+            Assert.AreEqual(2000, GeographyRules.MaxBridgeWaterMeters);
+            Assert.AreEqual(GeographyIssue.None,
+                Check(TransitMode.Metro, Elevation.Viaduct, Strait(1800), (1000, 2000), (3900, 2000)));
+            Assert.AreEqual(GeographyIssue.BridgeTooLong,
+                Check(TransitMode.Metro, Elevation.Viaduct, WideSea(), (1000, 2000), (6000, 2000)));
+        }
 
         [Test]
         public void UndergroundAcrossWater_Allowed() =>

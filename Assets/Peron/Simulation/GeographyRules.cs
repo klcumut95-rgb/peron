@@ -14,14 +14,17 @@ namespace Peron.Simulation
     }
 
     /// <summary>
-    /// Hattın coğrafyaya uygunluğu. Kara hatlarında duraklar karada olmalı; yüzey hattı suyu geçemez,
-    /// viyadük en çok 2 km kesintisiz su geçer, tünel serbesttir. Vapur iskeleleri kıyıda olmalı ve
+    /// Hattın coğrafyaya uygunluğu. Kara hatlarında duraklar karada olmalı; yüzey hattı en çok 800 m kesintisiz
+    /// su geçer (kısa köprü, ör. Galata Köprüsü), viyadük en çok 2 km, tünel serbesttir. Vapur iskeleleri kıyıda olmalı ve
     /// güzergâhın çoğu suda kalmalıdır. İlk bulunan sorun döner (önce duraklar, sonra segmentler).
     /// </summary>
     public static class GeographyRules
     {
         public const double SampleStepMeters = 25;
         public const double MaxBridgeWaterMeters = 2000;
+        /// <summary>Yüzey hattının (tramvay, banliyö, metrobüs, oyuncu hatları dahil) geçebileceği en uzun
+        /// kesintisiz su: kısa köprü. Viyadükle aynı biçimde ölçülür (segment içinde ardışık su örnekleri).</summary>
+        public const double MaxSurfaceBridgeWaterMeters = 800;
         public const double FerryCoastRadiusMeters = 300;
         public const double FerryMinWaterShare = 0.6;
 
@@ -55,7 +58,7 @@ namespace Peron.Simulation
                     waterSamples++;
                     run += step;
                     if (ferry) continue;
-                    if (elevation == Elevation.Surface) return GeographyIssue.SurfaceCrossesWater;
+                    if (elevation == Elevation.Surface && run > MaxSurfaceBridgeWaterMeters) return GeographyIssue.SurfaceCrossesWater;
                     if (elevation == Elevation.Viaduct && run > MaxBridgeWaterMeters) return GeographyIssue.BridgeTooLong;
                 }
             }

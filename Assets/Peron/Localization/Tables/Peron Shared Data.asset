@@ -579,6 +579,22 @@ MonoBehaviour:
     m_Key: depot.move
     m_Metadata:
       m_Items: []
+  - m_Id: 381520637956096
+    m_Key: menu.mode_today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 381520679899136
+    m_Key: menu.mode_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 716593518186496
+    m_Key: line.list_more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 716593560129536
+    m_Key: line.list_less
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

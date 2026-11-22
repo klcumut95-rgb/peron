@@ -45,6 +45,14 @@ namespace Peron.Game
         [Serializable] class CityJson { public string id; public NameJson name; public string[] attribution; }
         [Serializable] class NameJson { public string tr; public string en; }
 
+        /// <summary>Bugünkü ağ (network.json). Dosya yoksa FileNotFoundException.</summary>
+        public static NetworkData LoadNetwork(string cityId)
+        {
+            string path = Path.Combine(Dir(cityId), "network.json");
+            if (!File.Exists(path)) throw new FileNotFoundException("network.json yok: " + path, path);
+            return NetworkFile.Parse(File.ReadAllText(path));
+        }
+
         public static WorldData LoadWorld(string cityId)
         {
             using (var f = File.OpenRead(Path.Combine(Dir(cityId), "world.bin"))) return WorldFile.Read(f);

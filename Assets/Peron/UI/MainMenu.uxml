@@ -8,6 +8,10 @@
             <ui:VisualElement class="panel">
                 <ui:Label name="menu-choose-city" class="label" />
                 <ui:VisualElement name="city-list" class="city-list" />
+                <ui:VisualElement name="mode-list" class="mode-list">
+                    <ui:Button name="menu-mode-today" class="btn mode" />
+                    <ui:Button name="menu-mode-empty" class="btn mode" />
+                </ui:VisualElement>
                 <ui:Button name="menu-play" class="btn btn--active menu-play" />
                 <ui:Button name="menu-settings" class="btn menu-btn" />
                 <ui:Button name="menu-credits" class="btn menu-btn" />

@@ -41,3 +41,31 @@ def test_all_cities_load_with_checks():
 
 def test_ankara_has_no_sea_points():
     assert all(is_land for _, _, _, is_land in config.load("ankara").checks["points"])
+
+
+BASE_TOML = ('id="x"\nname_tr="x"\nname_en="x"\nbbox=[28,40,29,41]\ncell_size_m=250\n'
+             'osm_url="u"\nghsl_url="u"\nsimplify_m={coast=1,water=1,park=1,district=1,road=1}\nroad_classes=[]\n')
+
+
+def test_config_network_rules(tmp_path):
+    from citybuilder.transit import NetworkRules
+    (tmp_path / "x.toml").write_text(
+        BASE_TOML + '\n[network]\nexclude_refs=["T5"]\nrequired=["M2"]\n'
+        '[network.rename]\nB1="Marmaray"\n[network.elevation]\nB1="Underground"\n'
+        '[network.mode]\nF2="Funicular"\n[network.colour]\nB1="#1E90FF"\n', encoding="utf-8")
+    n = config.load("x", cities_dir=tmp_path).network
+    assert n.exclude_refs == ["T5"] and n.required == ["M2"] and n.include_refs == []
+    assert n.rename == {"B1": "Marmaray"} and n.elevation == {"B1": "Underground"}
+    assert n.mode == {"F2": "Funicular"} and n.colour == {"B1": "#1E90FF"}
+    (tmp_path / "y.toml").write_text(BASE_TOML.replace('"x"', '"y"', 1), encoding="utf-8")
+    assert config.load("y", cities_dir=tmp_path).network == NetworkRules()
+
+
+def test_config_network_merge_and_station_rules(tmp_path):
+    (tmp_path / "x.toml").write_text(
+        BASE_TOML + '\n[network]\nmerge=[["Şişli","Mecidiyeköy"],["Alaybey"]]\nkeep_order=["T3"]\n'
+        '[network.station_rename]\nMaltepe="Ankara Gar"\n[network.drop_stops]\n"İZBAN"=["Egekent 2"]\n',
+        encoding="utf-8")
+    n = config.load("x", cities_dir=tmp_path).network
+    assert n.merge == [["Şişli", "Mecidiyeköy"], ["Alaybey"]] and n.keep_order == ["T3"]
+    assert n.station_rename == {"Maltepe": "Ankara Gar"} and n.drop_stops == {"İZBAN": ["Egekent 2"]}

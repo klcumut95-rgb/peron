@@ -77,8 +77,11 @@ namespace Peron.UI
             string expected = ExpectedPlay.First(e => e.lang == GameSettings.NormalizeLanguage(_lang)).play;
             if (sample != expected) { Fail($"loc sample='{sample}' expected='{expected}'"); yield break; }
             yield return Shot(Camera.main, UiCatalog.RuntimePanel, "menu", 1920, 1080);
+            int missing = CountMissing(menuRoot);
 
-            // 2) Oyun sahnesi
+            // 2) Oyun sahnesi: boş şehir modu (aşağıdaki kapı ve depo denetimleri boş ağ varsayar)
+            if (!MenuUi.Current.Main.Press("menu-mode-empty") || MenuUi.Current.Main.Mode != StartMode.Empty)
+            { Fail("mode-empty"); yield break; }
             MenuUi.Current.Play("istanbul");
             until = Time.realtimeSinceStartup + 60;
             while (GameUi.Current == null && Time.realtimeSinceStartup < until) yield return null;
@@ -91,7 +94,7 @@ namespace Peron.UI
             yield return null;
 
             // 3) Eksik anahtar: ekrandaki tüm metinlerde eksik metin işareti (rapor, duraklatma, ayarlarda da sayılır)
-            int missing = CountMissing(ui);
+            missing += CountMissing(ui);
 
             // 4) Arayüz haritaya tıklamayı engelliyor mu?
             var land = SmokeTest.PickStations(session.Grid).a;
@@ -157,7 +160,9 @@ namespace Peron.UI
             Application.Quit(ok ? 0 : 1);
         }
 
-        static int CountMissing(GameUi ui) => ui.Document.rootVisualElement.Query<TextElement>().ToList()
+        static int CountMissing(GameUi ui) => CountMissing(ui.Document.rootVisualElement);
+
+        static int CountMissing(VisualElement root) => root.Query<TextElement>().ToList()
             .Count(t => t.text != null && t.text.Contains(Loc.MissingMarker));
 
         /// <summary>Panel koordinatını (sol üst orijin) ekran koordinatına (sol alt orijin) çevirir.</summary>

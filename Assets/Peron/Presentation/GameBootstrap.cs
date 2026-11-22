@@ -12,14 +12,18 @@ namespace Peron.Presentation
     /// Game sahnesinin giriş noktası. "-city &lt;id&gt;" ile şehir seçilir (varsayılan istanbul).
     /// "-smoketest play &lt;city&gt;" betikli oynanış duman testini çalıştırır: yer altı metro + (İstanbul, İzmir'de)
     /// vapur hattı kurar, 4× hızda 30 gün ilerletir, kare süresini ölçer, "-shot &lt;png&gt;" verilmişse görüntü yazar.
+    /// "-smoketest play &lt;city&gt; today" bugünkü ağla açar: hat çizmez, birkaç gün ilerletip yolcu ve hat sayısını
+    /// doğrular; görüntüye arayüz (hat çipleri) de eklenir. "-mode today|empty" başlangıç modunu seçer
+    /// (yoksa LaunchRequest.Mode; play dumanında varsayılan Empty).
     /// </summary>
     public sealed class GameBootstrap : MonoBehaviour
     {
-        public const int SmokeDays = 30, MeasureFrames = 120;
+        public const int SmokeDays = 30, TodaySmokeDays = 5, MeasureFrames = 120;
         public const float SettleSeconds = 1f;
 
         GameSession _session;
         bool _smokeFailed;
+        float _frameMs;
 
         /// <summary>Oturum ve girdi kurulduktan sonra çağrılır; arayüz katmanı (Peron.UI) kendini buradan bağlar.</summary>
         public static event Action<GameSession> SessionCreated;
@@ -28,11 +32,14 @@ namespace Peron.Presentation
         {
             var args = Environment.GetCommandLineArgs();
             string city = Arg(args, "-city") ?? LaunchRequest.CityId ?? "istanbul";
+            var argMode = LaunchRequest.ParseMode(Arg(args, "-mode"));
+            var mode = argMode ?? LaunchRequest.Mode;
             int i = Array.IndexOf(args, "-smoketest");
             bool smoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "play";
             if (smoke)
             {
                 city = args[i + 2];
+                mode = (i + 3 < args.Length ? LaunchRequest.ParseMode(args[i + 3]) : null) ?? argMode ?? StartMode.Empty;
                 Application.logMessageReceived += OnLog;
             }
 
@@ -40,7 +47,7 @@ namespace Peron.Presentation
             {
                 Loc.UseUnityLocalization();
                 _ = SettingsService.Current;   // ayarları yükle ve uygula (dil, tam ekran)
-                _session = GameSession.Create(city);
+                _session = GameSession.Create(city, mode);
                 _session.gameObject.AddComponent<GameInput>().Init(_session);
                 SessionCreated?.Invoke(_session);
             }
@@ -49,7 +56,63 @@ namespace Peron.Presentation
                 Fail("oturum kurulamadı: " + e);
                 return;
             }
-            if (smoke) StartCoroutine(PlaySmoke(city, Arg(args, "-shot")));
+            if (smoke)
+                StartCoroutine(mode == StartMode.Today ? PlayTodaySmoke(Arg(args, "-shot")) : PlaySmoke(city, Arg(args, "-shot")));
+        }
+
+        /// <summary>Bugünkü ağ: hat çizmeden yüklenen ağı 4× hızda birkaç gün yürütür, ağı kadraja alıp görüntü yazar.</summary>
+        IEnumerator PlayTodaySmoke(string shotPath)
+        {
+            yield return null;
+            var s = _session;
+            s.Clock.Speed = 4;
+            FrameNetwork(s);
+            while (s.State.Year == 1 && s.State.Day < TodaySmokeDays)
+            {
+                s.Tick(60f / s.Clock.Speed);
+                yield return null;
+            }
+            yield return Settle(s);
+            if (!string.IsNullOrEmpty(shotPath)) yield return WriteShotWithUi(s, shotPath);
+
+            long riders = s.State.LastRiders.TotalDailyRiders;
+            int lines = s.Network.Lines.Count;
+            int vehicles = s.Network.Lines.Sum(l => s.Network.Fleet.Service(l.Id).Vehicles);
+            string summary = $"mode=today lines={lines} riders={riders} vehicles={vehicles} depots={s.Network.Fleet.Depots.Count} " +
+                             $"days={s.State.Day} balance={s.Treasury.Balance} frame_ms={_frameMs:0.0}";
+            if (_smokeFailed) yield break;
+            if (riders > 0 && lines > 0)
+            {
+                Debug.Log("PERON_SMOKE_OK " + summary);
+                Application.Quit(0);
+            }
+            else Fail(summary);
+        }
+
+        /// <summary>Kamerayı hatlı durakların sınır kutusuna ortalar (16:9 kadraj).</summary>
+        static void FrameNetwork(GameSession s)
+        {
+            var pts = s.Network.Lines.SelectMany(l => l.Stops).Distinct().Select(id => s.Network.GetStation(id).Position).ToList();
+            if (pts.Count == 0) return;
+            double minX = pts.Min(p => p.X), maxX = pts.Max(p => p.X), minY = pts.Min(p => p.Y), maxY = pts.Max(p => p.Y);
+            float extent = (float)Math.Max(maxX - minX, (maxY - minY) * 16.0 / 9.0);
+            s.CameraRig.JumpTo(new Vector2((float)(minX + maxX) / 2, (float)(minY + maxY) / 2), Mathf.Max(4000f, 1.2f * extent));
+        }
+
+        /// <summary>Kare süresini ölçer; büyüme/pop animasyonlarının bitmesini bekler
+        /// (batchmode kareleri çok kısa: en az SettleSeconds gerçek zaman geçmeli).</summary>
+        IEnumerator Settle(GameSession s)
+        {
+            float total = 0;
+            int frames = 0;
+            while (frames < MeasureFrames || total < SettleSeconds || !AnimationsDone(s))
+            {
+                yield return null;
+                total += Time.unscaledDeltaTime;
+                frames++;
+                if (total > 30f) break;
+            }
+            _frameMs = total / frames * 1000f;
         }
 
         IEnumerator PlaySmoke(string city, string shotPath)
@@ -76,18 +139,8 @@ namespace Peron.Presentation
                 yield return null;
             }
 
-            // Kare süresi ölçümü; aynı zamanda büyüme/pop animasyonlarının bitmesini bekler
-            // (batchmode kareleri çok kısa: en az SettleSeconds gerçek zaman geçmeli).
-            float total = 0;
-            int frames = 0;
-            while (frames < MeasureFrames || total < SettleSeconds || !AnimationsDone(s))
-            {
-                yield return null;
-                total += Time.unscaledDeltaTime;
-                frames++;
-                if (total > 30f) break;
-            }
-            float frameMs = total / frames * 1000f;
+            yield return Settle(s);
+            float frameMs = _frameMs;
 
             if (!string.IsNullOrEmpty(shotPath)) WriteShot(s.CameraRig.Camera, shotPath);
 
@@ -159,6 +212,69 @@ namespace Peron.Presentation
             Destroy(tex);
             rt.Release();
             Debug.Log("PERON_SHOT ok " + path);
+        }
+
+        /// <summary>Kamera ve oturumdaki arayüz belgesi ayrı dokulara çizilip birleştirilir (batchmode'da ekran
+        /// yakalama yok). Arayüz belgesi yoksa yalnız kamera görüntüsü yazılır.</summary>
+        IEnumerator WriteShotWithUi(GameSession s, string path)
+        {
+            var doc = s.GetComponentInChildren<UnityEngine.UIElements.UIDocument>();
+            var panel = doc != null ? doc.panelSettings : null;
+            if (panel == null) { WriteShot(s.CameraRig.Camera, path); yield break; }
+            const int w = 1920, h = 1080;
+            var uiRt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+            var prevTarget = panel.targetTexture;
+            bool prevClear = panel.clearColor;
+            var prevClearValue = panel.colorClearValue;
+            panel.targetTexture = uiRt;
+            panel.clearColor = true;
+            panel.colorClearValue = new Color(0, 0, 0, 0);
+            yield return null;
+            yield return null;
+            yield return new WaitForEndOfFrame();
+
+            var cam = s.CameraRig.Camera;
+            var camRt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var prevCam = cam.targetTexture;
+            cam.targetTexture = camRt;
+            cam.Render();
+            cam.targetTexture = prevCam;
+            var bg = ReadRt(camRt, w, h);
+            var fg = ReadRt(uiRt, w, h);
+            panel.targetTexture = prevTarget;
+            panel.clearColor = prevClear;
+            panel.colorClearValue = prevClearValue;
+            var a = bg.GetPixels32();
+            var b = fg.GetPixels32();
+            for (int i = 0; i < a.Length; i++)
+            {
+                int al = b[i].a;
+                a[i].r = (byte)((b[i].r * al + a[i].r * (255 - al)) / 255);
+                a[i].g = (byte)((b[i].g * al + a[i].g * (255 - al)) / 255);
+                a[i].b = (byte)((b[i].b * al + a[i].b * (255 - al)) / 255);
+                a[i].a = 255;
+            }
+            bg.SetPixels32(a);
+            bg.Apply();
+            var dir = Path.GetDirectoryName(Path.GetFullPath(path));
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            File.WriteAllBytes(path, bg.EncodeToPNG());
+            Destroy(bg);
+            Destroy(fg);
+            uiRt.Release();
+            camRt.Release();
+            Debug.Log("PERON_SHOT ok " + path);
+        }
+
+        static Texture2D ReadRt(RenderTexture rt, int w, int h)
+        {
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            return tex;
         }
 
         void OnLog(string message, string stackTrace, LogType type)

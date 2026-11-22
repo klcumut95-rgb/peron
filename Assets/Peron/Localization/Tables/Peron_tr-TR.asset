@@ -582,6 +582,22 @@ MonoBehaviour:
     m_Localized: "\u2192 {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 381520637956096
+    m_Localized: "Bug\xFCnk\xFC a\u011F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 381520679899136
+    m_Localized: "Bo\u015F \u015Fehir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 716593518186496
+    m_Localized: +{0} hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 716593560129536
+    m_Localized: Daralt
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

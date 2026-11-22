@@ -148,5 +148,53 @@ namespace Peron.Simulation.Tests
             Assert.AreEqual(FleetResult.Ok, _net.Fleet.RemoveDepot(d, _t));
             Assert.IsFalse(_net.HasStation(_s), "depo kalkınca hatsız durak görünmez kalmamalı");
         }
+            [Test]
+        public void Fleet_InheritedVehicle_SellRefundsZero_PlayerBoughtStillHalf()
+        {
+            Assert.AreEqual(FleetResult.Ok, _net.Fleet.GrantDepot(_s, TransitMode.Metro, out var d));
+            Assert.IsTrue(_net.Fleet.GetDepot(d).Inherited);
+            Assert.AreEqual(FleetResult.Ok, _net.Fleet.GrantVehicles(d, "metro.poyraz", 2));
+            Assert.AreEqual(10_000_000_000, _t.Balance, "devralma bedava");
+            Assert.AreEqual(2, _net.Fleet.Inherited(d, "metro.poyraz"));
+            _net.Fleet.Buy(d, "metro.poyraz", 1, _t);
+            long before = _t.Balance;
+            // önce oyuncunun aldığı satılır (yarı iade), sonra devralınanlar (0)
+            Assert.AreEqual(FleetResult.Ok, _net.Fleet.Sell(d, "metro.poyraz", 1, _t));
+            Assert.AreEqual(before + 60_000_000, _t.Balance);
+            Assert.AreEqual(FleetResult.Ok, _net.Fleet.Sell(d, "metro.poyraz", 2, _t));
+            Assert.AreEqual(before + 60_000_000, _t.Balance);
+            Assert.AreEqual(0, _net.Fleet.Inherited(d, "metro.poyraz"));
+            Assert.AreEqual(0, _net.Fleet.Count(d));
+        }
+
+        [Test]
+        public void Fleet_InheritedVehicle_SellRefundPreview()
+        {
+            Assert.AreEqual(FleetResult.Ok, _net.Fleet.GrantDepot(_s, TransitMode.Metro, out var d));
+            _net.Fleet.GrantVehicles(d, "metro.poyraz", 1);
+            Assert.AreEqual(0, _net.Fleet.SellRefund(d, "metro.poyraz", 1));
+            _net.Fleet.Buy(d, "metro.poyraz", 1, _t);
+            Assert.AreEqual(60_000_000, _net.Fleet.SellRefund(d, "metro.poyraz", 2));
+        }
+
+        [Test]
+        public void Fleet_InheritedDepot_RemoveRefundsZero()
+        {
+            Assert.AreEqual(FleetResult.Ok, _net.Fleet.GrantDepot(_s, TransitMode.Metro, out var d));
+            Assert.AreEqual(FleetResult.AlreadyExists, _net.Fleet.GrantDepot(_s, TransitMode.Metro, out _));
+            Assert.AreEqual(FleetResult.Ok, _net.Fleet.GrantUpgrade(d));
+            Assert.AreEqual(2, _net.Fleet.GetDepot(d).Level);
+            Assert.AreEqual(FleetResult.Ok, _net.Fleet.RemoveDepot(d, _t));
+            Assert.AreEqual(10_000_000_000, _t.Balance);
+        }
+
+        [Test]
+        public void Fleet_GrantVehicles_RespectsCapacity()
+        {
+            Assert.AreEqual(FleetResult.Ok, _net.Fleet.GrantDepot(_s, TransitMode.Metro, out var d));
+            Assert.AreEqual(FleetResult.DepotFull, _net.Fleet.GrantVehicles(d, "metro.poyraz", 21));
+            Assert.AreEqual(FleetResult.WrongMode, _net.Fleet.GrantVehicles(d, "tram.kumru", 1));
+            Assert.AreEqual(0, _net.Fleet.Count(d));
+        }
     }
 }
