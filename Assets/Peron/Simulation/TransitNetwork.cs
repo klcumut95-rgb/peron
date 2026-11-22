@@ -125,6 +125,43 @@ namespace Peron.Simulation
             return orphans.Count;
         }
 
+        // --- Kayıttan geri kurma (yalnız SaveState) ---
+        internal int NextStation => _nextStation;
+        internal int NextLine => _nextLine;
+
+        internal void RestoreStation(StationId id, Float2 position)
+        {
+            if (_stations.ContainsKey(id)) throw new ArgumentException("Yinelenen istasyon: " + id);
+            if (!double.IsFinite(position.X) || !double.IsFinite(position.Y))
+                throw new ArgumentException("İstasyon konumu sonlu değil: " + id);
+            _stations.Add(id, new Station(id, position));
+            Version++;
+        }
+
+        /// <summary>Hattı kimliğiyle kurar; ValidateLine ile doğrulanır, coğrafya kuralı uygulanmaz.</summary>
+        internal void RestoreLine(LineId id, TransitMode mode, Elevation elevation, IReadOnlyList<StationId> stops,
+            double targetHeadwayMinutes, long paidCost, string name, string colorHex)
+        {
+            if (_lines.ContainsKey(id.Value)) throw new ArgumentException("Yinelenen hat: " + id);
+            if (paidCost < 0) throw new ArgumentException("Negatif bedel: " + id);
+            if (!double.IsFinite(targetHeadwayMinutes)) throw new ArgumentException("Sefer aralığı sonlu değil: " + id);
+            double length = ValidateLine(mode, elevation, stops, targetHeadwayMinutes);
+            _lines.Add(id.Value, new Line(id, mode, elevation, Array.AsReadOnly(stops.ToArray()), targetHeadwayMinutes, length)
+            {
+                PaidCost = paidCost, Name = name, ColorHex = colorHex,
+            });
+            Version++;
+        }
+
+        /// <summary>Sayaçlar mevcut kimliklerin hepsinden büyük olmalı (yeni kimlik çakışmasın).</summary>
+        internal void RestoreCounters(int nextStation, int nextLine)
+        {
+            if (_stations.Keys.Any(k => k.Value >= nextStation)) throw new ArgumentException("İstasyon sayacı geride.");
+            if (_lines.Keys.Any(k => k >= nextLine)) throw new ArgumentException("Hat sayacı geride.");
+            _nextStation = nextStation;
+            _nextLine = nextLine;
+        }
+
         public IEnumerable<LineId> LinesAt(StationId station)
         {
             foreach (var l in _lines.Values)

@@ -598,6 +598,94 @@ MonoBehaviour:
     m_Localized: Daralt
     m_Metadata:
       m_Items: []
+  - m_Id: 721296142471168
+    m_Localized: Devam et
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997120
+    m_Localized: "Y\xFCkle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997121
+    m_Localized: Kaydet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997122
+    m_Localized: "Y\xFCkle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997123
+    m_Localized: Kaydet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997124
+    m_Localized: "Kay\u0131t y\xFCkle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997125
+    m_Localized: "Bo\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997126
+    m_Localized: "Otomatik kay\u0131t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997127
+    m_Localized: '{0}: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997128
+    m_Localized: "{0}, {1}: {2}. y\u0131l {3}. g\xFCn, {4} ({5})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997129
+    m_Localized: Kaydedildi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997130
+    m_Localized: Kaydedilemedi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997131
+    m_Localized: "Bu kayd\u0131n \xFCzerine yaz\u0131ls\u0131n m\u0131?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997132
+    m_Localized: "Kaydedilmemi\u015F ilerleme kaybolacak. Yine de y\xFCklensin mi?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997133
+    m_Localized: Evet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997134
+    m_Localized: "Vazge\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997135
+    m_Localized: Geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997136
+    m_Localized: "Bu kay\u0131t okunam\u0131yor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997137
+    m_Localized: "Bu kay\u0131t oyunun daha yeni bir s\xFCr\xFCm\xFCyle yap\u0131lm\u0131\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997138
+    m_Localized: "\u015Eehir bulunamad\u0131:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721296196997139
+    m_Localized: "Bu kayd\u0131n \u015Fehri oyunda yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724393824718848
+    m_Localized: "Otomatik kay\u0131t yap\u0131lamad\u0131. Kaydetmeden \xE7\u0131kmak i\xE7in Ana men\xFC'ye yeniden bas"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,0 +1,10 @@
+.save-dialog { width: 640px; }
+.save-rows { margin-bottom: 16px; }
+.save-slot { min-height: 52px; font-size: 17px; -unity-text-align: middle-left; padding-left: 18px; margin-bottom: 6px; white-space: normal; }
+.save-slot--disabled { opacity: 0.45; }
+.save-confirm { padding: 14px 0; margin-bottom: 12px; border-top-width: 1px; border-bottom-width: 1px; border-color: var(--c-ink-soft); }
+.save-confirm--hidden { display: none; }
+.save-confirm-text { font-size: 17px; color: var(--c-ink); white-space: normal; margin-bottom: 10px; }
+.save-confirm-buttons { flex-direction: row; }
+.save-confirm-buttons .btn { flex-grow: 1; margin-right: 8px; }
+.save-error { font-size: 16px; color: var(--c-error); white-space: normal; margin-bottom: 10px; }

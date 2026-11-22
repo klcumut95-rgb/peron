@@ -38,6 +38,14 @@ namespace Peron.Game
             else _pending.Enqueue(r);
         }
 
+        /// <summary>Kayıttan rapor geçmişini yükler (son HistorySize); pencere açmaz.</summary>
+        public void RestoreHistory(IEnumerable<YearReport> reports)
+        {
+            _history.Clear();
+            foreach (var r in reports) if (r != null) _history.Add(r);
+            if (_history.Count > HistorySize) _history.RemoveRange(0, _history.Count - HistorySize);
+        }
+
         public void Close()
         {
             if (Current == null) return;

@@ -29,6 +29,7 @@ namespace Peron.UI
         public YearReportView Report { get; private set; }
         public PauseMenuView Pause { get; private set; }
         public SettingsView Settings { get; private set; }
+        public SaveListView Saves { get; private set; }
         int _listedVersion = -1;
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
@@ -102,7 +103,27 @@ namespace Peron.UI
             Pause = new PauseMenuView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.PauseMenu), _session.Clock);
             Settings = new SettingsView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.Settings), SettingsService.Current);
             Pause.SettingsRequested += () => { SettingsService.SyncFullscreenFromScreen(); Settings.Show(); };
-            Pause.MainMenuRequested += () => { Pause.Close(); SceneManager.LoadScene(Boot.MenuSceneName); };
+            Pause.MainMenuRequested += () =>
+            {
+                if (SaveService.Current != null && !SaveService.Current.TryLeaveToMenu()) return;   // uyarı toast'ı görünsün
+                Pause.Close();
+                SceneManager.LoadScene(Boot.MenuSceneName);
+            };
+            Saves = new SaveListView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.SaveList), CityPackage.ListCities(),
+                () => _session.IsDirty);
+            Pause.SaveRequested += () => { if (SaveService.Current != null) Saves.Open(SaveListMode.Save, SaveService.Current.Slots.List()); };
+            Pause.LoadRequested += () => { if (SaveService.Current != null) Saves.Open(SaveListMode.Load, SaveService.Current.Slots.List()); };
+            Saves.SaveChosen += slot => SaveService.Current?.SaveTo(slot);
+            Saves.LoadChosen += slot =>
+            {
+                var svc = SaveService.Current;
+                if (svc == null) return;
+                SaveService.LoadAndSwitch(svc.Slots, slot, e =>
+                {
+                    Saves.Open(SaveListMode.Load, svc.Slots.List());
+                    Saves.ShowError(e);
+                });
+            };
             Pause.QuitRequested += Application.Quit;
             Settings.Back += () => Settings.Hide();
             UiScale.Bind(SettingsService.Current, UiCatalog.RuntimePanel);
@@ -175,6 +196,7 @@ namespace Peron.UI
                 if (esc)
                 {
                     if (Settings.Visible) Settings.Hide();
+                    else if (Saves.Visible) Saves.Hide();
                     else Pause.Close();
                     _modal.MarkClosed(Time.frameCount);
                 }
@@ -274,6 +296,7 @@ namespace Peron.UI
             Report?.Dispose();
             Pause?.Dispose();
             Settings?.Dispose();
+            Saves?.Dispose();
             UiScale.Unbind();
             if (Current == this) Current = null;
         }

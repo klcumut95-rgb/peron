@@ -23,6 +23,7 @@ namespace Peron.UI
         public MainMenuView Main { get; private set; }
         public SettingsView Settings { get; private set; }
         public CreditsView Credits { get; private set; }
+        public SaveListView Saves { get; private set; }
         public static MenuUi Current { get; private set; }
 
         void Start()
@@ -48,6 +49,9 @@ namespace Peron.UI
             Credits = new CreditsView(AddScreen(root, catalog.Credits), cities);
 
             WirePlay(Main, LoadGame);
+            Saves = new SaveListView(AddScreen(root, catalog.SaveList), cities, () => false);
+            var slots = SaveService.DefaultSlots();
+            WireSaves(Main, Saves, slots, LoadGame);
             Main.SettingsRequested += () => { SettingsService.SyncFullscreenFromScreen(); Settings.Show(); };
             Main.CreditsRequested += () => Credits.Show();
             Main.QuitRequested += Application.Quit;
@@ -76,6 +80,26 @@ namespace Peron.UI
         public static void WirePlay(MainMenuView main, System.Action loadGame) =>
             main.CityChosen += cityId => Launch(main, cityId, loadGame);
 
+        /// <summary>"Devam et" (en yeni kayıt) ve "Yükle" (liste) düğmelerini bağlar; kayıt yoksa Devam et gizlidir.
+        /// Yükleme başarısızsa liste hata metniyle yeniden açılır.</summary>
+        public static void WireSaves(MainMenuView main, SaveListView saves, SaveSlots slots, System.Action loadGame)
+        {
+            main.SetContinueAvailable(slots.Latest() != null);
+            System.Action<Peron.Game.SaveError> fail = e =>
+            {
+                saves.Open(SaveListMode.Load, slots.List());
+                saves.ShowError(e);
+                main.SetContinueAvailable(slots.Latest() != null);
+            };
+            main.ContinueRequested += () =>
+            {
+                var latest = slots.Latest();
+                if (latest != null) SaveService.LoadAndSwitch(slots, latest.Slot, fail, loadGame);
+            };
+            main.LoadRequested += () => saves.Open(SaveListMode.Load, slots.List());
+            saves.LoadChosen += slot => SaveService.LoadAndSwitch(slots, slot, fail, loadGame);
+        }
+
         /// <summary>"Oyna": seçilen şehir ve menüde seçili mod LaunchRequest'e yazılır, ardından oyun sahnesi yüklenir.</summary>
         public static void Launch(MainMenuView main, string cityId, System.Action loadGame)
         {
@@ -93,6 +117,7 @@ namespace Peron.UI
             {
                 if (Settings.Visible) Settings.Hide();
                 else if (Credits.Visible) Credits.Hide();
+                else if (Saves.Visible) Saves.Hide();
             }
         }
 
@@ -101,6 +126,7 @@ namespace Peron.UI
             Main?.Dispose();
             Settings?.Dispose();
             Credits?.Dispose();
+            Saves?.Dispose();
             UiScale.Unbind();
             if (Current == this) Current = null;
         }

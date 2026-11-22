@@ -22,7 +22,7 @@ namespace Peron.Game
                 SceneManager.LoadScene(Array.IndexOf(args, "-city") >= 0 ? GameSceneName : MenuSceneName);
                 return;
             }
-            if (i + 1 < args.Length && (args[i + 1] == "play" || args[i + 1] == "ui"))
+            if (i + 1 < args.Length && (args[i + 1] == "play" || args[i + 1] == "ui" || args[i + 1] == "save"))
             {
                 SceneManager.LoadScene(args[i + 1] == "ui" ? MenuSceneName : GameSceneName);
                 return;

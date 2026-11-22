@@ -39,6 +39,13 @@ namespace Peron.UI
             foreach (var k in _actions.Keys.Where(k => k.StartsWith(prefix)).ToList()) _actions.Remove(k);
         }
 
+        /// <summary>Bağlı düğmenin eylemini değiştirir; null eylem düğmeyi Press'e kapatır (clicked bağlantısı kalır).</summary>
+        protected void SetAction(string name, Action a)
+        {
+            if (a == null) _actions.Remove(name);
+            else _actions[name] = a;
+        }
+
         public bool Press(string name)
         {
             if (!_actions.TryGetValue(name, out var a)) return false;
@@ -72,7 +79,7 @@ namespace Peron.UI
         /// <summary>Başlangıç modu; varsayılan bugünkü ağ.</summary>
         public StartMode Mode { get; private set; } = StartMode.Today;
         public event Action<string> CityChosen;
-        public event Action SettingsRequested, CreditsRequested, QuitRequested;
+        public event Action SettingsRequested, CreditsRequested, QuitRequested, ContinueRequested, LoadRequested;
 
         public MainMenuView(VisualElement root, IReadOnlyList<CityInfo> cities) : base(root, "main-menu")
         {
@@ -95,7 +102,17 @@ namespace Peron.UI
             Bind(Q<Button>("menu-settings"), () => SettingsRequested?.Invoke());
             Bind(Q<Button>("menu-credits"), () => CreditsRequested?.Invoke());
             Bind(Q<Button>("menu-quit"), () => QuitRequested?.Invoke());
+            Bind(Q<Button>("menu-continue"), () => ContinueRequested?.Invoke());
+            Bind(Q<Button>("menu-load"), () => LoadRequested?.Invoke());
+            SetContinueAvailable(false);
             Refresh();
+        }
+
+        /// <summary>"Devam et" yalnız yüklenebilir bir kayıt varken görünür ve çalışır.</summary>
+        public void SetContinueAvailable(bool available)
+        {
+            Q<Button>("menu-continue").style.display = available ? DisplayStyle.Flex : DisplayStyle.None;
+            SetAction("menu-continue", available ? () => ContinueRequested?.Invoke() : (Action)null);
         }
 
         public void Select(string cityId)
@@ -124,6 +141,8 @@ namespace Peron.UI
             Q<Label>("menu-choose-city").text = Loc.Get("menu.choose_city");
             Q<Label>("attribution").text = Loc.Get("attrib.osm");
             Q<Button>("menu-play").text = Loc.Get("menu.play");
+            Q<Button>("menu-continue").text = Loc.Get("menu.continue");
+            Q<Button>("menu-load").text = Loc.Get("menu.load");
             Q<Button>("menu-settings").text = Loc.Get("menu.settings");
             Q<Button>("menu-credits").text = Loc.Get("menu.credits");
             Q<Button>("menu-quit").text = Loc.Get("menu.quit");
@@ -143,12 +162,14 @@ namespace Peron.UI
         int _speedBefore;
 
         public bool IsOpen { get; private set; }
-        public event Action SettingsRequested, MainMenuRequested, QuitRequested;
+        public event Action SettingsRequested, MainMenuRequested, QuitRequested, SaveRequested, LoadRequested;
 
         public PauseMenuView(VisualElement root, SimulationClock clock) : base(root, "pause-menu")
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             Bind(Q<Button>("pause-resume"), Close);
+            Bind(Q<Button>("pause-save"), () => SaveRequested?.Invoke());
+            Bind(Q<Button>("pause-load"), () => LoadRequested?.Invoke());
             Bind(Q<Button>("pause-settings"), () => SettingsRequested?.Invoke());
             Bind(Q<Button>("pause-main-menu"), () => MainMenuRequested?.Invoke());
             Bind(Q<Button>("pause-quit"), () => QuitRequested?.Invoke());
@@ -176,6 +197,8 @@ namespace Peron.UI
         {
             Q<Label>("pause-title").text = Loc.Get("pause.title");
             Q<Button>("pause-resume").text = Loc.Get("pause.resume");
+            Q<Button>("pause-save").text = Loc.Get("pause.save");
+            Q<Button>("pause-load").text = Loc.Get("pause.load");
             Q<Button>("pause-settings").text = Loc.Get("menu.settings");
             Q<Button>("pause-main-menu").text = Loc.Get("pause.main_menu");
             Q<Button>("pause-quit").text = Loc.Get("menu.quit");
