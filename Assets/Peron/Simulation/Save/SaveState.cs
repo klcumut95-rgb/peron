@@ -34,6 +34,8 @@ namespace Peron.Simulation
                     id = l.Id.Value, mode = l.Mode.ToString(), elevation = l.Elevation.ToString(),
                     stops = l.Stops.Select(x => x.Value).ToArray(), targetHeadwayMinutes = l.TargetHeadwayMinutes,
                     paidCost = l.PaidCost, name = l.Name, colorHex = l.ColorHex,
+                    status = l.Status.ToString(), buildDaysTotal = l.BuildDaysTotal, buildDaysDone = l.BuildDaysDone,
+                    totalCost = l.TotalCost, projectName = l.ProjectName,
                 }).ToArray(),
                 depots = f.Depots.Select(d => new DepotDto
                 {
@@ -49,7 +51,20 @@ namespace Peron.Simulation
                 {
                     year = r.Year, revenue = r.Revenue, expenses = r.Expenses,
                     averageDailyRiders = r.AverageDailyRiders, endBalance = r.EndBalance,
+                    investment = r.Investment, hasCareer = r.Career != null,
+                    careerSupportStart = r.Career?.SupportStart ?? 0, careerSupportEnd = r.Career?.SupportEnd ?? 0,
+                    careerOpened = r.Career?.Opened ?? 0, careerApproved = r.Career?.Approved ?? 0,
+                    careerRejected = r.Career?.Rejected ?? 0,
                 }).ToArray(),
+                yearInvestment = s.YearInvestment,
+                career = s.Career != null,
+                support = s.Career?.Support ?? CareerState.StartSupport,
+                supportAtYearStart = s.Career?.SupportAtYearStart ?? CareerState.StartSupport,
+                careerOpened = s.Career?.Opened ?? 0, careerApproved = s.Career?.Approved ?? 0,
+                careerRejected = s.Career?.Rejected ?? 0,
+                supportHistory = s.Career?.History.ToArray() ?? Array.Empty<double>(),
+                cooldowns = s.Career?.Cooldowns.OrderBy(kv => kv.Key, StringComparer.Ordinal)
+                    .Select(kv => new CooldownDto { key = kv.Key, untilDay = kv.Value }).ToArray() ?? Array.Empty<CooldownDto>(),
             };
         }
 
@@ -65,9 +80,29 @@ namespace Peron.Simulation
                 var state = new SimulationState(grid, n, treasury);
                 if (d.day < 0 || d.day >= SimulationState.DaysPerYear || d.year < 1
                     || d.yearRevenue < 0 || d.yearExpenses < 0 || d.yearRiders < 0) return SaveResult.Corrupt;
+                if (d.yearInvestment < 0) return SaveResult.Corrupt;
                 state.RestoreCalendar(d.year, d.day, d.yearRevenue, d.yearExpenses, d.yearRiders);
+                state.RestoreInvestment(d.yearInvestment);
                 var list = Need(d.reports).Select(r => r == null ? throw new FormatException("rapor null")
-                    : new YearReport(r.year, r.revenue, r.expenses, r.averageDailyRiders, r.endBalance)).ToList();
+                    : new YearReport(r.year, r.revenue, r.expenses, r.averageDailyRiders, r.endBalance, r.investment,
+                        r.hasCareer ? new CareerYear(r.careerSupportStart, r.careerSupportEnd, r.careerOpened,
+                            r.careerApproved, r.careerRejected) : null)).ToList();
+                if (list.Any(r => r.Investment < 0)) return SaveResult.Corrupt;
+                state.LastYear = list.Count > 0 ? list[list.Count - 1] : null;
+                if (d.career)
+                {
+                    if (!ValidSupport(d.support) || !ValidSupport(d.supportAtYearStart)
+                        || d.careerOpened < 0 || d.careerApproved < 0 || d.careerRejected < 0) return SaveResult.Corrupt;
+                    var history = d.supportHistory ?? Array.Empty<double>();
+                    if (history.Length > CareerState.TrendDays || history.Any(h => !ValidSupport(h))) return SaveResult.Corrupt;
+                    var cds = d.cooldowns ?? Array.Empty<CooldownDto>();
+                    if (cds.Any(c => c == null || string.IsNullOrEmpty(c.key))
+                        || cds.Select(c => c.key).Distinct(StringComparer.Ordinal).Count() != cds.Length) return SaveResult.Corrupt;
+                    var career = new CareerState();
+                    career.Restore(d.support, d.supportAtYearStart, d.careerOpened, d.careerApproved, d.careerRejected,
+                        history, cds.Select(c => new KeyValuePair<string, int>(c.key, c.untilDay)));
+                    state.Career = career;
+                }
                 net = n; t = treasury; s = state; reports = list;
                 return SaveResult.Ok;
             }
@@ -84,8 +119,27 @@ namespace Peron.Simulation
             var n = new TransitNetwork();
             foreach (var x in Need(d.stations)) n.RestoreStation(new StationId(x.id), new Float2(x.x, x.y));
             foreach (var l in Need(d.lines))
-                n.RestoreLine(new LineId(l.id), Parse<TransitMode>(l.mode), Parse<Elevation>(l.elevation),
+            {
+                if (l == null) throw new FormatException("hat null");
+                var id = new LineId(l.id);
+                n.RestoreLine(id, Parse<TransitMode>(l.mode), Parse<Elevation>(l.elevation),
                     Need(l.stops).Select(v => new StationId(v)).ToArray(), l.targetHeadwayMinutes, l.paidCost, l.name, l.colorHex);
+                var line = n.GetLine(id);
+                var status = Parse<LineStatus>(l.status);
+                if (status == LineStatus.Open)
+                {
+                    if (l.buildDaysDone != l.buildDaysTotal || l.buildDaysTotal < 0 || l.totalCost != l.paidCost)
+                        throw new FormatException("açık hatta inşaat alanı");
+                }
+                else if (l.buildDaysTotal < 1 || l.buildDaysDone < 0 || l.buildDaysDone >= l.buildDaysTotal
+                         || l.paidCost > l.totalCost || l.totalCost < 0)
+                    throw new FormatException("tutarsız inşaat");
+                line.Status = status;
+                line.BuildDaysTotal = l.buildDaysTotal;
+                line.BuildDaysDone = l.buildDaysDone;
+                line.TotalCost = l.totalCost;
+                line.ProjectName = string.IsNullOrEmpty(l.projectName) ? null : l.projectName;
+            }
             n.RestoreCounters(d.nextStation, d.nextLine);
 
             var f = n.Fleet;
@@ -98,6 +152,8 @@ namespace Peron.Simulation
             f.CheckRestored();
             return n;
         }
+
+        static bool ValidSupport(double v) => !double.IsNaN(v) && v >= 0 && v <= 100;
 
         static T[] Need<T>(T[] a) => a ?? throw new FormatException("eksik dizi");
 

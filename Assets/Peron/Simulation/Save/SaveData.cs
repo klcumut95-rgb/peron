@@ -3,13 +3,13 @@ using System;
 namespace Peron.Simulation
 {
     /// <summary>
-    /// Kayıt dosyasının içeriği (format 1): JsonUtility ile yazılabilsin diye düz alanlar ve diziler; enum'lar adıyla.
+    /// Kayıt dosyasının içeriği (format 2; format 1 SaveFile geçişiyle yükseltilir): JsonUtility ile yazılabilsin diye düz alanlar ve diziler; enum'lar adıyla.
     /// Şehir haritası kayda girmez, şehir paketinden yüklenir.
     /// </summary>
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentFormat = 1;
+        public const int CurrentFormat = 2;
 
         public int format;
         public string gameVersion, savedAtUtc, cityId, mode;
@@ -22,7 +22,17 @@ namespace Peron.Simulation
         public CountDto[] idle, inherited;
         public LineCountDto[] onLine;
         public YearReportDto[] reports;
+
+        // format 2: inşaat yatırımı ve kariyer
+        public long yearInvestment;
+        public bool career;
+        public double support, supportAtYearStart;
+        public int careerOpened, careerApproved, careerRejected;
+        public double[] supportHistory;
+        public CooldownDto[] cooldowns;
     }
+
+    [Serializable] public sealed class CooldownDto { public string key; public int untilDay; }
 
     [Serializable] public sealed class StationDto { public int id; public double x, y; }
 
@@ -35,6 +45,11 @@ namespace Peron.Simulation
         public double targetHeadwayMinutes;
         public long paidCost;
         public string name, colorHex;
+        // format 2
+        public string status;
+        public int buildDaysTotal, buildDaysDone;
+        public long totalCost;
+        public string projectName;
     }
 
     [Serializable] public sealed class DepotDto { public int id, station; public string mode; public int level; public bool inherited; }
@@ -48,5 +63,10 @@ namespace Peron.Simulation
     {
         public int year;
         public long revenue, expenses, averageDailyRiders, endBalance;
+        // format 2
+        public long investment;
+        public bool hasCareer;
+        public double careerSupportStart, careerSupportEnd;
+        public int careerOpened, careerApproved, careerRejected;
     }
 }

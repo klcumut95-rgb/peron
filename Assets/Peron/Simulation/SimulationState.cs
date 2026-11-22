@@ -35,7 +35,9 @@ namespace Peron.Simulation
         internal long YearRevenue => _yearRevenue;
         internal long YearExpenses => _yearExpenses;
         internal long YearRiders => _yearRiders;
-        internal long YearInvestment => _yearInvestment;
+        public long YearInvestment => _yearInvestment;
+
+        internal void RestoreInvestment(long yearInvestment) => _yearInvestment = yearInvestment;
 
         /// <summary>Kayıttan takvim ve yıl içi toplamları yazar (yalnız SaveState; değerler orada doğrulanır).</summary>
         internal void RestoreCalendar(int year, int day, long yearRevenue, long yearExpenses, long yearRiders)
