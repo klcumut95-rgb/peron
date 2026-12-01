@@ -41,6 +41,23 @@ namespace Peron.Simulation.Tests
             }
         }
 
+        /// <summary>İlçe vaadi tutulabilir olmalı: ilçenin şehir ızgarasında anlamlı nüfusu (en az 5000) olmalı.</summary>
+        [Test]
+        public void Catalog_Districts_HavePopulation()
+        {
+            foreach (var city in CareerCatalog.CityOrder)
+            {
+                string dir = Path.Combine(Application.dataPath, "StreamingAssets", "Cities", city);
+                if (!File.Exists(Path.Combine(dir, "geometry.json"))) Assert.Ignore(city + " paketi yok");
+                var g = CityPackage.LoadGrid(city);
+                var idx = DistrictMap.Load(city).BuildIndex(g);
+                var pop = new double[idx.Names.Count];
+                for (int c = 0; c < g.CellCount; c++) { int k = idx.DistrictOf(c); if (k >= 0) pop[k] += g.Population[c]; }
+                foreach (var p in CareerCatalog.For(city).Chapters.SelectMany(c => c.Promises).Where(p => p.Kind == PromiseKind.District))
+                    Assert.GreaterOrEqual(pop[idx.IndexOf(p.District)], 5000, city + ": " + p.District);
+            }
+        }
+
         static void AssertPromise(PromiseSpec p, PromiseKind kind, double target, string district = null)
         {
             Assert.AreEqual(kind, p.Kind, p.Id);

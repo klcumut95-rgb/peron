@@ -138,7 +138,10 @@ Kahramankazan, Pursaklar. İzmir: Foça, Güzelbahçe, Menderes, Seferihisar, Ur
 Yeni araç modeli eklenmez *(Claude'un kararı)*: katalogda tek "hızlı" model banliyö Doğan'dır; tek başına
 zayıf bir ödül olduğu için füniküler ile birlikte verilir, Büyük modeller 2. bölüme kayar.
 
-Sayılar ilk tahmindir; denge oyunla ayarlanır. Ankara ve İzmir'in 4'er bölümü aynı vaat türleriyle
+Sayılar ilk tahmindir; denge oyunla ayarlanır. (2026-12-01 denge ayarı: Ankara ve İzmir hedefleri İstanbul'la aynı
+orana çekildi — bugünkü yolcunun ~+%6/+%35/+%70'i, bugünkü yıllık kârın ~2,3 katı. Izgarada nüfusu olmayan Elmadağ,
+Foça, Menderes, Urla yerine Kahramankazan, Menemen, Buca, Karabağlar; her ilçe vaadinde ilçe nüfusu en az 5000.)
+Ankara ve İzmir'in 4'er bölümü aynı vaat türleriyle
 yazılır, o şehrin boş ilçelerini ve ağ büyüklüğünü kullanır. İzmir'in son bölümü kariyerin sonudur
 (teşekkür sahnesi).
 
