@@ -43,6 +43,7 @@ namespace Peron.Presentation
         public WorldData World { get; private set; }
         public MapCameraRig CameraRig { get; private set; }
         public WorldStyle Style { get; private set; }
+        public DayNight DayNight { get; private set; }
         public HeatmapMode Heatmap { get; private set; }
         public Rect CityBounds { get; private set; }
         /// <summary>Bildirimler: strings.csv anahtarı + argüman; metin gösterimde Loc ile çözülür.</summary>
@@ -108,7 +109,7 @@ namespace Peron.Presentation
             var districts = d.storyChapter != 0 ? map.BuildIndex(grid) : null;
             if (SaveState.Restore(d, grid, out var net, out var t, out var s, out var reports, districts) != SaveResult.Ok)
                 return SaveError.Corrupt;
-            p = new PreparedSave(d.cityId, mode, grid, world, net, t, s, reports) { Districts = map };
+            p = new PreparedSave(d.cityId, mode, grid, world, net, t, s, reports) { Districts = map, DayFraction = d.dayFraction };
             return SaveError.None;
         }
 
@@ -119,6 +120,8 @@ namespace Peron.Presentation
             p.State.RefreshRiders();
             var s = Assemble(p.CityId, p.Mode, p.Grid, p.World, p.Network, p.Treasury, p.State, p.Reports, p.Districts);
             s.Clock.Speed = 0;
+            s.Clock.SetDayFraction(p.DayFraction);
+            s.DayNight.Step();
             return s;
         }
 
@@ -129,6 +132,7 @@ namespace Peron.Presentation
             d.cityId = CityId;
             d.mode = Mode.ToString();
             d.gameVersion = Application.version;
+            d.dayFraction = Clock.DayFraction;
             d.savedAtUtc = System.DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
             return d;
         }
@@ -182,6 +186,8 @@ namespace Peron.Presentation
             }
             s.Style = WorldStyle.Apply(cam);
             s.Style.transform.SetParent(go.transform, false);
+            s.DayNight = go.AddComponent<DayNight>();
+            s.DayNight.Init(s.Clock, s.Style, Application.isPlaying ? SettingsService.Current : null);
             WorldBuilder.Build(s.World, s._grid, go.transform);
             s.CameraRig = MapCameraRig.Create(cam, s.Style, s.CityBounds);
             s.CameraRig.transform.SetParent(go.transform, false);
@@ -453,6 +459,8 @@ namespace Peron.Presentation
         public IReadOnlyList<YearReport> Reports { get; }
         /// <summary>Kariyer kaydında yüklenmiş ilçe haritası (oturum yeniden yüklemesin); serbestte null.</summary>
         public DistrictMap Districts { get; internal set; }
+        /// <summary>Kaydedilen gün kesri (gece/gündüz).</summary>
+        public double DayFraction { get; internal set; }
 
         public PreparedSave(string cityId, StartMode mode, CityGrid grid, WorldData world, TransitNetwork network,
             Treasury treasury, SimulationState state, IReadOnlyList<YearReport> reports)

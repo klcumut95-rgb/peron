@@ -1,3 +1,4 @@
+using Peron.Game;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -11,6 +12,10 @@ namespace Peron.Presentation
     public sealed class WorldStyle : MonoBehaviour
     {
         public Light Sun { get; private set; }
+        public Light Fill { get; private set; }
+        public Camera Camera { get; private set; }
+        /// <summary>En son uygulanan görünüm (duman testi ve testler okur).</summary>
+        public DayLook Look { get; private set; }
         public DepthOfField DepthOfField { get; private set; }
 
         public static WorldStyle Apply(Camera cam)
@@ -20,11 +25,8 @@ namespace Peron.Presentation
 
             var sunGo = new GameObject("Sun");
             sunGo.transform.SetParent(go.transform, false);
-            sunGo.transform.rotation = Quaternion.Euler(50f, 35f, 0f);
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.96f, 0.9f);
-            sun.intensity = 0.95f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.55f;
             style.Sun = sun;
@@ -36,23 +38,13 @@ namespace Peron.Presentation
             fillGo.transform.rotation = Quaternion.Euler(30f, 215f, 0f);
             var fill = fillGo.AddComponent<Light>();
             fill.type = LightType.Directional;
-            fill.color = new Color(0.82f, 0.88f, 1f);
-            fill.intensity = 0.45f;
             fill.shadows = LightShadows.None;
+            style.Fill = fill;
+            style.Camera = cam;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.40f, 0.41f, 0.44f);
-            RenderSettings.ambientEquatorColor = new Color(0.36f, 0.35f, 0.33f);
-            RenderSettings.ambientGroundColor = new Color(0.22f, 0.21f, 0.20f);
-            // Çalışma anında kurulan sahnede ortam probu kendiliğinden hesaplanmaz: SH'yi doğrudan kur.
-            var sh = new SphericalHarmonicsL2();
-            sh.AddAmbientLight(RenderSettings.ambientEquatorColor);
-            sh.AddDirectionalLight(Vector3.up, RenderSettings.ambientSkyColor - RenderSettings.ambientEquatorColor, 1f);
-            RenderSettings.ambientProbe = sh;
-            DynamicGI.UpdateEnvironment();
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = Palette.Sky;
 
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var dof = profile.Add<DepthOfField>(true);
@@ -71,10 +63,11 @@ namespace Peron.Presentation
             volume.isGlobal = true;
             volume.sharedProfile = profile;
 
+            style.ApplyLook(DayCycle.Noon);   // öğle: bugünkü sahne (gece/gündüz bunu her karede değiştirir)
+            DynamicGI.UpdateEnvironment();
             if (cam != null)
             {
                 cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = Palette.Sky;
                 cam.nearClipPlane = 5f;
                 cam.farClipPlane = 250_000f;
                 cam.fieldOfView = 35f;
@@ -84,6 +77,33 @@ namespace Peron.Presentation
                 data.renderShadows = true;
             }
             return style;
+        }
+
+        /// <summary>Işık, ortam (SH dahil), sis ve gök rengini görünüme göre yazar.</summary>
+        public void ApplyLook(DayLook l)
+        {
+            Look = l;
+            if (Sun != null)
+            {
+                Sun.transform.rotation = Quaternion.Euler(l.SunPitch, DayCycle.SunYaw, 0f);
+                Sun.color = l.SunColor;
+                Sun.intensity = l.SunIntensity;
+            }
+            if (Fill != null)
+            {
+                Fill.color = l.FillColor;
+                Fill.intensity = l.FillIntensity;
+            }
+            RenderSettings.ambientSkyColor = l.AmbientSky;
+            RenderSettings.ambientEquatorColor = l.AmbientEquator;
+            RenderSettings.ambientGroundColor = l.AmbientGround;
+            // Çalışma anında kurulan sahnede ortam probu kendiliğinden hesaplanmaz: SH'yi doğrudan kur.
+            var sh = new SphericalHarmonicsL2();
+            sh.AddAmbientLight(l.AmbientEquator);
+            sh.AddDirectionalLight(Vector3.up, l.AmbientSky - l.AmbientEquator, 1f);
+            RenderSettings.ambientProbe = sh;
+            RenderSettings.fogColor = l.Sky;
+            if (Camera != null) Camera.backgroundColor = l.Sky;
         }
 
         /// <summary>Odak ve sis kameraâ€“hedef mesafesine gÃ¶re.</summary>

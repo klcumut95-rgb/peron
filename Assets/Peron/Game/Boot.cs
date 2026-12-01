@@ -14,7 +14,7 @@ namespace Peron.Game
 
         /// <summary>Sahnede koşan duman testleri ("-smoketest &lt;tür&gt; ..."); ötekiler şehir adıdır (motorsuz simülasyon).</summary>
         public static bool IsSceneSmoke(string kind) =>
-            kind == "play" || kind == "ui" || kind == "save" || kind == "career" || kind == "tutorial";
+            kind == "play" || kind == "ui" || kind == "save" || kind == "career" || kind == "tutorial" || kind == "night";
 
         void Start()
         {

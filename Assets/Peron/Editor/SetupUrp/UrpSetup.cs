@@ -78,6 +78,15 @@ namespace Peron.EditorTools
                 if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) continue;
                 AssetDatabase.CreateAsset(Peron.Presentation.Materials.CreateFromShader(transparent), path);
             }
+            const string glow = "Assets/Peron/Resources/" + Peron.Presentation.Materials.GlowPath + ".mat";
+            if (AssetDatabase.LoadAssetAtPath<Material>(glow) == null)
+            {
+                var g = Peron.Presentation.Materials.CreateFromShader(false);
+                g.EnableKeyword("_EMISSION");
+                g.SetColor("_EmissionColor", new Color(0.05f, 0.05f, 0.05f));   // siyah olursa URP anahtarı siler
+                g.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                AssetDatabase.CreateAsset(g, glow);
+            }
         }
 
         static void EnsureFolder(string parent, string name)

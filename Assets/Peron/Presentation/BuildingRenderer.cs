@@ -25,7 +25,7 @@ namespace Peron.Presentation
             var tiles = buildings
                 .GroupBy(b => (Mathf.FloorToInt(b.X / TileSize), Mathf.FloorToInt(b.Y / TileSize)))
                 .OrderBy(g => g.Key.Item2).ThenBy(g => g.Key.Item1);
-            var material = Materials.Lit(Palette.Building);
+            var material = Materials.Windows(Palette.Building);
             foreach (var tile in tiles)
             {
                 var go = new GameObject($"tile_{tile.Key.Item1}_{tile.Key.Item2}");

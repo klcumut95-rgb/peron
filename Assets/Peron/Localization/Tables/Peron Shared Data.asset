@@ -1187,6 +1187,10 @@ MonoBehaviour:
     m_Key: settings.vol.effects
     m_Metadata:
       m_Items: []
+  - m_Id: 4344578620100608
+    m_Key: settings.daynight
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

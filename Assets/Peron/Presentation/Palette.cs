@@ -57,24 +57,71 @@ namespace Peron.Presentation
     {
         public const string LitPath = "PeronMaterials/Lit";
         public const string UnlitTransparentPath = "PeronMaterials/UnlitTransparent";
+        /// <summary>Emisyonlu taban (_EMISSION açık, gerçek zamanlı emisyon): build'e emisyon varyantını taşır.</summary>
+        public const string GlowPath = "PeronMaterials/Glow";
         public const string LitShader = "Universal Render Pipeline/Lit";
         public const string UnlitShader = "Universal Render Pipeline/Unlit";
 
-        static readonly Dictionary<(Color, bool), Material> Cache = new Dictionary<(Color, bool), Material>();
+        /// <summary>Plain: düz; Transparent: saydam; Glow: gece kendi renginde yanar (hat); Windows: gece sıcak sarı (bina).</summary>
+        enum Kind { Plain, Transparent, Glow, Windows }
 
-        public static Material Lit(Color color) => Get(color, false);
-        public static Material Transparent(Color color) => Get(color, true);
+        static readonly Dictionary<(Color, Kind), Material> Cache = new Dictionary<(Color, Kind), Material>();
+        static float _night;
 
-        static Material Get(Color color, bool transparent)
+        public static Material Lit(Color color) => Get(color, Kind.Plain);
+        public static Material Transparent(Color color) => Get(color, Kind.Transparent);
+        /// <summary>Hat tüpü: gece kendi renginde ışır (bloom ile parlar).</summary>
+        public static Material Glow(Color color) => Get(color, Kind.Glow);
+        /// <summary>Bina: gece pencere ışığı gibi sıcak sarı yanar.</summary>
+        public static Material Windows(Color color) => Get(color, Kind.Windows);
+
+        public static readonly Color WindowLight = new Color(1f, 0.74f, 0.40f);
+        public const float WindowGlow = 0.45f, LineGlow = 1.1f;
+
+        static Material Get(Color color, Kind kind)
         {
-            if (Cache.TryGetValue((color, transparent), out var m) && m != null) return m;
-            var baseMat = Resources.Load<Material>(transparent ? UnlitTransparentPath : LitPath);
+            if (Cache.TryGetValue((color, kind), out var m) && m != null) return m;
+            bool transparent = kind == Kind.Transparent, glowing = kind == Kind.Glow || kind == Kind.Windows;
+            var baseMat = Resources.Load<Material>(transparent ? UnlitTransparentPath : glowing ? GlowPath : LitPath);
             m = baseMat != null ? new Material(baseMat) : CreateFromShader(transparent);
-            m.name = (transparent ? "Peron_T_" : "Peron_") + ColorUtility.ToHtmlStringRGBA(color);
+            if (glowing)
+            {
+                // Editörün malzeme doğrulaması anahtarı silmiş olsa da çalışma anında açık olsun.
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            }
+            m.name = (transparent ? "Peron_T_" : kind == Kind.Glow ? "Peron_G_" : kind == Kind.Windows ? "Peron_W_" : "Peron_")
+                     + ColorUtility.ToHtmlStringRGBA(color);
             m.color = color;
             m.enableInstancing = true;
-            Cache[(color, transparent)] = m;
+            Cache[(color, kind)] = m;
+            if (glowing) ApplyEmission(m, color, kind, _night);
             return m;
+        }
+
+        /// <summary>Gece miktarı (0–1): parlayan malzemelerin emisyonunu yazar (yalnız değişince).</summary>
+        public static void SetNight(float night)
+        {
+            night = float.IsNaN(night) ? 0f : Mathf.Clamp01(night);
+            if (Mathf.Abs(night - _night) < 1e-4f) return;
+            _night = night;
+            foreach (var kv in Cache)
+                if (kv.Value != null && (kv.Key.Item2 == Kind.Glow || kv.Key.Item2 == Kind.Windows))
+                    ApplyEmission(kv.Value, kv.Key.Item1, kv.Key.Item2, night);
+        }
+
+        public static float Night => _night;
+
+        /// <summary>Testler ve duman: malzemenin şu anki emisyonu.</summary>
+        public static Color EmissionOf(Material m) => m.HasProperty(EmissionId) ? m.GetColor(EmissionId) : Color.black;
+
+        static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+
+        static void ApplyEmission(Material m, Color color, Kind kind, float night)
+        {
+            var c = kind == Kind.Windows ? WindowLight * (WindowGlow * night) : color * (LineGlow * night);
+            c.a = 1f;
+            m.SetColor(EmissionId, c);
         }
 
         public static Material CreateFromShader(bool transparent)

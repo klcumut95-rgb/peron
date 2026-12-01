@@ -26,6 +26,15 @@ namespace Peron.Simulation
             }
         }
 
+        /// <summary>Günün geçen kesri [0, 1): gece/gündüz döngüsü bunu okur (duraklatınca sabit kalır).</summary>
+        public double DayFraction => _accumulated / _secondsPerDay;
+
+        /// <summary>Kayıttan dönüş: gün kesrini kurar ([0,1) dışı ve NaN 0 sayılır).</summary>
+        public void SetDayFraction(double f)
+        {
+            _accumulated = double.IsNaN(f) || f < 0 || f >= 1 ? 0 : f * _secondsPerDay;
+        }
+
         /// <summary>Geçen gerçek süreyi ekler ve tamamlanan oyun günü sayısını döndürür.</summary>
         public int Tick(double realSeconds)
         {

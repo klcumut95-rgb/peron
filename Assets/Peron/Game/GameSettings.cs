@@ -31,11 +31,12 @@ namespace Peron.Game
     {
         public const float MinUiScale = 0.8f, MaxUiScale = 1.25f;
         public const string LanguageKey = "peron.settings.lang", UiScaleKey = "peron.settings.ui_scale",
-            FullscreenKey = "peron.settings.fullscreen";
+            FullscreenKey = "peron.settings.fullscreen", DayNightKey = "peron.settings.daynight";
 
         string _language = "tr";
         float _uiScale = 1f;
         bool _fullscreen = true;
+        bool _dayNight = true;
 
         public event Action Changed;
 
@@ -57,6 +58,13 @@ namespace Peron.Game
             set => Set(ref _fullscreen, value);
         }
 
+        /// <summary>Gece/gündüz döngüsü (kapalıyken sabit öğle ışığı).</summary>
+        public bool DayNight
+        {
+            get => _dayNight;
+            set => Set(ref _dayNight, value);
+        }
+
         void Set<T>(ref T field, T value)
         {
             if (EqualityComparer<T>.Default.Equals(field, value)) return;
@@ -75,6 +83,7 @@ namespace Peron.Game
             _uiScale = NormalizeScale(store.GetFloat(UiScaleKey, 1f));
             int fs = store.GetInt(FullscreenKey, 1);
             _fullscreen = fs != 0;
+            _dayNight = store.GetInt(DayNightKey, 1) != 0;
             Changed?.Invoke();
         }
 
@@ -83,6 +92,7 @@ namespace Peron.Game
             store.SetString(LanguageKey, _language);
             store.SetFloat(UiScaleKey, _uiScale);
             store.SetInt(FullscreenKey, _fullscreen ? 1 : 0);
+            store.SetInt(DayNightKey, _dayNight ? 1 : 0);
             store.Flush();
         }
     }

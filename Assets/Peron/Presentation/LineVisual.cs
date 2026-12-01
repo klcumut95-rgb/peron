@@ -97,7 +97,7 @@ namespace Peron.Presentation
             }
             else
             {
-                r.sharedMaterial = Materials.Lit(Color);
+                r.sharedMaterial = Materials.Glow(Color);
                 r.shadowCastingMode = ShadowCastingMode.On;
             }
         }

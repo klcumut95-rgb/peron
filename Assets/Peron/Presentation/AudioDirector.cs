@@ -24,7 +24,9 @@ namespace Peron.Presentation
         AudioSource _hum, _waves, _sfx;
         float _musicGain = 1f, _cutoff = AudioMix.OpenCutoffHz, _sceneGain, _sceneTarget = 1f;
         bool _loading;
-        float _humTarget = 0.6f, _wavesTarget = 0.3f, _humGain, _wavesGain;
+        float _humTarget = 0.6f, _wavesTarget = 0.3f, _humGain, _wavesGain, _night;
+        /// <summary>Gece şehir uğultusu bu oranda kısılır (şehir sakinleşir).</summary>
+        public const float NightHumCut = 0.3f;
         int _layers = 1;
         MusicTarget _target = AudioMix.MusicTarget(false, false);
 
@@ -178,6 +180,9 @@ namespace Peron.Presentation
             _wavesTarget = Mathf.Clamp01(waves);
         }
 
+        /// <summary>Gece miktarı (0–1; DayNight yazar).</summary>
+        public void SetNight(float night) => _night = float.IsNaN(night) ? 0f : Mathf.Clamp01(night);
+
         float _lastAt = -1f;
 
         public void Play(Sfx s)
@@ -213,7 +218,7 @@ namespace Peron.Presentation
             _humGain = Mathf.Lerp(_humGain, _humTarget, k);
             _wavesGain = Mathf.Lerp(_wavesGain, _wavesTarget, k);
             float amb = AudioMix.Volume(Volume.Master, Volume.Ambient) * _sceneGain;
-            _hum.volume = amb * _humGain;
+            _hum.volume = amb * _humGain * (1f - NightHumCut * _night);
             _waves.volume = amb * _wavesGain;
         }
 

@@ -210,6 +210,11 @@ namespace Peron.Presentation.Tests
             Assert.AreEqual("en", settings.Language);
             view.Press("settings-fullscreen");
             Assert.IsFalse(settings.Fullscreen);
+            Assert.IsTrue(settings.DayNight);
+            view.Press("settings-daynight");
+            Assert.IsFalse(settings.DayNight);
+            Assert.AreEqual(Loc.Get("settings.off"), root.Q<Button>("settings-daynight").text);
+            Assert.IsFalse(string.IsNullOrEmpty(root.Q<Label>("settings-daynight-label").text));
             view.SetScalePercent(120);
             Assert.AreEqual(1.2f, settings.UiScale, 1e-4);
             Assert.AreEqual("Türkçe", root.Q<Button>("settings-lang-tr").text);   // dil adları kendi dilinde
