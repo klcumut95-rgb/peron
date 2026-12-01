@@ -22,6 +22,36 @@
                 <ui:Label name="settings-fullscreen-label" class="value value--small" />
                 <ui:Button name="settings-fullscreen" class="btn" />
             </ui:VisualElement>
+            <ui:VisualElement name="settings-audio">
+            <ui:VisualElement class="setting-row">
+                <ui:Label name="settings-vol-master-label" class="value value--small" />
+                <ui:VisualElement class="row">
+                    <ui:Slider name="settings-vol-master" low-value="0" high-value="100" />
+                    <ui:Label name="settings-vol-master-value" class="label" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="setting-row">
+                <ui:Label name="settings-vol-music-label" class="value value--small" />
+                <ui:VisualElement class="row">
+                    <ui:Slider name="settings-vol-music" low-value="0" high-value="100" />
+                    <ui:Label name="settings-vol-music-value" class="label" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="setting-row">
+                <ui:Label name="settings-vol-ambient-label" class="value value--small" />
+                <ui:VisualElement class="row">
+                    <ui:Slider name="settings-vol-ambient" low-value="0" high-value="100" />
+                    <ui:Label name="settings-vol-ambient-value" class="label" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="setting-row">
+                <ui:Label name="settings-vol-effects-label" class="value value--small" />
+                <ui:VisualElement class="row">
+                    <ui:Slider name="settings-vol-effects" low-value="0" high-value="100" />
+                    <ui:Label name="settings-vol-effects-value" class="label" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            </ui:VisualElement>
             <ui:Button name="settings-back" class="btn btn--active" />
         </ui:VisualElement>
     </ui:VisualElement>

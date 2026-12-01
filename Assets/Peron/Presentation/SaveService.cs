@@ -85,7 +85,7 @@ namespace Peron.Presentation
                 return;
             }
             LaunchRequest.Save = d;
-            (loadScene ?? (() => SceneManager.LoadScene(Boot.GameSceneName)))();
+            (loadScene ?? (() => AudioDirector.LoadScene(Boot.GameSceneName)))();
         }
     }
 }

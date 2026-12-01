@@ -22,6 +22,17 @@ namespace Peron.Presentation
     {
         static GameSettings _current;
         static ISettingsStore _store;
+        static VolumeSettings _volume;
+
+        /// <summary>Ses sürgüleri (aynı depoda; değişince kaydedilir).</summary>
+        public static VolumeSettings Volume
+        {
+            get
+            {
+                if (_current == null) Init(new PlayerPrefsSettingsStore());
+                return _volume;
+            }
+        }
 
         static bool? _appliedFullscreen;
 
@@ -56,6 +67,9 @@ namespace Peron.Presentation
             _current = new GameSettings();
             _current.Load(store);
             _current.Changed += OnChanged;
+            var volume = VolumeSettings.Load(store);
+            volume.Changed += () => volume.Save(_store);
+            _volume = volume;
             Apply();
         }
 

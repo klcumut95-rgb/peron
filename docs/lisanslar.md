@@ -29,3 +29,8 @@ ekranında ve harita köşesinde gösterilmelidir.
 - Sürüm 4.1, https://github.com/rsms/inter (© 2016 The Inter Project Authors)
 - Dosyalar: `Assets/Peron/UI/Fonts/Inter-{Regular,SemiBold,Bold}.ttf`, lisans metni yanındaki `OFL.txt`.
 - Ticari oyunda gömülü kullanım serbesttir; font tek başına satılamaz. Krediler ekranında anılır.
+
+## Oyun sesleri ve müzik — özgün (Peron)
+
+- Bütün efektler, ortam sesleri ve müzik çalışma anında kodla sentezlenir (`Assets/Peron/Game/Audio/Synth.cs`).
+- Örnek, kayıt, ses paketi ya da yapay zekâ ile üretilmiş ses dosyası kullanılmaz; üçüncü taraf lisansı yoktur.

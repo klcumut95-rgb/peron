@@ -55,6 +55,8 @@ namespace Peron.Presentation
             try
             {
                 Loc.UseUnityLocalization();
+                // Duman testleri geliştiricinin kayıtlı ayarlarına (ör. sessize alınmış müzik) bağlı olmasın.
+                if (smoke) SettingsService.Init(new MemorySettingsStore());
                 _ = SettingsService.Current;   // ayarları yükle ve uygula (dil, tam ekran)
                 _session = smoke ? null : OpenPendingSave();
                 if (_session == null) _session = GameSession.Create(city, mode);
@@ -238,10 +240,13 @@ namespace Peron.Presentation
             Click(free);
             yield return null;
             bool closed = !ElementShown("tutorial");
+            var audio = AudioDirector.Current;
+            float music = audio == null ? 0f : audio.MusicVolume(MusicLayer.Pad) + audio.MusicVolume(MusicLayer.Arp);
+            int sfx = audio == null ? 0 : audio.PlayedCount;
             string summary = $"mode=tutorial done=1 highlight={highlighted} closed={(closed ? 1 : 0)} days={days} " +
-                             $"riders={s.State.LastRiders.TotalDailyRiders} frame_ms={_frameMs:0.0}";
+                             $"riders={s.State.LastRiders.TotalDailyRiders} music={music:0.00} sfx={sfx} frame_ms={_frameMs:0.0}";
             if (_smokeFailed) yield break;
-            if (closed)
+            if (closed && music > 0f && !float.IsNaN(music) && sfx > 0)
             {
                 Debug.Log("PERON_SMOKE_OK " + summary);
                 Application.Quit(0);

@@ -38,6 +38,7 @@ namespace Peron.UI
         public PromiseListView Promises { get; private set; }
         /// <summary>Eğitim modunda yeni oturumun paneli; aksi halde null.</summary>
         public TutorialView Tutorial { get; private set; }
+        readonly AudioCueTracker _cues = new AudioCueTracker();
         int _listedVersion = -1, _listedDay = -1;
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
@@ -118,13 +119,14 @@ namespace Peron.UI
             if (_session.Reports.Current != null) Report.Show(_session.Reports.Current, _session.Reports.History);
 
             Pause = new PauseMenuView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.PauseMenu), _session.Clock);
-            Settings = new SettingsView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.Settings), SettingsService.Current);
+            Settings = new SettingsView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.Settings), SettingsService.Current,
+                SettingsService.Volume);
             Pause.SettingsRequested += () => { SettingsService.SyncFullscreenFromScreen(); Settings.Show(); };
             Pause.MainMenuRequested += () =>
             {
                 if (SaveService.Current != null && !SaveService.Current.TryLeaveToMenu()) return;   // uyarı toast'ı görünsün
                 Pause.Close();
-                SceneManager.LoadScene(Boot.MenuSceneName);
+                AudioDirector.LoadScene(Boot.MenuSceneName);
             };
             Saves = new SaveListView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.SaveList), CityPackage.ListCities(),
                 () => _session.IsDirty);
@@ -167,9 +169,14 @@ namespace Peron.UI
                 Tutorial.MenuRequested += () =>
                 {
                     SaveService.Current?.TryLeaveToMenu();   // otomatik kayıt: "Devam et" eğitim şehrini açar; sonuç yok sayılır
-                    SceneManager.LoadScene(Boot.MenuSceneName);
+                    AudioDirector.LoadScene(Boot.MenuSceneName);
                 };
             }
+            AudioDirector.Ensure();
+            AudioCues.AttachClicks(_doc.rootVisualElement);
+            if (_input != null) _input.LineBuilt += _ => AudioDirector.Current?.Play(Sfx.Reward);
+            state.LineOpened += _ => AudioDirector.Current?.Play(Sfx.Reward);
+            state.StoryChanged += e => AudioDirector.Current?.Play(AudioCues.ForStory(e.Kind));
             Pause.QuitRequested += Application.Quit;
             Settings.Back += () => Settings.Hide();
             UiScale.Bind(SettingsService.Current, UiCatalog.RuntimePanel);
@@ -196,6 +203,26 @@ namespace Peron.UI
             return doc;
         }
 
+        /// <summary>Müzik bağlamı (açık hat, duraklatma, açık rapor/kart), ortam (kamera uzaklığı) ve olay sesleri.</summary>
+        void UpdateAudio()
+        {
+            var dir = AudioDirector.Current;
+            if (dir == null) return;
+            int open = 0;
+            foreach (var l in _session.Network.Lines) if (l.Status == LineStatus.Open) open++;
+            bool modal = Report.IsOpen || StoryOpen || ProjectOpen;
+            // Rapor/kart açıkken saat durur; bu, oyuncunun duraklatması sayılmaz (yalnız kısma, süzgeç yok).
+            dir.SetMusicContext(open, (_session.Clock.Speed == 0 && !modal) || Pause.IsOpen, modal);
+            if (_session.CameraRig != null)
+            {
+                var (hum, waves) = AudioCues.Ambient(_session.CameraRig.State.Distance);
+                dir.SetAmbient(hum, waves);
+            }
+            foreach (var s in _cues.Step(_session.Editor.Draft.Count, _session.Toasts.Visible(Time.unscaledTimeAsDouble),
+                         modal || Pause.IsOpen))
+                dir.Play(s);
+        }
+
         bool ProjectOpen => Projects != null && Projects.IsOpen;
         bool StoryOpen => Story != null && Story.IsOpen;
 
@@ -208,6 +235,7 @@ namespace Peron.UI
             var st = _session.State;
             Promises?.Render(st.Story, st, CareerState.AbsoluteDay(st.Year, st.Day));
             Story?.Pump();
+            UpdateAudio();
             if (Tutorial != null && !Tutorial.State.Finished)
             {
                 Tutorial.State.Update(TutorialView.FactsOf(_session));

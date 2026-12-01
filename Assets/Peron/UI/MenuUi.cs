@@ -46,9 +46,13 @@ namespace Peron.UI
             var cities = CityPackage.ListCities();
             Main = new MainMenuView(root, cities);
             Main.SetProfile(CareerProfile.Load(GameSession.ProfileFile));
-            Settings = new SettingsView(AddScreen(root, catalog.Settings), settings);
+            Settings = new SettingsView(AddScreen(root, catalog.Settings), settings, SettingsService.Volume);
             Credits = new CreditsView(AddScreen(root, catalog.Credits), cities);
 
+            var audio = AudioDirector.Ensure();
+            audio.SetMusicContext(0, false, false);   // menüde yalnız pad
+            audio.SetAmbient(0.35f, 0.25f);
+            AudioCues.AttachClicks(root);
             WirePlay(Main, LoadGame);
             WireTutorial(Main, LoadGame);
             Saves = new SaveListView(AddScreen(root, catalog.SaveList), cities, () => false);
@@ -76,7 +80,7 @@ namespace Peron.UI
 
         public void Play(string cityId) => Launch(Main, cityId, LoadGame);
 
-        static void LoadGame() => SceneManager.LoadScene(Boot.GameSceneName);
+        static void LoadGame() => AudioDirector.LoadScene(Boot.GameSceneName);
 
         /// <summary>Menüde şehir seçilince (Oyna) Launch çalışır; Start bunu kullanır.</summary>
         public static void WirePlay(MainMenuView main, System.Action loadGame) =>

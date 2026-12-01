@@ -264,14 +264,31 @@ namespace Peron.UI
     public sealed class SettingsView : ScreenView
     {
         readonly GameSettings _settings;
+        readonly VolumeSettings _volume;
         readonly Slider _scale;
         float? _pendingPercent;
+        bool _volumeDirty;
+
+        static readonly string[] VolumeIds = { "master", "music", "ambient", "effects" };
 
         public event Action Back;
 
-        public SettingsView(VisualElement root, GameSettings settings) : base(root, "settings")
+        /// <summary>volume null ise ses satırları gizlenir.</summary>
+        public SettingsView(VisualElement root, GameSettings settings, VolumeSettings volume = null) : base(root, "settings")
         {
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            _volume = volume;
+            Q<VisualElement>("settings-audio").style.display = volume == null ? DisplayStyle.None : DisplayStyle.Flex;
+            if (volume != null)
+                foreach (var id in VolumeIds)
+                {
+                    string v = id;
+                    var s = Q<Slider>("settings-vol-" + v);
+                    // Sürüklerken düzey anında duyulur; kayıt bırakınca ya da kapanınca (CommitVolume).
+                    s.RegisterValueChangedCallback(e => PreviewVolume(v, e.newValue));
+                    s.RegisterCallback<PointerUpEvent>(_ => CommitVolume(), TrickleDown.TrickleDown);
+                    s.RegisterCallback<PointerCaptureOutEvent>(_ => CommitVolume(), TrickleDown.TrickleDown);
+                }
             _scale = Q<Slider>("settings-scale");
             _scale.lowValue = GameSettings.MinUiScale * 100;
             _scale.highValue = GameSettings.MaxUiScale * 100;
@@ -304,7 +321,33 @@ namespace Peron.UI
         public override void Hide()
         {
             CommitScale();
+            CommitVolume();
             base.Hide();
+        }
+
+        /// <summary>Sürgü değeri: anında uygulanır (duyulur), kayıt CommitVolume'da.</summary>
+        public void PreviewVolume(string id, float pct)
+        {
+            pct = (float)Math.Round(pct);
+            switch (id)
+            {
+                case "master": _volume.Master = pct; break;
+                case "music": _volume.Music = pct; break;
+                case "ambient": _volume.Ambient = pct; break;
+                default: _volume.Effects = pct; break;
+            }
+            _volumeDirty = true;
+            Q<Label>($"settings-vol-{id}-value").text = Loc.Get("settings.percent", (int)pct);
+        }
+
+        float VolumeOf(string id) => id == "master" ? _volume.Master : id == "music" ? _volume.Music
+            : id == "ambient" ? _volume.Ambient : _volume.Effects;
+
+        public void CommitVolume()
+        {
+            if (!_volumeDirty) return;
+            _volumeDirty = false;
+            _volume.NotifyChanged();
         }
 
         public void SetScalePercent(float percent)
@@ -332,6 +375,14 @@ namespace Peron.UI
             int pct = (int)Math.Round(_settings.UiScale * 100);
             _scale.SetValueWithoutNotify(pct);
             Q<Label>("settings-scale-value").text = Loc.Get("settings.percent", pct);
+            if (_volume == null) return;
+            foreach (var id in VolumeIds)
+            {
+                int v = (int)Math.Round(VolumeOf(id));
+                Q<Label>($"settings-vol-{id}-label").text = Loc.Get("settings.vol." + id);
+                Q<Slider>("settings-vol-" + id).SetValueWithoutNotify(v);
+                Q<Label>($"settings-vol-{id}-value").text = Loc.Get("settings.percent", v);
+            }
         }
 
         public override void Dispose()
