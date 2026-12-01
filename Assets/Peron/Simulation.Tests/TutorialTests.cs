@@ -129,6 +129,17 @@ namespace Peron.Simulation.Tests
         }
 
         [Test]
+        public void Tutorial_SmokeRunsInGameScene()
+        {
+            Assert.IsTrue(Boot.IsSceneSmoke("tutorial"));
+            Assert.IsTrue(Boot.IsSceneSmoke("career"));
+            Assert.IsFalse(Boot.IsSceneSmoke("istanbul"));
+        }
+
+        [Test]
+        public void Tutorial_ParseMode() => Assert.AreEqual(StartMode.Tutorial, LaunchRequest.ParseMode("tutorial"));
+
+        [Test]
         public void Tutorial_TextKeys_TrEn()
         {
             var csv = File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath, "Peron", "Localization", "strings.csv"));

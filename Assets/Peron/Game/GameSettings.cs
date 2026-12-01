@@ -107,6 +107,7 @@ namespace Peron.Game
                 case "today": return StartMode.Today;
                 case "empty": return StartMode.Empty;
                 case "career": return StartMode.Career;
+                case "tutorial": return StartMode.Tutorial;
                 default: return null;
             }
         }

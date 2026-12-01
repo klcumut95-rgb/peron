@@ -12,6 +12,10 @@ namespace Peron.Game
         public const string GameSceneName = "Game";
         public const string MenuSceneName = "Menu";
 
+        /// <summary>Sahnede koşan duman testleri ("-smoketest &lt;tür&gt; ..."); ötekiler şehir adıdır (motorsuz simülasyon).</summary>
+        public static bool IsSceneSmoke(string kind) =>
+            kind == "play" || kind == "ui" || kind == "save" || kind == "career" || kind == "tutorial";
+
         void Start()
         {
             var args = Environment.GetCommandLineArgs();
@@ -22,7 +26,7 @@ namespace Peron.Game
                 SceneManager.LoadScene(Array.IndexOf(args, "-city") >= 0 ? GameSceneName : MenuSceneName);
                 return;
             }
-            if (i + 1 < args.Length && (args[i + 1] == "play" || args[i + 1] == "ui" || args[i + 1] == "save" || args[i + 1] == "career"))
+            if (i + 1 < args.Length && IsSceneSmoke(args[i + 1]))
             {
                 SceneManager.LoadScene(args[i + 1] == "ui" ? MenuSceneName : GameSceneName);
                 return;

@@ -37,11 +37,12 @@ namespace Peron.Presentation
             int i = Array.IndexOf(args, "-smoketest");
             bool saveSmoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "save";
             bool careerSmoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "career";
-            bool smoke = saveSmoke || careerSmoke || (i >= 0 && i + 2 < args.Length && args[i + 1] == "play");
-            if (saveSmoke || careerSmoke)
+            bool tutorialSmoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "tutorial";
+            bool smoke = saveSmoke || careerSmoke || tutorialSmoke || (i >= 0 && i + 2 < args.Length && args[i + 1] == "play");
+            if (saveSmoke || careerSmoke || tutorialSmoke)
             {
                 city = args[i + 2];
-                mode = careerSmoke ? StartMode.Career : StartMode.Today;
+                mode = careerSmoke ? StartMode.Career : tutorialSmoke ? StartMode.Tutorial : StartMode.Today;
                 Application.logMessageReceived += OnLog;
             }
             else if (smoke)
@@ -68,6 +69,7 @@ namespace Peron.Presentation
             }
             if (saveSmoke) StartCoroutine(SaveSmoke(Arg(args, "-savedir")));
             else if (careerSmoke) StartCoroutine(CareerSmoke(Arg(args, "-shot")));
+            else if (tutorialSmoke) StartCoroutine(TutorialSmoke(Arg(args, "-shot")));
             else if (smoke)
                 StartCoroutine(mode == StartMode.Today ? PlayTodaySmoke(Arg(args, "-shot")) : PlaySmoke(city, Arg(args, "-shot")));
         }
@@ -186,6 +188,80 @@ namespace Peron.Presentation
         }
 
         /// <summary>Ekran katmanı (ör. "chapter-card") açık mı: screen--hidden sınıfı yoksa açık.</summary>
+        /// <summary>Eğitim: oyuncunun yapacağı eylemlerle 11 adımın hepsi geçilmeli; bitişte panel kapanmalı.</summary>
+        IEnumerator TutorialSmoke(string shotPath)
+        {
+            yield return null;
+            yield return null;
+            var s = _session;
+            for (int k = 0; k < 2; k++)
+            {
+                var cont = FindButton("tutorial-continue");
+                if (cont == null) { Fail($"eğitim paneli/Devam yok (adım {k + 1})"); yield break; }
+                Click(cont);
+                yield return null;
+            }
+            int highlighted = 0;
+            for (int f = 0; f < 30 && highlighted == 0; f++)
+            {
+                var heat = FindButton("heatmap-btn");
+                if (heat != null && heat.ClassListContains("tutorial-highlight")) highlighted = 1;
+                yield return null;
+            }
+            if (highlighted == 0) { Fail("ısı haritası düğmesi vurgulanmadı"); yield break; }
+            s.CycleHeatmap();
+            yield return null;
+            var (a, b) = SmokeTest.PickStations(s.Grid);
+            s.Editor.Begin(TransitMode.Metro, Elevation.Underground);
+            yield return null;
+            s.Editor.Click(a, 1);
+            s.Editor.Click(new Float2((a.X + b.X) / 2, (a.Y + b.Y) / 2), 1);
+            s.Editor.Click(b, 1);
+            yield return null;
+            var issue = s.Editor.PreviewIssue;
+            if (s.Editor.Commit(out var id) != CommitResult.Built) { Fail("eğitim hattı kurulamadı: " + issue); yield break; }
+            yield return null;
+            try { SmokeTest.Equip(s.Network, s.Treasury, id, 4); }
+            catch (InvalidOperationException ex) { Fail("eğitim hattına araç verilemedi: " + ex.Message); yield break; }
+            yield return null;
+            s.Clock.Speed = 1;
+            int limit = s.Network.GetLine(id).BuildDaysTotal + 10, days = 0;
+            UnityEngine.UIElements.Button free = null;
+            for (; days < limit && (free = FindButton("tutorial-free")) == null; days++)
+            {
+                s.Tick(60f / s.Clock.Speed);
+                yield return null;
+            }
+            if (free == null) { Fail($"eğitim bitiş adımına varılamadı: riders={s.State.LastRiders.TotalDailyRiders} days={days}"); yield break; }
+            FrameNetwork(s);
+            yield return Settle(s);
+            if (!string.IsNullOrEmpty(shotPath)) yield return WriteShotWithUi(s, shotPath);
+            Click(free);
+            yield return null;
+            bool closed = !ElementShown("tutorial");
+            string summary = $"mode=tutorial done=1 highlight={highlighted} closed={(closed ? 1 : 0)} days={days} " +
+                             $"riders={s.State.LastRiders.TotalDailyRiders} frame_ms={_frameMs:0.0}";
+            if (_smokeFailed) yield break;
+            if (closed)
+            {
+                Debug.Log("PERON_SMOKE_OK " + summary);
+                Application.Quit(0);
+            }
+            else Fail(summary);
+        }
+
+        /// <summary>Öğe bir belgede var ve kendi satır içi stili onu gizlemiyor (üst öğe gizliyse alt düğme görünür sanılmasın diye).</summary>
+        static bool ElementShown(string name)
+        {
+            foreach (var doc in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None))
+            {
+                var root = doc.rootVisualElement;
+                var e = root == null ? null : UnityEngine.UIElements.UQueryExtensions.Q(root, name);
+                if (e != null && e.style.display != UnityEngine.UIElements.DisplayStyle.None) return true;
+            }
+            return false;
+        }
+
         static bool ScreenOpen(string name)
         {
             foreach (var doc in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None))
