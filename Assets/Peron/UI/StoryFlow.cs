@@ -29,6 +29,7 @@ namespace Peron.UI
             _state = state ?? throw new ArgumentNullException(nameof(state));
             _notify = notify ?? ((k, a) => { });
             _state.StoryChanged += OnStory;
+            _reports.AllClosed += Pump;   // rapor kapanır kapanmaz: arada simülasyon karesi kalmasın
             _card.StartRequested += Close;
         }
 

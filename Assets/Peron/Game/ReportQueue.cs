@@ -22,6 +22,8 @@ namespace Peron.Game
         public YearReport Current { get; private set; }
         public IReadOnlyList<YearReport> History => _history;
         public event Action<YearReport> Opened;
+        /// <summary>Son rapor kapandı ve hız geri verildi (bekleyen bölüm kartı hemen açılabilir).</summary>
+        public event Action AllClosed;
 
         public void Enqueue(YearReport r)
         {
@@ -57,6 +59,7 @@ namespace Peron.Game
             }
             Current = null;
             _clock.Speed = _speedBefore;
+            AllClosed?.Invoke();
         }
     }
 }

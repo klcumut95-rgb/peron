@@ -88,6 +88,18 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void Session_Career_DistrictMapLoadedOnce()
+        {
+            var a = _a = GameSession.Create("istanbul", StartMode.Career);
+            Assert.IsNotNull(a.Districts);
+            Assert.AreSame(a.Districts, a.Desk.Districts, "masa oturumun haritasını kullanır");
+            Assert.AreEqual(SaveError.None, GameSession.TryBuild(a.Capture(), out var p));
+            var b = _b = GameSession.Load(p);
+            Assert.AreSame(b.Districts, b.Desk.Districts);
+            Assert.AreSame(p.Districts, b.Districts, "kayıttan açılışta harita bir kez yüklenir");
+        }
+
+        [Test]
         public void LaunchRequest_ParsesCareer()
         {
             Assert.AreEqual(StartMode.Career, LaunchRequest.ParseMode("career"));

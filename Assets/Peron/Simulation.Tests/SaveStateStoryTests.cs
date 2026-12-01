@@ -45,6 +45,7 @@ namespace Peron.Simulation.Tests
             var d = SaveState.Capture(n, t, s, new YearReport[0]);
             d.cityId = "istanbul";
             d.mode = "Career";
+            d.year = 3; d.day = 0;   // bölüm başlangıcı (400. gün) geçmişte kalsın
             return d;
         }
 
@@ -68,6 +69,17 @@ namespace Peron.Simulation.Tests
         }
 
         [Test]
+        public void Save_Story_CompleteAtLastChapter_Ok()
+        {
+            var (s, n, t) = Career(true);
+            var d = Capture(s, n, t);
+            d.storyChapter = 4;
+            d.storyComplete = true;
+            Assert.AreEqual(SaveResult.Ok, SaveState.Restore(d, TestCities.Uniform(10, 1), out _, out _, out var r, out _));
+            Assert.IsTrue(r.Story.Complete);
+        }
+
+        [Test]
         public void Save_Story_NoProfitYet_RoundTripsAsNull()
         {
             var (s, n, t) = Career(true);
@@ -86,6 +98,12 @@ namespace Peron.Simulation.Tests
             yield return new TestCaseData((Action<SaveData>)(d => d.storyApproved = -1)).SetName("Save_Story_Corrupt_NegativeApproved");
             yield return new TestCaseData((Action<SaveData>)(d => d.storyChapterStart = -1)).SetName("Save_Story_Corrupt_NegativeStart");
             yield return new TestCaseData((Action<SaveData>)(d => d.cityId = "bursa")).SetName("Save_Story_Corrupt_NoCatalog");
+            yield return new TestCaseData((Action<SaveData>)(d => d.storyComplete = true)).SetName("Save_Story_Corrupt_CompleteBeforeLastChapter");
+            yield return new TestCaseData((Action<SaveData>)(d => d.storyChapterStart = CareerState.AbsoluteDay(d.year, d.day) + 1))
+                .SetName("Save_Story_Corrupt_StartInFuture");
+            yield return new TestCaseData((Action<SaveData>)(d => d.unlockedModes = new[] { "Tram" })).SetName("Save_Story_Corrupt_StartModesMissing");
+            yield return new TestCaseData((Action<SaveData>)(d => d.unlockedTiers = new[] { "Large" })).SetName("Save_Story_Corrupt_StartTiersMissing");
+            yield return new TestCaseData((Action<SaveData>)(d => d.storyChapter = 0)).SetName("Save_Story_Corrupt_CareerCatalogCityWithoutStory");
         }
 
         [TestCaseSource(nameof(CorruptCases))]

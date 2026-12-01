@@ -282,9 +282,8 @@ namespace Peron.Presentation.Tests
             flow.Pump();
             Assert.IsFalse(card.Visible, "rapor açıkken kart beklemede");
             reports.Close();
-            Assert.AreEqual(2, clock.Speed);
-            flow.Pump();
-            Assert.IsTrue(card.Visible);
+            Assert.IsTrue(card.Visible, "rapor kapanır kapanmaz kart açılır (arada simülasyon karesi yok)");
+            Assert.AreEqual(0, clock.Speed);
             Assert.AreEqual(Loc.Get("career.istanbul.2.headline"), card.Root.Q<Label>("chapter-headline").text);
             Assert.AreEqual(0, clock.Speed);
             card.Press("chapter-start");

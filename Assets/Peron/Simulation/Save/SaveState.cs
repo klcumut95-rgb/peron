@@ -114,6 +114,8 @@ namespace Peron.Simulation
                         history, cds.Select(c => new KeyValuePair<string, int>(c.key, c.untilDay)));
                     state.Career = career;
                 }
+                // Katalogdaki şehirde kariyer kaydı hikâyesiz olamaz (format 2 geçişi 1. bölümü yazar).
+                if (d.storyChapter == 0 && d.career && CareerCatalog.For(d.cityId) != null) return SaveResult.Corrupt;
                 if (d.storyChapter != 0 && !RestoreStory(d, state, districts)) return SaveResult.Corrupt;
                 net = n; t = treasury; s = state; reports = list;
                 return SaveResult.Ok;
@@ -192,9 +194,12 @@ namespace Peron.Simulation
             if (!d.career || city == null) return false;
             if (d.storyChapter < 1 || d.storyChapter > city.Chapters.Count || d.storyChapterStart < 0
                 || d.storyApproved < 0 || d.storyKept == null || d.storyKept.Length != 3) return false;
+            if (d.storyChapterStart > CareerState.AbsoluteDay(d.year, d.day)) return false;        // başlangıç gelecekte olamaz
+            if (d.storyComplete && d.storyChapter != city.Chapters.Count) return false;          // son bölümden önce bitmez
             if (!TryParseAll<TransitMode>(d.storyApprovedModes, out var approved)
                 || !TryParseAll<TransitMode>(d.unlockedModes, out var modes)
                 || !TryParseAll<VehicleTier>(d.unlockedTiers, out var tiers)) return false;
+            if (Unlocks.StartModes.Any(m => !modes.Contains(m)) || Unlocks.StartTiers.Any(x => !tiers.Contains(x))) return false;
             var story = new StoryState(city, districts, d.storyChapterStart);
             story.Restore(d.storyChapter, d.storyChapterStart, d.storyKept, d.storyApproved, approved,
                 d.storyHasProfit ? d.storyBestProfit : (long?)null, d.storyComplete);
