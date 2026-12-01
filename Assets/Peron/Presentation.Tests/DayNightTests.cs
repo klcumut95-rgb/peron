@@ -61,6 +61,30 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void GlowMaterials_HaveEmissionKeyword_AndBaseAssetExists()
+        {
+            Assert.IsTrue(Materials.Windows(Palette.Building).IsKeywordEnabled("_EMISSION"));
+            Assert.IsTrue(Materials.Glow(Color.green).IsKeywordEnabled("_EMISSION"));
+            var baseMat = Resources.Load<Material>(Materials.GlowPath);
+            Assert.IsNotNull(baseMat, "Resources/PeronMaterials/Glow.mat build'e emisyon varyantını taşır");
+            Assert.IsTrue(baseMat.IsKeywordEnabled("_EMISSION"));
+        }
+
+        [Test]
+        public void SettingToggle_OffThenOn_FollowsClockAgain()
+        {
+            _clock.Tick(0.72 * 60);
+            _dn.Step();
+            Assert.AreEqual(1f, Materials.Night, 1e-4);
+            _settings.DayNight = false;
+            _dn.Step();
+            Assert.AreEqual(0f, Materials.Night, 1e-4, "kapalı: ışıklar söner");
+            _settings.DayNight = true;
+            _dn.Step();
+            Assert.AreEqual(1f, Materials.Night, 1e-4);
+        }
+
+        [Test]
         public void SettingOff_HoldsNoon()
         {
             _clock.Tick(0.72 * 60);

@@ -85,6 +85,18 @@ namespace Peron.Simulation.Tests
         }
 
         [Test]
+        public void Clock_SetDayFraction_RestoresAndRejectsBadValues()
+        {
+            var c = new SimulationClock(60);
+            c.SetDayFraction(0.7);
+            Assert.AreEqual(0.7, c.DayFraction, 1e-9);
+            c.SetDayFraction(double.NaN);
+            Assert.AreEqual(0, c.DayFraction);
+            c.SetDayFraction(1.5);
+            Assert.AreEqual(0, c.DayFraction);
+        }
+
+        [Test]
         public void NightSmoke_RunsInGameScene() => Assert.IsTrue(Boot.IsSceneSmoke("night"));
 
         [Test]

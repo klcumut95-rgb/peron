@@ -57,6 +57,8 @@ namespace Peron.Presentation
     {
         public const string LitPath = "PeronMaterials/Lit";
         public const string UnlitTransparentPath = "PeronMaterials/UnlitTransparent";
+        /// <summary>Emisyonlu taban (_EMISSION açık, gerçek zamanlı emisyon): build'e emisyon varyantını taşır.</summary>
+        public const string GlowPath = "PeronMaterials/Glow";
         public const string LitShader = "Universal Render Pipeline/Lit";
         public const string UnlitShader = "Universal Render Pipeline/Unlit";
 
@@ -79,15 +81,21 @@ namespace Peron.Presentation
         static Material Get(Color color, Kind kind)
         {
             if (Cache.TryGetValue((color, kind), out var m) && m != null) return m;
-            bool transparent = kind == Kind.Transparent;
-            var baseMat = Resources.Load<Material>(transparent ? UnlitTransparentPath : LitPath);
+            bool transparent = kind == Kind.Transparent, glowing = kind == Kind.Glow || kind == Kind.Windows;
+            var baseMat = Resources.Load<Material>(transparent ? UnlitTransparentPath : glowing ? GlowPath : LitPath);
             m = baseMat != null ? new Material(baseMat) : CreateFromShader(transparent);
+            if (glowing)
+            {
+                // Editörün malzeme doğrulaması anahtarı silmiş olsa da çalışma anında açık olsun.
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            }
             m.name = (transparent ? "Peron_T_" : kind == Kind.Glow ? "Peron_G_" : kind == Kind.Windows ? "Peron_W_" : "Peron_")
                      + ColorUtility.ToHtmlStringRGBA(color);
             m.color = color;
             m.enableInstancing = true;
             Cache[(color, kind)] = m;
-            if (kind == Kind.Glow || kind == Kind.Windows) ApplyEmission(m, color, kind, _night);
+            if (glowing) ApplyEmission(m, color, kind, _night);
             return m;
         }
 
@@ -125,10 +133,6 @@ namespace Peron.Presentation
                 m.SetFloat("_Smoothness", 0.12f);
                 m.SetFloat("_SpecularHighlights", 0f);
                 m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-                // Emisyon varyantı açık (siyah = etkisiz): gece ışıkları için build'de shader varyantı bulunsun.
-                m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", Color.black);
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
             }
             return m;
         }

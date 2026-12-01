@@ -111,6 +111,18 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void Session_Load_RestoresTimeOfDay()
+        {
+            var a = _a = GameSession.Create("istanbul", StartMode.Empty);
+            a.Clock.SetDayFraction(0.7);
+            var b = Reload(a);
+            Assert.AreEqual(0.7, b.Clock.DayFraction, 1e-9, "gece kaydedilen oyun gece açılır");
+            Assert.AreEqual(0, b.Clock.Speed);
+            var json = JsonUtility.ToJson(a.Capture());
+            Assert.AreEqual(0.7, JsonUtility.FromJson<SaveData>(json).dayFraction, 1e-9);
+        }
+
+        [Test]
         public void Session_Load_ReportsHistoryRestored()
         {
             var a = _a = GameSession.Create("istanbul", StartMode.Empty);

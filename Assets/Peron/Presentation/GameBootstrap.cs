@@ -343,9 +343,16 @@ namespace Peron.Presentation
             if (!string.IsNullOrEmpty(shotPath)) yield return WriteShotWithUi(s, shotPath);
             var look = s.DayNight.Look;
             float sun = s.Style.Sun.intensity;
-            float windows = Materials.EmissionOf(Materials.Windows(Palette.Building)).maxColorComponent;
-            var line = s.Network.Lines.FirstOrDefault();
-            float glow = line == null ? 0f : Materials.EmissionOf(Materials.Glow(Palette.ColorOf(line))).maxColorComponent;
+            var winMat = Materials.Windows(Palette.Building);
+            float windows = winMat.IsKeywordEnabled("_EMISSION") ? Materials.EmissionOf(winMat).maxColorComponent : 0f;
+            // Sahnedeki gerçek bir yer üstü hat tüpünün malzemesi (yer altı/inşaat saydam kalır, parlamaz).
+            float glow = 0f;
+            foreach (var r in FindObjectsByType<LineVisual>(FindObjectsSortMode.None).Select(v => v.GetComponent<MeshRenderer>()))
+            {
+                var m = r != null ? r.sharedMaterial : null;
+                if (m == null || !m.name.StartsWith("Peron_G_") || !m.IsKeywordEnabled("_EMISSION")) continue;
+                glow = Mathf.Max(glow, Materials.EmissionOf(m).maxColorComponent);
+            }
             string summary = $"mode=night night={look.Night:0.00} frac={s.Clock.DayFraction:0.00} sun={sun:0.00} " +
                              $"windows={windows:0.00} line_glow={glow:0.00} frame_ms={_frameMs:0.0}";
             if (_smokeFailed) yield break;

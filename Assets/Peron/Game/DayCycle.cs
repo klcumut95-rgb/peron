@@ -69,7 +69,7 @@ namespace Peron.Game
         /// <summary>Gece: lacivert ortam, güneş %8 (ay), soğuk dolgu — harita okunur kalır.</summary>
         public static readonly DayLook Night = new DayLook
         {
-            SunColor = new Color(0.55f, 0.65f, 1f), SunIntensity = 0.08f, SunPitch = 40f,
+            SunColor = new Color(0.55f, 0.65f, 1f), SunIntensity = 0.08f, SunPitch = 20f,
             FillColor = new Color(0.45f, 0.55f, 0.90f), FillIntensity = 0.30f,
             AmbientSky = new Color(0.14f, 0.17f, 0.27f),
             AmbientEquator = new Color(0.10f, 0.12f, 0.19f),

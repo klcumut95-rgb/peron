@@ -14,6 +14,8 @@ namespace Peron.Simulation
         public int format;
         public string gameVersion, savedAtUtc, cityId, mode;
         public int year, day;
+        /// <summary>Günün geçen kesri (gece/gündüz); eski kayıtlarda 0 = sabah.</summary>
+        public double dayFraction;
         public long yearRevenue, yearExpenses, yearRiders, balance;
         public int nextStation, nextLine, nextDepot;
         public StationDto[] stations;

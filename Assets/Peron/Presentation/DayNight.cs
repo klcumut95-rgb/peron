@@ -6,7 +6,7 @@ namespace Peron.Presentation
 {
     /// <summary>
     /// Gece/gündüz sürücüsü: saatin gün kesrinden görünümü hesaplar (DayCycle), ışığa, malzeme emisyonuna ve ortam
-    /// sesine yazar. Ayar kapalıyken sabit öğle. Görünüm değişmedikçe (gündüz platosu, duraklatma) hiçbir şey yazılmaz.
+    /// sesine yazar. Ayar kapalıyken sabit öğle. Görünüm değişmedikçe (gündüz platosu, duraklatma) ışık/SH yazılmaz.
     /// </summary>
     public sealed class DayNight : MonoBehaviour
     {
@@ -17,6 +17,12 @@ namespace Peron.Presentation
         WorldStyle _style;
         GameSettings _settings;
         int _applied = -1;
+        bool _lookApplied;
+
+        static bool Same(DayLook a, DayLook b) =>
+            a.SunColor == b.SunColor && a.SunIntensity == b.SunIntensity && a.SunPitch == b.SunPitch && a.FillColor == b.FillColor
+            && a.FillIntensity == b.FillIntensity && a.AmbientSky == b.AmbientSky && a.AmbientEquator == b.AmbientEquator
+            && a.AmbientGround == b.AmbientGround && a.Sky == b.Sky && a.Night == b.Night;
 
         public DayLook Look { get; private set; } = DayCycle.Noon;
 
@@ -26,6 +32,7 @@ namespace Peron.Presentation
             _style = style;
             _settings = settings;
             _applied = -1;
+            _lookApplied = false;
             Step();
         }
 
@@ -40,7 +47,11 @@ namespace Peron.Presentation
             int q = (int)(Fraction * Steps) % Steps;
             if (q == _applied) return;
             _applied = q;
-            Look = DayCycle.Evaluate((double)q / Steps);
+            var look = DayCycle.Evaluate((double)q / Steps);
+            bool same = _lookApplied && Same(look, Look);
+            Look = look;
+            _lookApplied = true;
+            if (same) return;   // gündüz platosu: ışık ve SH yeniden yazılmaz
             if (_style != null) _style.ApplyLook(Look);
             Materials.SetNight(Look.Night);
             AudioDirector.Current?.SetNight(Look.Night);
