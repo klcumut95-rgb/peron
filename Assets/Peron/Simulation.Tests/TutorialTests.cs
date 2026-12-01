@@ -56,7 +56,9 @@ namespace Peron.Simulation.Tests
             f.Vehicles = 4; t.Update(f);
             f.AssignedVehicles = 2; t.Update(f);
             Assert.AreEqual("run", t.Current.Key);
-            f.Speed = 1; t.Update(f);
+            f.Speed = 1; f.Riders = 100; t.Update(f);
+            Assert.AreEqual("run", t.Current.Key, "saat zaten 1× akar: adım hızlandırmayı ister");
+            f.Speed = 4; f.Riders = 0; t.Update(f);
             Assert.AreEqual("run", t.Current.Key, "yolcu gelene kadar beklenir");
             f.Riders = 100; t.Update(f);
             Assert.AreEqual("done", t.Current.Key);
@@ -121,6 +123,7 @@ namespace Peron.Simulation.Tests
             Assert.AreEqual(11, TutorialState.Steps.Count);
             Assert.AreEqual("heatmap-btn", TutorialState.Steps.Single(s => s.Key == "heatmap").Highlight);
             Assert.AreEqual("tool-mode-metro", TutorialState.Steps.Single(s => s.Key == "mode").Highlight);
+            Assert.AreEqual("hud-speed-4", TutorialState.Steps.Single(s => s.Key == "run").Highlight);
             Assert.AreEqual(TutorialState.Steps.Select(s => s.Key).Distinct().Count(), TutorialState.Steps.Count);
             var t = new TutorialState();
             Assert.AreEqual(0, t.Index);

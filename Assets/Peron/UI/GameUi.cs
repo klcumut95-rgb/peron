@@ -38,7 +38,6 @@ namespace Peron.UI
         public PromiseListView Promises { get; private set; }
         /// <summary>Eğitim modunda yeni oturumun paneli; aksi halde null.</summary>
         public TutorialView Tutorial { get; private set; }
-        public const string TutorialDoneKey = "tutorial.done";
         int _listedVersion = -1, _listedDay = -1;
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
@@ -164,13 +163,12 @@ namespace Peron.UI
             if (_session.Mode == StartMode.Tutorial && state.Year == 1 && state.Day == 0 && _session.Network.Lines.Count == 0)
             {
                 Tutorial = new TutorialView(Hud.Root, new TutorialState());
-                Tutorial.Closed += () =>
+                Tutorial.Closed += () => TutorialView.Highlight(_doc.rootVisualElement, null);
+                Tutorial.MenuRequested += () =>
                 {
-                    PlayerPrefs.SetInt(TutorialDoneKey, 1);
-                    PlayerPrefs.Save();
-                    TutorialView.Highlight(_doc.rootVisualElement, null);
+                    SaveService.Current?.TryLeaveToMenu();   // otomatik kayıt: "Devam et" eğitim şehrini açar; sonuç yok sayılır
+                    SceneManager.LoadScene(Boot.MenuSceneName);
                 };
-                Tutorial.MenuRequested += () => SceneManager.LoadScene(Boot.MenuSceneName);
             }
             Pause.QuitRequested += Application.Quit;
             Settings.Back += () => Settings.Hide();

@@ -1159,11 +1159,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4304997413654552
-    m_Localized: Start the clock
+    m_Localized: Speed up time
     m_Metadata:
       m_Items: []
   - m_Id: 4304997413654553
-    m_Localized: Start the clock with the speed button. The first riders arrive when construction ends; speed up to wait less.
+    m_Localized: "Time is running: one day takes a minute. Speed up to 4\xD7 and watch the first riders arrive."
     m_Metadata:
       m_Items: []
   - m_Id: 4304997413654554

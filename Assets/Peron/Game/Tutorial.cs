@@ -45,7 +45,7 @@ namespace Peron.Game
             new TutorialStep("depot", f => f.Depots >= 1, "line-depot-build-"),
             new TutorialStep("buy", f => f.Vehicles >= 1, "depot-buy-"),
             new TutorialStep("assign", f => f.AssignedVehicles >= 1, "depot-line-*-plus"),
-            new TutorialStep("run", f => f.Speed > 0 && f.Riders > 0, "hud-speed-1"),
+            new TutorialStep("run", f => f.Speed >= 2 && f.Riders > 0, "hud-speed-4"),
             new TutorialStep("done", null),
         };
 

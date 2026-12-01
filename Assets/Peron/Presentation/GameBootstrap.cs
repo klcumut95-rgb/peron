@@ -187,7 +187,6 @@ namespace Peron.Presentation
             else Fail(summary);
         }
 
-        /// <summary>Ekran katmanı (ör. "chapter-card") açık mı: screen--hidden sınıfı yoksa açık.</summary>
         /// <summary>Eğitim: oyuncunun yapacağı eylemlerle 11 adımın hepsi geçilmeli; bitişte panel kapanmalı.</summary>
         IEnumerator TutorialSmoke(string shotPath)
         {
@@ -224,7 +223,7 @@ namespace Peron.Presentation
             try { SmokeTest.Equip(s.Network, s.Treasury, id, 4); }
             catch (InvalidOperationException ex) { Fail("eğitim hattına araç verilemedi: " + ex.Message); yield break; }
             yield return null;
-            s.Clock.Speed = 1;
+            s.Clock.Speed = 4;
             int limit = s.Network.GetLine(id).BuildDaysTotal + 10, days = 0;
             UnityEngine.UIElements.Button free = null;
             for (; days < limit && (free = FindButton("tutorial-free")) == null; days++)
@@ -262,6 +261,7 @@ namespace Peron.Presentation
             return false;
         }
 
+        /// <summary>Ekran katmanı (ör. "chapter-card") açık mı: screen--hidden sınıfı yoksa açık.</summary>
         static bool ScreenOpen(string name)
         {
             foreach (var doc in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None))

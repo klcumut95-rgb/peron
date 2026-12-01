@@ -99,7 +99,7 @@ namespace Peron.Presentation.Tests
             var f = new TutorialFacts
             {
                 HeatmapOn = true, Drawing = true, Mode = TransitMode.Metro, DraftStops = 3, Lines = 1, Depots = 1,
-                Vehicles = 1, AssignedVehicles = 1, Speed = 1, Riders = 10,
+                Vehicles = 1, AssignedVehicles = 1, Speed = 4, Riders = 10,
             };
             _view.Press("tutorial-continue");
             _view.Press("tutorial-continue");
@@ -165,6 +165,21 @@ namespace Peron.Presentation.Tests
             Assert.AreEqual(0, f.Vehicles);
             s.CycleHeatmap();
             Assert.IsTrue(TutorialView.FactsOf(s).HeatmapOn);
+        }
+
+        [Test]
+        public void Session_Tutorial_SaveLoad_KeepsMode()
+        {
+            var a = _session = GameSession.Create("istanbul", StartMode.Tutorial);
+            Assert.AreEqual(SaveError.None, GameSession.TryBuild(a.Capture(), out var p));
+            var b = GameSession.Load(p);
+            try
+            {
+                Assert.AreEqual(StartMode.Tutorial, b.Mode);
+                Assert.IsNull(b.State.Career);
+                Assert.AreEqual(a.Treasury.Balance, b.Treasury.Balance);
+            }
+            finally { Object.DestroyImmediate(b.gameObject); }
         }
 
         [Test]
