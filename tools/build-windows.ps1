@@ -11,14 +11,14 @@ $exe = Join-Path $root 'Builds/Windows/Peron.exe'
 if (-not (Test-Path $exe)) { Write-Output "BUILD FAILED: $exe yok"; exit 1 }
 $allOk = $true
 # Oynanış duman testleri grafik aygıtıyla çalışır (görüntü + kare süresi); simülasyon testleri -nographics.
-foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'), @('play', 'istanbul'), @('play', 'ankara'), @('play', 'izmir'), @('play', 'istanbul', 'today'), @('play', 'ankara', 'today'), @('play', 'izmir', 'today'), @('save', 'istanbul'), @('career', 'istanbul'), @('ui', 'tr'), @('ui', 'en'))) {
+foreach ($smoke in @(@(), @('istanbul'), @('ankara'), @('izmir'), @('play', 'istanbul'), @('play', 'ankara'), @('play', 'izmir'), @('play', 'istanbul', 'today'), @('play', 'ankara', 'today'), @('play', 'izmir', 'today'), @('save', 'istanbul'), @('career', 'istanbul'), @('tutorial', 'istanbul'), @('ui', 'tr'), @('ui', 'en'))) {
     $name = if ($smoke.Count) { $smoke -join '-' } else { 'sabit' }
     $smokeLog = Join-Path $root "Logs/smoke-$name.log"
     if (Test-Path $smokeLog) { Remove-Item $smokeLog }
     if ($smoke.Count -and $smoke[0] -eq 'ui') {
         $shotDir = Join-Path $root 'Logs/shots'
         $argList = @('-batchmode', '-smoketest') + $smoke + @('-shotdir', "`"$shotDir`"", '-screen-width', '1920', '-screen-height', '1080', '-logFile', "`"$smokeLog`"")
-    } elseif ($smoke.Count -and ($smoke[0] -eq 'play' -or $smoke[0] -eq 'career')) {
+    } elseif ($smoke.Count -and ($smoke[0] -eq 'play' -or $smoke[0] -eq 'career' -or $smoke[0] -eq 'tutorial')) {
         $shot = Join-Path $root "Logs/shots/$name.png"
         $argList = @('-batchmode', '-smoketest') + $smoke + @('-shot', "`"$shot`"", '-logFile', "`"$smokeLog`"")
     } else {

@@ -52,3 +52,6 @@
     margin-bottom: 6px;
 }
 .toast--in { opacity: 1; translate: 0 0; }
+
+/* Eğitimde sıradaki eylemin düğmesi: kenarlık değil renk (düzen kaymasın) */
+.tutorial-highlight { background-color: #F2A93B; color: var(--c-ink); }

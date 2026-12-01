@@ -98,6 +98,8 @@ namespace Peron.UI
                 { Q<VisualElement>("stats"), Q<VisualElement>("controls"), Q<VisualElement>("toolbar"), _draftPanel };
             var promises = _root.Q("promises");
             if (promises != null) blockers.Add(promises);
+            var tutorial = _root.Q("tutorial");
+            if (tutorial != null) blockers.Add(tutorial);
             PointerBlockers = blockers.ToArray();
             Loc.Changed += OnLanguageChanged;
             WriteStaticTexts();

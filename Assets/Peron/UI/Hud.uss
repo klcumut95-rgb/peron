@@ -77,3 +77,9 @@
 .promises--collapsed .promises-list, .promises--collapsed .promises-days { display: none; }
 .promises-advance { margin-top: 6px; }
 .tool--locked { opacity: 0.45; }
+
+/* Sağ alt: toast'lar (sağ üst), hat/depo panelleri (sol) ve araç çubuğuyla (alt orta) çakışmaz. */
+.tutorial { position: absolute; right: 16px; bottom: 40px; width: 420px; display: none; }
+.tutorial-title { margin-top: 2px; }
+.tutorial-body { white-space: normal; font-size: 16px; margin: 6px 0 8px 0; }
+.tutorial-buttons { justify-content: space-between; }

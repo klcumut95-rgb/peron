@@ -166,6 +166,9 @@ namespace Peron.Simulation
         int CountOf(DepotId id, string modelId) =>
             Idle(id, modelId) + _onLine.Where(kv => kv.Key.depot == id.Value && kv.Key.model == modelId).Sum(kv => kv.Value);
 
+        /// <summary>Tüm depolardan hatlara atanmış araç sayısı.</summary>
+        public int AssignedTotal => _onLine.Values.Sum();
+
         /// <summary>Depoya kayıtlı tüm araçlar (boşta + hatlarda).</summary>
         public int Count(DepotId id) =>
             _idle.Where(kv => kv.Key.depot == id.Value).Sum(kv => kv.Value)
