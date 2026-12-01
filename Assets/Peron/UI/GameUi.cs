@@ -126,7 +126,7 @@ namespace Peron.UI
             {
                 if (SaveService.Current != null && !SaveService.Current.TryLeaveToMenu()) return;   // uyarı toast'ı görünsün
                 Pause.Close();
-                SceneManager.LoadScene(Boot.MenuSceneName);
+                AudioDirector.LoadScene(Boot.MenuSceneName);
             };
             Saves = new SaveListView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.SaveList), CityPackage.ListCities(),
                 () => _session.IsDirty);
@@ -169,12 +169,12 @@ namespace Peron.UI
                 Tutorial.MenuRequested += () =>
                 {
                     SaveService.Current?.TryLeaveToMenu();   // otomatik kayıt: "Devam et" eğitim şehrini açar; sonuç yok sayılır
-                    SceneManager.LoadScene(Boot.MenuSceneName);
+                    AudioDirector.LoadScene(Boot.MenuSceneName);
                 };
             }
-            var audio = AudioDirector.Ensure();
+            AudioDirector.Ensure();
             AudioCues.AttachClicks(_doc.rootVisualElement);
-            if (_input != null) _input.LineBuilt += _ => audio.Play(Sfx.Reward);
+            if (_input != null) _input.LineBuilt += _ => AudioDirector.Current?.Play(Sfx.Reward);
             state.LineOpened += _ => AudioDirector.Current?.Play(Sfx.Reward);
             state.StoryChanged += e => AudioDirector.Current?.Play(AudioCues.ForStory(e.Kind));
             Pause.QuitRequested += Application.Quit;
@@ -211,7 +211,8 @@ namespace Peron.UI
             int open = 0;
             foreach (var l in _session.Network.Lines) if (l.Status == LineStatus.Open) open++;
             bool modal = Report.IsOpen || StoryOpen || ProjectOpen;
-            dir.SetMusicContext(open, _session.Clock.Speed == 0 || Pause.IsOpen, modal);
+            // Rapor/kart açıkken saat durur; bu, oyuncunun duraklatması sayılmaz (yalnız kısma, süzgeç yok).
+            dir.SetMusicContext(open, (_session.Clock.Speed == 0 && !modal) || Pause.IsOpen, modal);
             if (_session.CameraRig != null)
             {
                 var (hum, waves) = AudioCues.Ambient(_session.CameraRig.State.Distance);

@@ -77,6 +77,26 @@ namespace Peron.Simulation.Tests
         }
 
         [Test]
+        public void Music_AllLayersTogether_StayBelowPeak()
+        {
+            var pad = Synth.Music(MusicLayer.Pad);
+            var arp = Synth.Music(MusicLayer.Arp);
+            var beat = Synth.Music(MusicLayer.Beat);
+            float peak = 0f;
+            for (int i = 0; i < pad.Length; i++) peak = Math.Max(peak, Math.Abs(pad[i] + arp[i] + beat[i]));
+            Assert.LessOrEqual(peak, Synth.MusicSumPeak, "üç katman tam düzeyde kırpılmamalı");
+        }
+
+        [Test]
+        public void Error_HasNoStepBetweenTones()
+        {
+            var x = Synth.Make(Sfx.Error);
+            float jump = 0f;
+            for (int i = 1; i < x.Length; i++) jump = Math.Max(jump, Math.Abs(x[i] - x[i - 1]));
+            Assert.Less(jump, 0.05f, "ton geçişinde çıt");
+        }
+
+        [Test]
         public void Synth_IsDeterministic()
         {
             CollectionAssert.AreEqual(Synth.Make(Sfx.Reward), Synth.Make(Sfx.Reward));

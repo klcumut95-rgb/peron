@@ -55,6 +55,8 @@ namespace Peron.Presentation
             try
             {
                 Loc.UseUnityLocalization();
+                // Duman testleri geliştiricinin kayıtlı ayarlarına (ör. sessize alınmış müzik) bağlı olmasın.
+                if (smoke) SettingsService.Init(new MemorySettingsStore());
                 _ = SettingsService.Current;   // ayarları yükle ve uygula (dil, tam ekran)
                 _session = smoke ? null : OpenPendingSave();
                 if (_session == null) _session = GameSession.Create(city, mode);

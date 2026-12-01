@@ -47,6 +47,21 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void Tracker_RepeatedErrorToast_PlaysAgain()
+        {
+            var q = new ToastQueue();
+            var t = new AudioCueTracker();
+            t.Step(0, q.Visible(0), false);
+            string money = TextKeys.For(CommitResult.NotEnoughMoney);
+            q.Push(money, null, 0);
+            CollectionAssert.AreEqual(new[] { Sfx.Error }, t.Step(0, q.Visible(0), false));
+            q.Push(money, null, 1);   // aynı bildirim 3 sn içinde yinelendi (tek satır kalır)
+            Assert.AreEqual(1, q.Visible(1).Count);
+            CollectionAssert.AreEqual(new[] { Sfx.Error }, t.Step(0, q.Visible(1), false), "ikinci deneme de duyulmalı");
+            CollectionAssert.IsEmpty(t.Step(0, q.Visible(1), false));
+        }
+
+        [Test]
         public void Story_AllEventsReward()
         {
             foreach (StoryEventKind k in System.Enum.GetValues(typeof(StoryEventKind)))

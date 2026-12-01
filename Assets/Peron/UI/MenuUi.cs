@@ -80,7 +80,7 @@ namespace Peron.UI
 
         public void Play(string cityId) => Launch(Main, cityId, LoadGame);
 
-        static void LoadGame() => SceneManager.LoadScene(Boot.GameSceneName);
+        static void LoadGame() => AudioDirector.LoadScene(Boot.GameSceneName);
 
         /// <summary>Menüde şehir seçilince (Oyna) Launch çalışır; Start bunu kullanır.</summary>
         public static void WirePlay(MainMenuView main, System.Action loadGame) =>

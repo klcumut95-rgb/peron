@@ -75,6 +75,31 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void Director_SceneFadeOut_RampsDownThenBackUp()
+        {
+            _d.SetMusicContext(0, false, false);
+            Settle();
+            Assert.AreEqual(0.5f, _d.MusicVolume(MusicLayer.Pad), 1e-3);
+            _d.BeginSceneFadeOut();
+            _d.Step(AudioDirector.SceneFadeOutSeconds / 2);
+            float mid = _d.MusicVolume(MusicLayer.Pad);
+            Assert.That(mid, Is.InRange(0.1f, 0.4f), "kesilmez, kısılır");
+            _d.Step(AudioDirector.SceneFadeOutSeconds);
+            Assert.AreEqual(0f, _d.MusicVolume(MusicLayer.Pad), 1e-4);
+            Assert.AreEqual(0f, _d.HumVolume, 1e-4);
+        }
+
+        [Test]
+        public void Director_ReadsLiveSettings_WhenNotGivenVolume()
+        {
+            Object.DestroyImmediate(_d.gameObject);
+            SettingsService.Init(new MemorySettingsStore());
+            _d = AudioDirector.Ensure();
+            SettingsService.Init(new MemorySettingsStore());   // ayarlar yeniden yüklendi: yönetici yeni nesneyi okumalı
+            Assert.AreSame(SettingsService.Volume, _d.Volume);
+        }
+
+        [Test]
         public void Director_PlaysSfx_AndBuildsLoopClips()
         {
             _d.Play(Sfx.Click);

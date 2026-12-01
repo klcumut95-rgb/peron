@@ -46,20 +46,25 @@ namespace Peron.UI
         /// <summary>Kökteki her etkin düğme tıklaması "tık" çalar.</summary>
         public static void AttachClicks(VisualElement root)
         {
-            root?.RegisterCallback<ClickEvent>(e =>
-            {
-                for (var v = e.target as VisualElement; v != null; v = v.parent)
-                    if (v is Button b)
-                    {
-                        if (b.enabledInHierarchy) AudioDirector.Current?.Play(Sfx.Click);
-                        return;
-                    }
-            }, TrickleDown.TrickleDown);
+            if (root == null) return;
+            root.RegisterCallback<ClickEvent>(e => ClickFrom(e.target), TrickleDown.TrickleDown);
+            // Klavye/gamepad ile odaklı düğmeyi etkinleştirmek (Enter/Space) de tıklar.
+            root.RegisterCallback<NavigationSubmitEvent>(e => ClickFrom(e.target), TrickleDown.TrickleDown);
+        }
+
+        static void ClickFrom(IEventHandler target)
+        {
+            for (var v = target as VisualElement; v != null; v = v.parent)
+                if (v is Button b)
+                {
+                    if (b.enabledInHierarchy) AudioDirector.Current?.Play(Sfx.Click);
+                    return;
+                }
         }
     }
 
     /// <summary>Kare kare durumdan ses olayları çıkarır: yeni durak (Pop), yeni bildirim (ForToast), ekran açılışı (Swoosh).
-    /// İlk adım yalnız durumu kaydeder (eski bildirimler yeniden çalınmaz).</summary>
+    /// İlk adım yalnız durumu kaydeder (eski bildirimler yeniden çalınmaz). Aynı bildirim yinelenirse (Version) yine çalar.</summary>
     public sealed class AudioCueTracker
     {
         int _stops;
@@ -73,8 +78,8 @@ namespace Peron.UI
             if (toasts != null)
                 foreach (var t in toasts)
                 {
-                    if (_serial >= 0 && t.Serial > _serial && AudioCues.ForToast(t.Key) is Sfx s) outp.Add(s);
-                    if (t.Serial > max) max = t.Serial;
+                    if (_serial >= 0 && t.Version > _serial && AudioCues.ForToast(t.Key) is Sfx s) outp.Add(s);
+                    if (t.Version > max) max = t.Version;
                 }
             if (_serial >= 0)
             {

@@ -18,7 +18,11 @@ namespace Peron.Game
         /// <summary>Müzik döngüsü: 4 ölçü × 4 vuruş.</summary>
         public static readonly int LoopSamples = (int)Math.Round(16 * 60.0 / Bpm * Rate);
 
-        const float SfxPeak = 0.5f, AmbientPeak = 0.4f, MusicPeak = 0.6f;
+        const float SfxPeak = 0.5f, AmbientPeak = 0.4f;
+        /// <summary>Katman başına tepe: üç katman birlikte ~0,7'yi geçmesin (ortam ve efektlere pay kalsın).</summary>
+        public const float MusicPeak = 0.33f;
+        /// <summary>Üç müzik katmanının toplamı için üst sınır (AudioTests doğrular).</summary>
+        public const float MusicSumPeak = 0.71f;
         const double TwoPi = Math.PI * 2;
 
         // ---- Efektler ----
@@ -95,15 +99,22 @@ namespace Peron.Game
         static float[] Error()
         {
             var x = new float[Samples(0.24)];
-            for (int i = 0; i < x.Length; i++)
-            {
-                double t = (double)i / Rate;
-                double f = t < 0.11 ? 233.08 : 196.0;
-                double local = t < 0.11 ? t : t - 0.11;
-                double e = Math.Min(1, local * 200) * Math.Exp(-local * 14);
-                x[i] = (float)(e * (Math.Sin(TwoPi * f * t) + 0.25 * Math.Sin(TwoPi * 3 * f * t)));
-            }
+            // İki ton üst üste eklenir; her biri kendi zarfıyla sıfıra iner (ton geçişinde basamak/çıt olmaz).
+            ErrorTone(x, 0.0, 233.08);
+            ErrorTone(x, 0.11, 196.0);
             return Finish(x, SfxPeak * 0.8f);
+        }
+
+        static void ErrorTone(float[] x, double start, double f)
+        {
+            const double len = 0.13, tail = 0.03;
+            int from = Samples(start), to = Math.Min(x.Length, from + Samples(len));
+            for (int i = from; i < to; i++)
+            {
+                double local = (double)(i - from) / Rate;
+                double e = Math.Min(1, local * 200) * Math.Exp(-local * 14) * Math.Min(1, (len - local) / tail);
+                x[i] += (float)(e * (Math.Sin(TwoPi * f * local) + 0.25 * Math.Sin(TwoPi * 3 * f * local)));
+            }
         }
 
         // ---- Ortam ----

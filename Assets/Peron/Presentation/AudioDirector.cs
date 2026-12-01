@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Peron.Game;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace Peron.Presentation
     /// </summary>
     public sealed class AudioDirector : MonoBehaviour
     {
-        public const float FadeSeconds = 0.8f, SceneFadeSeconds = 1f;
+        public const float FadeSeconds = 0.8f, SceneFadeSeconds = 1f, SceneFadeOutSeconds = 0.35f;
 
         static AudioDirector _current;
         static readonly Dictionary<Sfx, AudioClip> SfxClips = new Dictionary<Sfx, AudioClip>();
@@ -21,12 +22,16 @@ namespace Peron.Presentation
         readonly AudioLowPassFilter[] _musicFilter = new AudioLowPassFilter[3];
         readonly float[] _layerGain = new float[3];
         AudioSource _hum, _waves, _sfx;
-        float _musicGain = 1f, _cutoff = AudioMix.OpenCutoffHz, _sceneGain;
+        float _musicGain = 1f, _cutoff = AudioMix.OpenCutoffHz, _sceneGain, _sceneTarget = 1f;
+        bool _loading;
         float _humTarget = 0.6f, _wavesTarget = 0.3f, _humGain, _wavesGain;
         int _layers = 1;
         MusicTarget _target = AudioMix.MusicTarget(false, false);
 
-        public VolumeSettings Volume { get; private set; }
+        VolumeSettings _fixedVolume;
+
+        /// <summary>Ses ayarları: testlerde verilen nesne, oyunda her zaman SettingsService.Volume (yeniden Init edilse de güncel).</summary>
+        public VolumeSettings Volume => _fixedVolume ?? SettingsService.Volume;
         public int PlayedCount { get; private set; }
         public Sfx? LastPlayed { get; private set; }
         public bool Playing { get; private set; }
@@ -34,21 +39,22 @@ namespace Peron.Presentation
         public static AudioDirector Current => _current;
 
         /// <summary>Yoksa kurar (ayarlar SettingsService.Volume'dan).</summary>
-        public static AudioDirector Ensure() => Ensure(SettingsService.Volume);
+        public static AudioDirector Ensure() => Ensure(null);
 
+        /// <summary>Yoksa kurar; volume verilirse (testler) o nesneyi okur, null ise SettingsService.Volume'u.</summary>
         public static AudioDirector Ensure(VolumeSettings volume)
         {
             if (_current != null) return _current;
             var go = new GameObject("AudioDirector");
             if (Application.isPlaying) DontDestroyOnLoad(go);
             _current = go.AddComponent<AudioDirector>();
-            _current.Init(volume ?? new VolumeSettings());
+            _current.Init(volume);
             return _current;
         }
 
         void Init(VolumeSettings volume)
         {
-            Volume = volume;
+            _fixedVolume = volume;
             for (int i = 0; i < 3; i++)
             {
                 var child = new GameObject("Music" + (MusicLayer)i);
@@ -77,12 +83,55 @@ namespace Peron.Presentation
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             if (_current == this) _current = null;
+            // Çalışma anında üretilen döngü clip'leri (efektler paylaşımlı önbellekte kalır).
+            foreach (var m in _music) Free(m != null ? m.clip : null);
+            Free(_hum != null ? _hum.clip : null);
+            Free(_waves != null ? _waves.clip : null);
+        }
+
+        static void Free(Object o)
+        {
+            if (o == null) return;
+            if (Application.isPlaying) Destroy(o);
+            else DestroyImmediate(o);
         }
 
         void OnSceneLoaded(Scene s, LoadSceneMode m)
         {
             _sceneGain = 0f;   // sahne geçişinde müzik ve ortam 1 sn'de yeniden gelir
+            _sceneTarget = 1f;
+            _loading = false;
             EnsureListener();
+        }
+
+        /// <summary>Müzik ve ortam SceneFadeOutSeconds içinde söner (sonra sahne yüklenir; yükleyince yeniden gelir).</summary>
+        public void BeginSceneFadeOut() => _sceneTarget = 0f;
+
+        public float SceneGain => _sceneGain;
+
+        /// <summary>
+        /// Sahne değiştirir: önce sesi kısa sürede söndürür ki eşzamanlı yüklemenin takılmasında döngüler tam düzeyde
+        /// çalıp sonra kesilmesin. Yönetici yoksa (veya oyun dışında) hemen yükler. Söndürme sürerken gelen ikinci istek yok sayılır.
+        /// </summary>
+        public static void LoadScene(string name)
+        {
+            var d = _current;
+            if (d == null || !Application.isPlaying || !d.isActiveAndEnabled)
+            {
+                SceneManager.LoadScene(name);
+                return;
+            }
+            if (d._loading) return;
+            d._loading = true;
+            d.StartCoroutine(d.FadeThenLoad(name));
+        }
+
+        IEnumerator FadeThenLoad(string name)
+        {
+            BeginSceneFadeOut();
+            float until = Time.realtimeSinceStartup + SceneFadeOutSeconds + 0.2f;
+            while (_sceneGain > 0.001f && Time.realtimeSinceStartup < until) yield return null;
+            SceneManager.LoadScene(name);
         }
 
         /// <summary>Sahnede dinleyici yoksa yöneticiye ekler (bütün sesler 2B).</summary>
@@ -151,7 +200,7 @@ namespace Peron.Presentation
         public void Step(float dt)
         {
             float k = dt <= 0f ? 0f : Mathf.Clamp01(dt / FadeSeconds);
-            _sceneGain = Mathf.MoveTowards(_sceneGain, 1f, dt / SceneFadeSeconds);
+            _sceneGain = Mathf.MoveTowards(_sceneGain, _sceneTarget, dt / (_sceneTarget < _sceneGain ? SceneFadeOutSeconds : SceneFadeSeconds));
             _musicGain = Mathf.Lerp(_musicGain, _target.Gain, k);
             _cutoff = Mathf.Exp(Mathf.Lerp(Mathf.Log(_cutoff), Mathf.Log(_target.CutoffHz), k));
             float music = AudioMix.Volume(Volume.Master, Volume.Music) * _musicGain * _sceneGain;
