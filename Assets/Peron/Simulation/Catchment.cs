@@ -12,7 +12,8 @@ namespace Peron.Simulation
         public static IReadOnlyDictionary<StationId, (double Population, double Attraction)> Compute(CityGrid g, TransitNetwork n)
         {
             var result = new Dictionary<StationId, (double Population, double Attraction)>();
-            var stations = new List<Station>(n.Stations);
+            var stations = new List<Station>();
+            foreach (var st in n.Stations) if (n.IsServed(st.Id)) stations.Add(st);
             stations.Sort((x, y) => x.Id.Value.CompareTo(y.Id.Value));
             foreach (var s in stations) result[s.Id] = (0, 0);
             if (stations.Count == 0) return result;

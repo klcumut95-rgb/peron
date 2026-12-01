@@ -38,6 +38,8 @@ namespace Peron.Presentation
         public SimulationState State { get; private set; }
         public SimulationClock Clock { get; private set; }
         public LineEditor Editor { get; private set; }
+        /// <summary>Kariyerde proje masası (meclis); serbest oyunda null.</summary>
+        public ProjectDesk Desk { get; private set; }
         public WorldData World { get; private set; }
         public MapCameraRig CameraRig { get; private set; }
         public WorldStyle Style { get; private set; }
@@ -55,9 +57,11 @@ namespace Peron.Presentation
             var grid = CityPackage.LoadGrid(cityId);
             var world = CityPackage.LoadWorld(cityId);
             var network = new TransitNetwork();
-            if (mode == StartMode.Today) SeedToday(network, cityId, world.Land);
-            var treasury = new Treasury(mode == StartMode.Today ? Treasury.TodayStartingBalance : Treasury.DefaultStartingBalance);
+            bool today = mode == StartMode.Today || mode == StartMode.Career;
+            if (today) SeedToday(network, cityId, world.Land);
+            var treasury = new Treasury(today ? Treasury.TodayStartingBalance : Treasury.DefaultStartingBalance);
             var state = new SimulationState(grid, network, treasury);
+            if (mode == StartMode.Career) state.Career = new CareerState();
             return Assemble(cityId, mode, grid, world, network, treasury, state, null);
         }
 
@@ -141,7 +145,10 @@ namespace Peron.Presentation
             s.Reports = new ReportQueue(s.Clock);
             if (history != null) s.Reports.RestoreHistory(history);
             s.State.YearEnded += s.Reports.Enqueue;
+            s.State.LineOpened += s.OnLineOpened;
             s.Editor = new LineEditor(s.Network, s.Treasury, s.World.Land);
+            if (s.State.Career != null)
+                s.Desk = new ProjectDesk(s.State, s.Network, s.Treasury, s.Editor, grid, DistrictMap.Load(cityId));
 
             var cam = Camera.main;
             if (cam == null)
@@ -199,6 +206,15 @@ namespace Peron.Presentation
             SyncVisuals();
         }
 
+        /// <summary>İnşaatı biten proje: "{ad} hizmete açıldı" bildirimi (görsel geçişi SyncVisuals'ta).</summary>
+        void OnLineOpened(LineId id)
+        {
+            if (Network.HasLine(id)) Notify("project.opened", LineLabel.For(Network.GetLine(id), Network));
+        }
+
+        /// <summary>Hattın sahnedeki tüpü; henüz senkronlanmadıysa null.</summary>
+        public LineVisual VisualOf(LineId id) => _lineVisuals.TryGetValue(id.Value, out var v) ? v : null;
+
         public void Notify(string key, params object[] args)
         {
             Toasts.Push(key, args, Time.unscaledTimeAsDouble);
@@ -220,6 +236,7 @@ namespace Peron.Presentation
             {
                 if (_lineVisuals.TryGetValue(line.Id.Value, out var existing))
                 {
+                    if (existing.UnderConstruction && line.Status == LineStatus.Open) existing.Open();
                     _vehicles.Register(existing, line, Network.Fleet.Service(line.Id));
                     continue;
                 }

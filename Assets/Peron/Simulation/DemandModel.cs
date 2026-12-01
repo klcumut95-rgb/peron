@@ -23,12 +23,12 @@ namespace Peron.Simulation
         public static RiderReport Compute(CityGrid g, TransitNetwork n)
         {
             var lineLoad = new Dictionary<LineId, double>();
-            foreach (var l in n.Lines) lineLoad[l.Id] = 0;
-            if (n.Lines.Count == 0) return new RiderReport(0, new Dictionary<LineId, long>(), new HashSet<LineId>());
+            foreach (var l in n.OpenLines) lineLoad[l.Id] = 0;
+            if (lineLoad.Count == 0) return new RiderReport(0, new Dictionary<LineId, long>(), new HashSet<LineId>());
 
             var catchment = Catchment.Compute(g, n);
             var planner = new RoutePlanner(n);
-            var stations = n.Stations.OrderBy(s => s.Id.Value).ToList();
+            var stations = n.Stations.Where(s => n.IsServed(s.Id)).OrderBy(s => s.Id.Value).ToList();
             double accessWalk = 2 * (Catchment.RadiusMeters / 2) / Catchment.WalkMetersPerMinute;
             var trips = new List<(double Riders, IReadOnlyList<LineId> Lines)>();
 
@@ -70,7 +70,7 @@ namespace Peron.Simulation
             var ratio = new Dictionary<LineId, double>();
             var perLine = new Dictionary<LineId, long>();
             var overcrowded = new HashSet<LineId>();
-            foreach (var l in n.Lines)
+            foreach (var l in n.OpenLines)
             {
                 var service = n.Fleet.Service(l.Id);
                 double capacity = service.Running

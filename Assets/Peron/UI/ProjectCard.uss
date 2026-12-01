@@ -1,0 +1,42 @@
+.project-dialog { width: 600px; }
+.project-name { font-size: 28px; margin-bottom: 6px; white-space: normal; }
+.project-line { font-size: 17px; color: var(--c-ink); white-space: normal; margin-bottom: 4px; }
+.project-strong { -unity-font-style: bold; }
+.project-build { margin-bottom: 10px; }
+.project-trend { margin-top: 10px; margin-bottom: 8px; }
+.project-trend-bar {
+    height: 12px;
+    background-color: rgba(230, 64, 58, 0.35);
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    overflow: hidden;
+}
+.project-trend-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    background-color: var(--c-ok);
+    transition-property: width;
+    transition-duration: 300ms;
+    transition-timing-function: ease-out-cubic;
+}
+.project-trend-majority { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background-color: var(--c-ink); }
+.project-objection { font-size: 16px; color: var(--c-ink-soft); white-space: normal; min-height: 22px; margin-bottom: 6px; }
+.project-stamp {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: var(--c-ink);
+    margin-bottom: 10px;
+    transition-property: scale, opacity;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out-back;
+}
+.project-stamp--empty { display: none; opacity: 0; scale: 1.3 1.3; }
+.project-stamp--approved { color: var(--c-ok); }
+.project-stamp--rejected { color: var(--c-error); }
+.project-buttons { flex-direction: row; }
+.project-buttons .btn { flex-grow: 1; margin-right: 8px; }

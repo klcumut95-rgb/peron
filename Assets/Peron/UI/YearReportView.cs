@@ -17,8 +17,8 @@ namespace Peron.UI
     {
         public const float CardSeconds = 0.32f, BarSeconds = 0.4f, BarStagger = 0.08f, BarDelay = 0.2f;
 
-        readonly VisualElement _root, _overlay, _card, _bars;
-        readonly Label _title, _revenue, _expenses, _profit, _profitLabel, _riders, _balance;
+        readonly VisualElement _root, _overlay, _card, _bars, _career;
+        readonly Label _title, _revenue, _expenses, _profit, _profitLabel, _riders, _balance, _investment, _support, _projects;
         readonly Dictionary<string, Action> _actions = new Dictionary<string, Action>();
         readonly List<VisualElement> _fills = new List<VisualElement>();
         readonly List<float> _targets = new List<float>();
@@ -43,6 +43,11 @@ namespace Peron.UI
             _profitLabel = Q<Label>("report-profit-label");
             _riders = Q<Label>("report-riders");
             _balance = Q<Label>("report-balance");
+            _investment = Q<Label>("report-investment");
+            _career = Q<VisualElement>("report-career");
+            _support = Q<Label>("report-support");
+            _projects = Q<Label>("report-projects");
+            _career.style.display = DisplayStyle.None;
             var cont = Q<Button>("report-continue");
             _actions[cont.name] = Close;
             cont.clicked += () => Press("report-continue");
@@ -133,6 +138,7 @@ namespace Peron.UI
             Q<Label>("report-expenses-label").text = Loc.Get("report.expenses");
             Q<Label>("report-riders-label").text = Loc.Get("report.riders");
             Q<Label>("report-balance-label").text = Loc.Get("report.balance");
+            Q<Label>("report-investment-label").text = Loc.Get("report.investment");
             Q<Label>("report-history-label").text = Loc.Get("report.history");
             Q<Button>("report-continue").text = Loc.Get("report.continue");
             if (_report == null) return;
@@ -149,6 +155,16 @@ namespace Peron.UI
             _profit.EnableInClassList("report-profit--ok", profit >= 0);
             _riders.text = Fmt.Count(CountUp.Value(0, r.AverageDailyRiders, _elapsed), lang);
             _balance.text = Fmt.Money(CountUp.Value(0, r.EndBalance, _elapsed), lang);
+            _investment.text = Fmt.Money(CountUp.Value(0, r.Investment, _elapsed), lang);
+            var c = r.Career;
+            _career.style.display = c != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (c != null)
+            {
+                _support.text = Loc.Get("report.support", Fmt.Count((long)Math.Round(c.SupportStart), lang),
+                    Fmt.Count((long)Math.Round(c.SupportEnd), lang));
+                _projects.text = Loc.Get("report.projects", Fmt.Count(c.Opened, lang), Fmt.Count(c.Approved, lang),
+                    Fmt.Count(c.Rejected, lang));
+            }
 
             for (int i = 0; i < _history.Count && i < _bars.childCount; i++)
             {

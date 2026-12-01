@@ -25,6 +25,14 @@
                     <ui:Label name="report-balance-label" class="label" />
                     <ui:Label name="report-balance" class="value report-num" />
                 </ui:VisualElement>
+                <ui:VisualElement class="report-cell">
+                    <ui:Label name="report-investment-label" class="label" />
+                    <ui:Label name="report-investment" class="value report-num" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="report-career" class="report-career">
+                <ui:Label name="report-support" class="value value--small" />
+                <ui:Label name="report-projects" class="label" />
             </ui:VisualElement>
             <ui:Label name="report-history-label" class="label" />
             <ui:VisualElement name="report-bars" class="report-bars" />

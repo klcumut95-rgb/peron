@@ -12,11 +12,13 @@ namespace Peron.Presentation
     /// Hat tüpü: durak konumlarından spline; her ara durakta köşeyi yumuşatan 2 ek düğüm (en çok 120 m geride
     /// ve ileride). Tüp 45 m yarıçaplı, 10 kenarlı; yerleştirmede 400 ms'de baştan sona büyür (OutCubic).
     /// Yüzey ve yer altı tüpü 6 m, viyadük 40 m üstte oturur (her 400 m'de krem sütun); yer altı yarı saydam.
+    /// İnşaattaki hat soluk (alfa 0,45) ve kesik çizilir (220 m tüp, 140 m boşluk); Open() ile normal tüpe geçip yeniden büyür.
     /// </summary>
     public sealed class LineVisual : MonoBehaviour
     {
         public const float TubeRadius = 45f, CornerRadius = 120f, GrowSeconds = 0.4f, PillarSpacing = 400f;
         public const int TubeSides = 10;
+        public const float ConstructionAlpha = 0.45f, DashLength = 220f, DashGap = 140f;
 
         float _elapsed;
         Mesh _mesh;
@@ -30,6 +32,12 @@ namespace Peron.Presentation
         public IReadOnlyList<float> StopDistances => _stopDistances;
         public LineId LineId { get; private set; }
         public Color Color { get; private set; }
+        public bool UnderConstruction { get; private set; }
+        /// <summary>Son çizimdeki kesik sayısı; normal tüpte 0.</summary>
+        public int DashCount { get; private set; }
+
+        Elevation _elevation;
+        MeshRenderer _renderer;
 
         public static float BaseHeightFor(Elevation e) => e == Elevation.Viaduct ? 40f : 6f;
 
@@ -47,10 +55,41 @@ namespace Peron.Presentation
 
             _mesh = new Mesh { name = "line_" + line.Id.Value, indexFormat = IndexFormat.UInt32 };
             gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
-            var r = gameObject.AddComponent<MeshRenderer>();
-            if (line.Elevation == Elevation.Underground)
+            _renderer = gameObject.AddComponent<MeshRenderer>();
+            _elevation = line.Elevation;
+            UnderConstruction = line.Status == LineStatus.Construction;
+            ApplyMaterial();
+            if (line.Elevation == Elevation.Viaduct) BuildPillars(stopPositions);
+
+            GrowProgress = 0;
+            _elapsed = 0;
+        }
+
+        /// <summary>İnşaat bitti: normal malzemeye geçer, tüp baştan büyür.</summary>
+        public void Open()
+        {
+            if (!UnderConstruction) return;
+            UnderConstruction = false;
+            DashCount = 0;
+            ApplyMaterial();
+            GrowProgress = 0;
+            _elapsed = 0;
+            _mesh?.Clear();
+        }
+
+        void ApplyMaterial()
+        {
+            var r = _renderer;
+            if (UnderConstruction)
             {
-                Color.RGBToHSV(color, out float h, out float s, out float v);
+                var faded = Color;
+                faded.a = ConstructionAlpha;
+                r.sharedMaterial = Materials.Transparent(faded);
+                r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            else if (_elevation == Elevation.Underground)
+            {
+                Color.RGBToHSV(Color, out float h, out float s, out float v);
                 var ghost = Color.HSVToRGB(h, s * 0.55f, Mathf.Min(1f, v * 1.05f));
                 ghost.a = 0.55f;
                 r.sharedMaterial = Materials.Transparent(ghost);
@@ -58,13 +97,9 @@ namespace Peron.Presentation
             }
             else
             {
-                r.sharedMaterial = Materials.Lit(color);
+                r.sharedMaterial = Materials.Lit(Color);
                 r.shadowCastingMode = ShadowCastingMode.On;
             }
-            if (line.Elevation == Elevation.Viaduct) BuildPillars(stopPositions);
-
-            GrowProgress = 0;
-            _elapsed = 0;
         }
 
         void Update() => Tick(Time.deltaTime);
@@ -81,9 +116,42 @@ namespace Peron.Presentation
         {
             float end = Easing.OutCubic(GrowProgress);
             if (end <= 1e-4f) { _mesh.Clear(); return; }
-            int segments = Mathf.Clamp((int)(Spline.GetLength() / 80f), 8, 1500);
+            float length = Spline.GetLength();
+            if (UnderConstruction)
+            {
+                RebuildDashed(length, end);
+                return;
+            }
+            int segments = Mathf.Clamp((int)(length / 80f), 8, 1500);
             SplineMesh.Extrude(Spline, _mesh, TubeRadius, TubeSides, segments, true, new float2(0, end));
             _mesh.RecalculateBounds();
+        }
+
+        /// <summary>Kesik tüp: her kesik ayrı çıkarılıp tek ağda birleştirilir (büyüme ucuna kadar).</summary>
+        void RebuildDashed(float length, float end)
+        {
+            var parts = new List<CombineInstance>();
+            float step = DashLength + DashGap;
+            for (float d = 0; d < length * end; d += step)
+            {
+                float t0 = d / length, t1 = Mathf.Min(end, (d + DashLength) / length);
+                if (t1 - t0 <= 1e-5f) break;
+                var dash = new Mesh();
+                int segments = Mathf.Clamp((int)((t1 - t0) * length / 80f), 2, 64);
+                SplineMesh.Extrude(Spline, dash, TubeRadius, TubeSides, segments, true, new float2(t0, t1));
+                parts.Add(new CombineInstance { mesh = dash, transform = Matrix4x4.identity });
+            }
+            _mesh.Clear();
+            if (parts.Count > 0) _mesh.CombineMeshes(parts.ToArray(), true, false);
+            _mesh.RecalculateBounds();
+            foreach (var c in parts) Kill(c.mesh);
+            DashCount = parts.Count;
+        }
+
+        static void Kill(Object o)
+        {
+            if (Application.isPlaying) Destroy(o);
+            else DestroyImmediate(o);
         }
 
         /// <summary>Hat başından (durak-arası düz uzaklıkla) <paramref name="distance"/> metredeki dünya noktası.</summary>

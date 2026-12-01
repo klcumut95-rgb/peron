@@ -9,6 +9,7 @@
 .stat { margin-right: 28px; justify-content: flex-end; min-width: 120px; }
 .stat--last { margin-right: 0; }
 .value--small { font-size: 17px; }
+.hud-support-trend--up { color: var(--c-ok); }
 /* max-width olmadan ellipsis hiç devreye girmez: çok büyük/negatif bütçe %125 ölçekte satırı sağdaki kontrollere iterdi. */
 #hud-budget { min-width: 200px; max-width: 260px; white-space: nowrap; -unity-text-overflow-position: end; text-overflow: ellipsis; overflow: hidden; }
 

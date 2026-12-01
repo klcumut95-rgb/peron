@@ -88,7 +88,8 @@ namespace Peron.Game
     }
 
     /// <summary>Başlangıç modu: bugünkü gerçek ağ (70 milyar) ya da boş şehir (50 milyar).</summary>
-    public enum StartMode { Empty, Today }
+    /// <summary>Empty / Today: serbest oyun. Career: bugünkü ağ + meclis + halk desteği.</summary>
+    public enum StartMode { Empty, Today, Career }
 
     /// <summary>Menüden Game sahnesine geçerken seçilen şehir ve mod ("-city" / "-mode" argümanları önceliklidir).</summary>
     public static class LaunchRequest
@@ -98,13 +99,14 @@ namespace Peron.Game
         /// <summary>Doluysa oyun sahnesi yeni oyun yerine bu kaydı açar (GameBootstrap okuyup temizler).</summary>
         public static Peron.Simulation.SaveData Save;
 
-        /// <summary>"today" / "empty" → mod; başka her şey null.</summary>
+        /// <summary>"today" / "empty" / "career" → mod; başka her şey null.</summary>
         public static StartMode? ParseMode(string s)
         {
             switch (s)
             {
                 case "today": return StartMode.Today;
                 case "empty": return StartMode.Empty;
+                case "career": return StartMode.Career;
                 default: return null;
             }
         }

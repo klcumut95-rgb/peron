@@ -15,12 +15,14 @@ namespace Peron.UI
     public sealed class HudView : IDisposable
     {
         static readonly int[] Speeds = { 0, 1, 2, 4 };
+        /// <summary>Destek oku: 30 günlük değişim bu puandan büyükse ▲, eksiğinden küçükse ▼.</summary>
+        public const double SupportTrendThreshold = 0.5;
 
         readonly VisualElement _root;
         readonly Label _budgetLabel, _budget, _date, _ridersLabel, _riders, _draftStops, _draftCost, _draftIssue, _draftHint,
-            _toolsLabel, _levelLabel, _attribution;
+            _toolsLabel, _levelLabel, _attribution, _support, _supportTrend;
         readonly Button _heatmap;
-        readonly VisualElement _draftPanel, _toasts;
+        readonly VisualElement _draftPanel, _toasts, _supportStat;
         readonly Dictionary<int, Button> _speedButtons = new Dictionary<int, Button>();
         readonly Dictionary<TransitMode, Button> _modeButtons = new Dictionary<TransitMode, Button>();
         readonly Dictionary<Elevation, Button> _elevButtons = new Dictionary<Elevation, Button>();
@@ -57,6 +59,10 @@ namespace Peron.UI
             _attribution = Q<Label>("attribution");
             _heatmap = Q<Button>("heatmap-btn");
             _toasts = Q<VisualElement>("toasts");
+            _supportStat = Q<VisualElement>("hud-support-stat");
+            _support = Q<Label>("hud-support");
+            _supportTrend = Q<Label>("hud-support-trend");
+            _supportStat.style.display = DisplayStyle.None;
 
             foreach (int s in Speeds)
             {
@@ -144,6 +150,15 @@ namespace Peron.UI
             _budget.EnableInClassList("error", s.Balance < 0);
             _date.text = Loc.Get("hud.date", s.Year, s.Day + 1);
             _riders.text = Fmt.Count(s.DailyRiders, lang);
+            _supportStat.style.display = s.Support.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
+            if (s.Support is double support)
+            {
+                _support.text = Loc.Get("hud.support", Fmt.Count((long)Math.Round(support), lang));
+                _supportTrend.text = s.SupportTrend > SupportTrendThreshold ? Loc.Get("hud.support_up")
+                    : s.SupportTrend < -SupportTrendThreshold ? Loc.Get("hud.support_down") : "";
+                _supportTrend.EnableInClassList("hud-support-trend--up", s.SupportTrend > SupportTrendThreshold);
+                _supportTrend.EnableInClassList("error", s.SupportTrend < -SupportTrendThreshold);
+            }
             foreach (var kv in _speedButtons) kv.Value.EnableInClassList("btn--active", kv.Key == s.Speed);
             var allowed = ModeCatalog.Get(s.Mode).AllowedElevations;
             foreach (var kv in _modeButtons) kv.Value.EnableInClassList("btn--active", kv.Key == s.Mode);

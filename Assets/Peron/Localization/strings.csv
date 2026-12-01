@@ -166,3 +166,38 @@ save.error.newer,Bu kayıt oyunun daha yeni bir sürümüyle yapılmış,This sa
 save.error.city_missing,Şehir bulunamadı:,City not found:,
 save.error.city_missing_title,Bu kaydın şehri oyunda yok,This save's city is not in the game,
 save.failed_leave,Otomatik kayıt yapılamadı. Kaydetmeden çıkmak için Ana menü'ye yeniden bas,Autosave failed. Press Main menu again to leave without saving,
+menu.mode_career,Kariyer,Career,Başlangıç modu: bugünkü ağ + meclis ve halk desteği
+project.title,Proje: {0},Project: {0},0=proje adı
+project.stats,{0} durak · {1} · {2},{0} stops · {1} · {2},0=durak 1=uzunluk 2=tür
+project.cost,Maliyet {0} · inşaat {1} gün,Cost {0} · {1} days to build,0=para 1=gün
+project.riders,Beklenen yolcu: +{0}/gün,Expected riders: +{0}/day,
+project.districts,Hizmet: {0},Serves: {0},0=ilçe listesi
+project.trend,Meclis eğilimi: {0} – {1},Council leaning: {0} – {1},0=evet 1=hayır
+project.submit,Meclise sun,Submit to council,
+project.edit,Düzenle,Edit,
+project.close,Kapat,Close,Onaydan sonra kartı kapatır
+project.cancel,Vazgeç,Discard,
+project.cooldown,Bu proje {0} gün sonra yeniden sunulabilir,This project can be resubmitted in {0} days,
+project.approved,Kabul edildi · {0} – {1},Approved · {0} – {1},
+project.rejected,Reddedildi · {0} – {1},Rejected · {0} – {1},
+project.approved_toast,Meclis onayladı: {0} — inşaat başladı,Council approved: {0} — construction started,0=proje adı
+project.rejected_toast,Meclis reddetti: {0},Council rejected: {0},0=proje adı
+project.name_two,{0}–{1} {2},{0}–{1} {2},0=ilk ilçe 1=son ilçe 2=tür
+project.name_one,{0} {1},{0} {1},0=ilçe 1=tür
+project.name_none,{0} {1},{0} {1},0=tür 1=sıra
+council.objection.value,Yatırıma göre az yolcu,Few riders for the investment,
+council.objection.debt,Belediye borca giriyor,The city would go into debt,
+council.objection.support,Halk desteği düşük,Public support is low,
+council.objection.load,Çok fazla süren inşaat,Too many projects under construction,
+council.strong,Güçlü destek,Strong support,
+line.under_construction_badge,{0} · %{1},{0} · {1}%,0=hat adı 1=inşaat yüzdesi
+line.construction,İnşaat %{0} · {1} gün kaldı · kalan {2},Construction {0}% · {1} days left · {2} to pay,0=yüzde 1=gün 2=para
+line.cancel_project,Projeyi iptal et (iade {0}),Cancel project (refund {0}),0=para
+line.list_construction,İnşaatta %{0},Building {0}%,Hat listesi rozeti
+project.opened,{0} hizmete açıldı,{0} is now open,0=proje adı
+hud.support,Halk desteği %{0},Public support {0}%,Yalnız kariyer
+hud.support_up,▲,▲,30 günde destek arttı
+hud.support_down,▼,▼,30 günde destek azaldı
+report.investment,Yatırım,Investment,Yıl içinde ödenen inşaat taksitleri
+report.support,Halk desteği %{0} → %{1},Public support {0}% → {1}%,0=yıl başı 1=yıl sonu
+report.projects,{0} açıldı · {1} kabul · {2} ret,{0} opened · {1} approved · {2} rejected,

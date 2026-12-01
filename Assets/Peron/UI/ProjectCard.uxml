@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="Menu.uss" />
+    <Style src="ProjectCard.uss" />
+    <ui:VisualElement name="project-card" class="screen overlay screen--hidden">
+        <ui:VisualElement class="panel dialog project-dialog">
+            <ui:Label name="project-name" class="title project-name" />
+            <ui:Label name="project-stats" class="project-line" />
+            <ui:Label name="project-build" class="label project-build" />
+            <ui:Label name="project-cost" class="project-line project-strong" />
+            <ui:Label name="project-riders" class="project-line project-strong" />
+            <ui:Label name="project-districts" class="project-line" />
+            <ui:VisualElement class="project-trend">
+                <ui:Label name="project-trend-votes" class="project-line" />
+                <ui:VisualElement name="project-trend-bar" class="project-trend-bar">
+                    <ui:VisualElement name="project-trend-fill" class="project-trend-fill" />
+                    <ui:VisualElement class="project-trend-majority" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="project-objection" class="project-objection" />
+            <ui:Label name="project-stamp" class="project-stamp project-stamp--empty" />
+            <ui:VisualElement class="project-buttons">
+                <ui:Button name="project-submit" class="btn btn--active" />
+                <ui:Button name="project-edit" class="btn" />
+                <ui:Button name="project-cancel" class="btn" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

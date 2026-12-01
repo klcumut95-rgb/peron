@@ -14,8 +14,35 @@ namespace Peron.Game
     /// </summary>
     public static class SaveFile
     {
-        /// <summary>Geçiş adımları: index = kaynak format (Steps[1] format 1 → 2). Format 1 ilk sürüm, zincir boş.</summary>
-        static readonly Func<string, string>[] Steps = Array.Empty<Func<string, string>>();
+        /// <summary>Geçiş adımları: index = kaynak format (Steps[1] format 1 → 2).</summary>
+        static readonly Func<string, string>[] Steps = { null, Format1To2 };
+
+        /// <summary>Format 1 → 2: bütün hatlar açık (totalCost = paidCost), kariyer kapalı, destek başlangıç değeri.</summary>
+        internal static string Format1To2(string json)
+        {
+            var d = JsonUtility.FromJson<SaveData>(json);
+            if (d == null) return null;
+            if (d.lines != null)
+                foreach (var l in d.lines)
+                {
+                    if (l == null) continue;
+                    l.status = LineStatus.Open.ToString();
+                    l.buildDaysTotal = l.buildDaysDone = 0;
+                    l.totalCost = l.paidCost;
+                    l.projectName = null;
+                }
+            if (d.reports != null)
+                foreach (var r in d.reports)
+                    if (r != null) { r.investment = 0; r.hasCareer = false; }
+            d.yearInvestment = 0;
+            d.career = false;
+            d.support = d.supportAtYearStart = CareerState.StartSupport;
+            d.careerOpened = d.careerApproved = d.careerRejected = 0;
+            d.supportHistory = Array.Empty<double>();
+            d.cooldowns = Array.Empty<CooldownDto>();
+            d.format = 2;
+            return JsonUtility.ToJson(d);
+        }
 
         /// <summary>Testler geçici bir zincir verir (null = üretim zinciri).</summary>
         internal static Func<string, string>[] StepsForTest;

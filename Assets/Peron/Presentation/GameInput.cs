@@ -129,6 +129,9 @@ namespace Peron.Presentation
         /// <summary>Taslak hat olarak açıldı (henüz araçsız).</summary>
         public event Action<LineId> LineBuilt;
 
+        /// <summary>Kariyerde Enter/çift tık: taslak hat kurulmaz, proje kartı için öneri üretilir.</summary>
+        public event Action<ProjectProposal> ProjectProposed;
+
         /// <summary>Çizim yokken haritadaki depo binasına tıklandı.</summary>
         public event Action<DepotId> DepotClicked;
 
@@ -167,8 +170,16 @@ namespace Peron.Presentation
             _session.Clock.Speed = speed;
         }
 
-        void Commit()
+        /// <summary>Serbest oyunda taslağı hemen kurar; kariyerde (Desk varsa) öneri üretip ProjectProposed'ı tetikler.</summary>
+        public void Commit()
         {
+            if (_session.Desk != null)
+            {
+                var r = _session.Desk.Propose(out var p);
+                if (r == CommitResult.Built) ProjectProposed?.Invoke(p);
+                else _session.Notify(r == CommitResult.Geography ? TextKeys.For(_session.Editor.PreviewIssue) : TextKeys.For(r));
+                return;
+            }
             var result = _session.Editor.Commit(out var id);
             if (result == CommitResult.Built)
             {

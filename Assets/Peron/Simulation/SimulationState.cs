@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Peron.Simulation
 {
@@ -13,7 +15,7 @@ namespace Peron.Simulation
         readonly Treasury _treasury;
         bool _dirty = true;
         int _seenVersion = -1;
-        long _yearRevenue, _yearExpenses, _yearRiders;
+        long _yearRevenue, _yearExpenses, _yearRiders, _yearInvestment;
 
         public int Day { get; private set; }
         public int Year { get; private set; } = 1;
@@ -21,10 +23,21 @@ namespace Peron.Simulation
 
         public event Action<YearReport> YearEnded;
 
+        /// <summary>Kariyer durumu (halk desteği, sayaçlar); serbest oyunda null.</summary>
+        public CareerState Career { get; set; }
+
+        /// <summary>Son kapanan yılın raporu (desteğin kâr/zarar etkeni); ilk yıl null.</summary>
+        public YearReport LastYear { get; internal set; }
+        /// <summary>İnşaatı biten hat açıldı (son taksitin ödendiği gün).</summary>
+        public event Action<LineId> LineOpened;
+
         // Yıl içi toplamlar (kayıt için)
         internal long YearRevenue => _yearRevenue;
         internal long YearExpenses => _yearExpenses;
         internal long YearRiders => _yearRiders;
+        public long YearInvestment => _yearInvestment;
+
+        internal void RestoreInvestment(long yearInvestment) => _yearInvestment = yearInvestment;
 
         /// <summary>Kayıttan takvim ve yıl içi toplamları yazar (yalnız SaveState; değerler orada doğrulanır).</summary>
         internal void RestoreCalendar(int year, int day, long yearRevenue, long yearExpenses, long yearRiders)
@@ -54,6 +67,29 @@ namespace Peron.Simulation
             _seenVersion = _network.Version;
         }
 
+        /// <summary>İnşaattaki her hattın günlük taksitini öder (bütçe eksiye inebilir); biten hatları açar.</summary>
+        void PayInstalments()
+        {
+            List<LineId> opened = null;
+            foreach (var l in _network.Lines.Where(x => x.Status == LineStatus.Construction).OrderBy(x => x.Id.Value).ToList())
+            {
+                long pay = Construction.DailyInstalment(l);
+                _treasury.Charge(pay);
+                l.PaidCost += pay;
+                _yearInvestment += pay;
+                l.BuildDaysDone++;
+                if (l.BuildDaysDone >= l.BuildDaysTotal) (opened ??= new List<LineId>()).Add(l.Id);
+            }
+            if (opened == null) return;
+            foreach (var id in opened)
+            {
+                _network.OpenLine(id);
+                _dirty = true;
+                Career?.OnLineOpened();
+                LineOpened?.Invoke(id);
+            }
+        }
+
         public void AdvanceDay()
         {
             RefreshRiders();
@@ -65,14 +101,18 @@ namespace Peron.Simulation
             _yearRevenue += revenue;
             _yearExpenses += expenses;
             _yearRiders += LastRiders.TotalDailyRiders;
+            PayInstalments();
+            Career?.AdvanceDay(_grid, _network, LastRiders, LastYear);
             Day++;
 
             if (Day < DaysPerYear) return;
             var report = new YearReport(Year, _yearRevenue, _yearExpenses,
-                (long)Math.Round((double)_yearRiders / DaysPerYear), _treasury.Balance);
+                (long)Math.Round((double)_yearRiders / DaysPerYear), _treasury.Balance, _yearInvestment,
+                Career?.CloseYear());
+            LastYear = report;
             Day = 0;
             Year++;
-            _yearRevenue = _yearExpenses = _yearRiders = 0;
+            _yearRevenue = _yearExpenses = _yearRiders = _yearInvestment = 0;
             YearEnded?.Invoke(report);
         }
     }

@@ -147,7 +147,8 @@ namespace Peron.UI
             else
             {
                 string city = _cities.FirstOrDefault(c => c.Id == s.CityId)?.Name(Loc.Language) ?? s.CityId;
-                string mode = Loc.Get(s.Mode == "Today" ? "menu.mode_today" : "menu.mode_empty");
+                string mode = Loc.Get(s.Mode == "Today" ? "menu.mode_today"
+                    : s.Mode == "Career" ? "menu.mode_career" : "menu.mode_empty");
                 string when = DateTime.TryParse(s.SavedAtUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var t)
                     ? Fmt.DateTime(t.ToLocalTime(), Loc.Language) : "";
                 body = Loc.Get("save.row", city, mode, s.Year, s.Day + 1, Fmt.Money(s.Balance, Loc.Language), when);

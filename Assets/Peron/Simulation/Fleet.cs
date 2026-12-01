@@ -209,6 +209,7 @@ namespace Peron.Simulation
         public LineService Service(LineId line)
         {
             var l = _net.GetLine(line);
+            if (l.Status != LineStatus.Open) return LineService.Idle();   // inşaattaki hatta araç çalışmaz
             Dictionary<string, int> models = null;
             foreach (var kv in _onLine)
             {

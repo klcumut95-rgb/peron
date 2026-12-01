@@ -11,6 +11,10 @@
                 <ui:VisualElement class="stat">
                     <ui:Label name="hud-date" class="value value--small" />
                 </ui:VisualElement>
+                <ui:VisualElement name="hud-support-stat" class="stat">
+                    <ui:Label name="hud-support" class="value value--small" />
+                    <ui:Label name="hud-support-trend" class="value value--small hud-support-trend" />
+                </ui:VisualElement>
                 <ui:VisualElement class="stat stat--last">
                     <ui:Label name="hud-riders-label" class="label" />
                     <ui:Label name="hud-riders" class="value" />

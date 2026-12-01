@@ -18,6 +18,7 @@ namespace Peron.UI
         public VisualTreeAsset Settings;
         public VisualTreeAsset Credits;
         public VisualTreeAsset SaveList;
+        public VisualTreeAsset ProjectCard;
 
         /// <summary>
         /// Oyunda kullanılan PanelSettings: oyun sırasında asset'in kopyası, ki arayüz ölçeği ve duman testinin hedef

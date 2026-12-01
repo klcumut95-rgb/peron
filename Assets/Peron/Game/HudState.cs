@@ -18,18 +18,25 @@ namespace Peron.Game
         public long DraftCost { get; }
         /// <summary>Taslak ≥ 2 durakken coğrafya sorunu ya da yetersiz bütçe anahtarı; yoksa null.</summary>
         public string IssueKey { get; }
+        /// <summary>Kariyerde halk desteği (0–100); serbest oyunda null.</summary>
+        public double? Support { get; }
+        /// <summary>Son 30 günün destek değişimi (puan); serbest oyunda 0.</summary>
+        public double SupportTrend { get; }
 
         HudState(long balance, int year, int day, int speed, long riders, TransitMode mode, Elevation elevation,
-            bool drawing, int stops, long cost, string issue)
+            bool drawing, int stops, long cost, string issue, double? support, double trend)
         {
             Balance = balance; Year = year; Day = day; Speed = speed; DailyRiders = riders;
             Mode = mode; Elevation = elevation; Drawing = drawing; DraftStops = stops; DraftCost = cost; IssueKey = issue;
+            Support = support; SupportTrend = support.HasValue ? trend : 0;
         }
 
         public static HudState From(SimulationState s, Treasury t, SimulationClock c, LineEditor e) =>
-            Create(t.Balance, s.Year, s.Day, c.Speed, s.LastRiders.TotalDailyRiders, e);
+            Create(t.Balance, s.Year, s.Day, c.Speed, s.LastRiders.TotalDailyRiders, e,
+                s.Career?.Support, s.Career?.SupportTrend30 ?? 0);
 
-        public static HudState Create(long balance, int year, int day, int speed, long dailyRiders, LineEditor e)
+        public static HudState Create(long balance, int year, int day, int speed, long dailyRiders, LineEditor e,
+            double? support = null, double supportTrend = 0)
         {
             bool drawing = e.IsDrawing;
             int stops = !drawing ? 0 : e.IsClosed ? e.Draft.Count - 1 : e.Draft.Count;   // halkada ilk durak sonda tekrar eder
@@ -42,7 +49,8 @@ namespace Peron.Game
                 if (g != GeographyIssue.None) issue = TextKeys.For(g);
                 else if (cost > balance) issue = TextKeys.For(CommitResult.NotEnoughMoney);
             }
-            return new HudState(balance, year, day, speed, dailyRiders, e.Mode, e.Elevation, drawing, stops, cost, issue);
+            return new HudState(balance, year, day, speed, dailyRiders, e.Mode, e.Elevation, drawing, stops, cost, issue,
+                support, supportTrend);
         }
     }
 }

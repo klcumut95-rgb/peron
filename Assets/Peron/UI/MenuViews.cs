@@ -98,6 +98,7 @@ namespace Peron.UI
             Selected = _cities.Any(c => c.Id == "istanbul") ? "istanbul" : _cities.FirstOrDefault()?.Id;
             Bind(Q<Button>("menu-mode-today"), () => SelectMode(StartMode.Today));
             Bind(Q<Button>("menu-mode-empty"), () => SelectMode(StartMode.Empty));
+            Bind(Q<Button>("menu-mode-career"), () => SelectMode(StartMode.Career));
             Bind(Q<Button>("menu-play"), () => { if (Selected != null) CityChosen?.Invoke(Selected); });
             Bind(Q<Button>("menu-settings"), () => SettingsRequested?.Invoke());
             Bind(Q<Button>("menu-credits"), () => CreditsRequested?.Invoke());
@@ -137,6 +138,9 @@ namespace Peron.UI
             empty.text = Loc.Get("menu.mode_empty");
             today.EnableInClassList("btn--active", Mode == StartMode.Today);
             empty.EnableInClassList("btn--active", Mode == StartMode.Empty);
+            var career = Q<Button>("menu-mode-career");
+            career.text = Loc.Get("menu.mode_career");
+            career.EnableInClassList("btn--active", Mode == StartMode.Career);
             Q<Label>("menu-tagline").text = Loc.Get("menu.tagline");
             Q<Label>("menu-choose-city").text = Loc.Get("menu.choose_city");
             Q<Label>("attribution").text = Loc.Get("attrib.osm");

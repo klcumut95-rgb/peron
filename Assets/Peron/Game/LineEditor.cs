@@ -133,15 +133,7 @@ namespace Peron.Game
             long cost = PreviewCost;
             if (_treasury.Balance < cost) return CommitResult.NotEnoughMoney;
 
-            var stops = new List<StationId>(_draft.Count);
-            for (int i = 0; i < _draft.Count; i++)
-            {
-                var d = _draft[i];
-                if (d.Existing.HasValue) { stops.Add(d.Existing.Value); continue; }
-                if (i == _draft.Count - 1 && IsClosed) { stops.Add(stops[0]); continue; }
-                var sid = _network.AddStation(d.Position);
-                stops.Add(sid);
-            }
+            var stops = CreateStops();
             try
             {
                 if (!Construction.TryBuildLine(_network, _treasury, Mode, Elevation, stops,
@@ -155,6 +147,80 @@ namespace Peron.Game
             _draft.Clear();
             IsDrawing = false;
             return CommitResult.Built;
+        }
+
+        /// <summary>Kariyer: taslağı meclise sunulacak projeye çevirir; Commit'in denetimleri (bütçe hariç).
+        /// Ağa ve bütçeye dokunmaz. Beklenen yolcu ProjectForecast ile (baselineRiders verilirse yeniden hesaplanmaz).</summary>
+        public CommitResult Propose(DistrictMap districts, CityGrid grid, out ProjectProposal p, long? baselineRiders = null)
+        {
+            p = null;
+            if (_draft.Count < 2) return CommitResult.TooFewStops;
+            if (!ModeCatalog.Get(Mode).AllowedElevations.Contains(Elevation)) return CommitResult.Invalid;
+            if (PreviewIssue != GeographyIssue.None) return CommitResult.Geography;
+            double length = Length();
+            long cost = PreviewCost;
+            var positions = Positions();
+            long riders = grid == null ? 0
+                : ProjectForecast.ExtraRiders(grid, _network, Mode, Elevation, positions,
+                    _draft.Select(d => d.Existing).ToList(), baselineRiders);
+            var map = districts ?? DistrictMap.Empty;
+            var along = map.Along(positions);
+            string first = map.At(positions[0]), last = map.At(positions[positions.Count - 1]);
+            string key; object[] args;
+            if (first != null && last != null && first != last) { key = "project.name_two"; args = new object[] { first, last, Mode }; }
+            else if ((first ?? last ?? along.FirstOrDefault()) != null)
+            {
+                key = "project.name_one"; args = new object[] { first ?? last ?? along[0], Mode };
+            }
+            else
+            {
+                key = "project.name_none";
+                args = new object[] { Mode, _network.Lines.Count(l => l.Mode == Mode) + 1 };
+            }
+            p = new ProjectProposal(Mode, Elevation, _draft.ToList(), length, cost,
+                Construction.BuildDays(Mode, Elevation, length), riders, along, key, args, ProposalKey());
+            return CommitResult.Built;
+        }
+
+        /// <summary>Onaylanan projeyi kurar: yeni durakları ekler ve hattı inşaattaki hat olarak açar (para çekmez).
+        /// Taslak, önerildiği taslak olmalıdır.</summary>
+        public CommitResult CommitProject(ProjectProposal p, string displayName, out LineId id)
+        {
+            id = default;
+            if (p == null) throw new ArgumentNullException(nameof(p));
+            if (p.Key != ProposalKey() || p.Mode != Mode || p.Elevation != Elevation) return CommitResult.Invalid;
+            var stops = CreateStops();
+            try
+            {
+                Construction.StartProject(_network, Mode, Elevation, stops, DefaultHeadwayMinutes, displayName, out id);
+            }
+            catch (ArgumentException)
+            {
+                return CommitResult.Invalid;
+            }
+            _draft.Clear();
+            IsDrawing = false;
+            return CommitResult.Built;
+        }
+
+        /// <summary>Bekleme anahtarı: tür|kot|duraklar (var olan "s&lt;id&gt;", yeni durak metreye yuvarlı "x,y").</summary>
+        public string ProposalKey() =>
+            Mode + "|" + Elevation + "|" + string.Join(";", _draft.Select(d => d.Existing.HasValue
+                ? "s" + d.Existing.Value.Value
+                : Math.Round(d.Position.X).ToString(System.Globalization.CultureInfo.InvariantCulture) + ","
+                  + Math.Round(d.Position.Y).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+
+        List<StationId> CreateStops()
+        {
+            var stops = new List<StationId>(_draft.Count);
+            for (int i = 0; i < _draft.Count; i++)
+            {
+                var d = _draft[i];
+                if (d.Existing.HasValue) { stops.Add(d.Existing.Value); continue; }
+                if (i == _draft.Count - 1 && IsClosed) { stops.Add(stops[0]); continue; }
+                stops.Add(_network.AddStation(d.Position));
+            }
+            return stops;
         }
 
         /// <summary>Duraktan geçen en yüksek id'li hattı kaldırır; ödenen paranın %70'i bütçeye döner.</summary>
