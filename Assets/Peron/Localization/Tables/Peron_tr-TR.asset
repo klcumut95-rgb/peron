@@ -1058,6 +1058,122 @@ MonoBehaviour:
     m_Localized: "Kariyer \xB7 {0}. b\xF6l\xFCm"
     m_Metadata:
       m_Items: []
+  - m_Id: 4304997375905792
+    m_Localized: "E\u011Fitim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654528
+    m_Localized: "E\u011Fitim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654529
+    m_Localized: "E\u011Fitim \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654530
+    m_Localized: Devam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654531
+    m_Localized: "E\u011Fitimi atla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654532
+    m_Localized: Serbest oyuna devam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654533
+    m_Localized: "Ana men\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654534
+    m_Localized: "Peron'a ho\u015F geldin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654535
+    m_Localized: "\u0130stanbul'un toplu ta\u015F\u0131ma a\u011F\u0131n\u0131 s\u0131f\u0131rdan kuracaks\u0131n. Birka\xE7 ad\u0131mda ilk metro hatt\u0131n\u0131 a\xE7\u0131p ilk yolcular\u0131n\u0131 ta\u015F\u0131yaca\u011F\u0131z."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654536
+    m_Localized: "\u015Eehirde gezin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654537
+    m_Localized: "Haritay\u0131 sa\u011F tu\u015Fla s\xFCr\xFCkle ya da WASD ile kayd\u0131r, tekerlekle yak\u0131nla\u015F. Q ve E kameray\u0131 d\xF6nd\xFCr\xFCr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654538
+    m_Localized: Yolcular nerede?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654539
+    m_Localized: "Is\u0131 haritas\u0131 d\xFC\u011Fmesiyle n\xFCfusu g\xF6ster. Koyu b\xF6lgeler en \xE7ok yolcunun ya\u015Fad\u0131\u011F\u0131 yerler."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654540
+    m_Localized: "Metro se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654541
+    m_Localized: "Ara\xE7 \xE7ubu\u011Funda Metro'yu se\xE7 ve haritaya t\u0131klayarak ilk dura\u011F\u0131 koy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654542
+    m_Localized: "Duraklar\u0131 diz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654543
+    m_Localized: "Yo\u011Fun b\xF6lgelerden ge\xE7erek en az \xFC\xE7 durak koy. Backspace son dura\u011F\u0131 geri al\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654544
+    m_Localized: "Hatt\u0131 kur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654545
+    m_Localized: "Enter'a bas: hat kurulur ve bedeli b\xFCt\xE7eden d\xFC\u015Fer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654546
+    m_Localized: Depo kur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654547
+    m_Localized: "Hat panelinde bir dura\u011F\u0131n yan\u0131ndaki \"Depo kur\" d\xFC\u011Fmesine bas. Trenler depoda bekler."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654548
+    m_Localized: Tren al
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654549
+    m_Localized: "Depo panelinde bir model se\xE7 ve \"Al\" ile tren sat\u0131n al."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654550
+    m_Localized: Trenleri hatta ver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654551
+    m_Localized: "Depo panelindeki hat sat\u0131r\u0131nda + ile trenleri hatta ata."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654552
+    m_Localized: "Zaman\u0131 ba\u015Flat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654553
+    m_Localized: "H\u0131z d\xFC\u011Fmesiyle zaman\u0131 ba\u015Flat ve ilk yolcular\u0131n gelmesini izle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654554
+    m_Localized: "\u0130lk hatt\u0131n a\xE7\u0131ld\u0131!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654555
+    m_Localized: "Y\u0131l sonunda raporunu g\xF6receksin. Kariyerde meclis ve halk deste\u011Fiyle \u015Fehri b\xFCy\xFCteceksin; serbest oyunda diledi\u011Fin gibi kur."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

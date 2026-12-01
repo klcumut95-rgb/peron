@@ -89,7 +89,7 @@ namespace Peron.Game
 
     /// <summary>Başlangıç modu: bugünkü gerçek ağ (70 milyar) ya da boş şehir (50 milyar).</summary>
     /// <summary>Empty / Today: serbest oyun. Career: bugünkü ağ + meclis + halk desteği.</summary>
-    public enum StartMode { Empty, Today, Career }
+    public enum StartMode { Empty, Today, Career, Tutorial }
 
     /// <summary>Menüden Game sahnesine geçerken seçilen şehir ve mod ("-city" / "-mode" argümanları önceliklidir).</summary>
     public static class LaunchRequest

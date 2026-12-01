@@ -1058,6 +1058,122 @@ MonoBehaviour:
     m_Localized: "Career \xB7 chapter {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 4304997375905792
+    m_Localized: Tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654528
+    m_Localized: Tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654529
+    m_Localized: "Tutorial \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654530
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654531
+    m_Localized: Skip tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654532
+    m_Localized: Keep playing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654533
+    m_Localized: Main menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654534
+    m_Localized: Welcome to Peron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654535
+    m_Localized: You'll build Istanbul's transit network from scratch. In a few steps we'll open your first metro line and carry your first riders.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654536
+    m_Localized: Look around
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654537
+    m_Localized: Drag the map with the right mouse button or WASD, zoom with the wheel. Q and E rotate the camera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654538
+    m_Localized: Where are the riders?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654539
+    m_Localized: Turn on the heat map to see population. Darker areas are where most riders live.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654540
+    m_Localized: Pick the metro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654541
+    m_Localized: Choose Metro on the toolbar and click the map to place your first stop.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654542
+    m_Localized: Place the stops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654543
+    m_Localized: Place at least three stops through busy areas. Backspace removes the last stop.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654544
+    m_Localized: Build the line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654545
+    m_Localized: 'Press Enter: the line is built and its cost comes out of the budget.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654546
+    m_Localized: Build a depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654547
+    m_Localized: In the line panel, press "Build depot" next to a stop. Trains wait in the depot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654548
+    m_Localized: Buy trains
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654549
+    m_Localized: In the depot panel, pick a model and press "Buy".
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654550
+    m_Localized: Put trains on the line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654551
+    m_Localized: Use + on the line row in the depot panel to assign trains to the line.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654552
+    m_Localized: Start the clock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654553
+    m_Localized: Start the clock with the speed button and watch the first riders arrive.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654554
+    m_Localized: Your first line is open!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654555
+    m_Localized: At year end you'll see your report. In career mode you grow the city with the council and public support; in free play, build as you like.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

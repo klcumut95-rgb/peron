@@ -1055,6 +1055,122 @@ MonoBehaviour:
     m_Key: career.save_mode
     m_Metadata:
       m_Items: []
+  - m_Id: 4304997375905792
+    m_Key: menu.tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654528
+    m_Key: menu.mode_tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654529
+    m_Key: tutorial.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654530
+    m_Key: tutorial.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654531
+    m_Key: tutorial.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654532
+    m_Key: tutorial.free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654533
+    m_Key: tutorial.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654534
+    m_Key: tutorial.welcome.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654535
+    m_Key: tutorial.welcome.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654536
+    m_Key: tutorial.camera.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654537
+    m_Key: tutorial.camera.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654538
+    m_Key: tutorial.heatmap.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654539
+    m_Key: tutorial.heatmap.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654540
+    m_Key: tutorial.mode.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654541
+    m_Key: tutorial.mode.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654542
+    m_Key: tutorial.stations.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654543
+    m_Key: tutorial.stations.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654544
+    m_Key: tutorial.build.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654545
+    m_Key: tutorial.build.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654546
+    m_Key: tutorial.depot.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654547
+    m_Key: tutorial.depot.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654548
+    m_Key: tutorial.buy.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654549
+    m_Key: tutorial.buy.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654550
+    m_Key: tutorial.assign.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654551
+    m_Key: tutorial.assign.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654552
+    m_Key: tutorial.run.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654553
+    m_Key: tutorial.run.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654554
+    m_Key: tutorial.done.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4304997413654555
+    m_Key: tutorial.done.body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
