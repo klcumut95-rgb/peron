@@ -5,7 +5,7 @@ using Peron.Simulation;
 
 namespace Peron.Game
 {
-    public enum CommitResult { Built, TooFewStops, Geography, NotEnoughMoney, Invalid }
+    public enum CommitResult { Built, TooFewStops, Geography, NotEnoughMoney, Invalid, Locked }
 
     public readonly struct DraftStop
     {

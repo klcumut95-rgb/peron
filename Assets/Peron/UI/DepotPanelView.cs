@@ -169,10 +169,11 @@ namespace Peron.UI
                 info.Add(new Label { name = "depot-model-name-" + id }.With("depot-model-name"));
                 info.Add(new Label { name = "depot-model-stats-" + id }.With("depot-model-stats"));
                 info.Add(new Label { name = "depot-idle-" + id }.With("depot-model-idle"));
+                if (mr.Locked) info.Add(new Label { name = "depot-locked-" + id }.With("depot-model-locked"));
                 r.Add(info);
                 var buy = new Button { name = "depot-buy-" + id }.With("btn", "depot-buy");
                 var sell = new Button { name = "depot-sell-" + id }.With("btn", "depot-sell");
-                buy.SetEnabled(m.Count < m.Capacity);
+                buy.SetEnabled(!mr.Locked && m.Count < m.Capacity);
                 sell.SetEnabled(mr.Idle > 0);
                 Bind(buy, () => Buy?.Invoke(id, QuantitySteps[_qtyIndex]));
                 Bind(sell, () => Sell?.Invoke(id));
@@ -233,6 +234,8 @@ namespace Peron.UI
                 _models.Q<Label>("depot-model-stats-" + s.Id).text = Loc.Get("depot.model_stats",
                     Fmt.Count(s.Capacity, lang), Fmt.Count((long)Math.Round(s.SpeedKmh), lang), Fmt.Money(s.OperatingCostPerDay, lang));
                 _models.Q<Label>("depot-idle-" + s.Id).text = Loc.Get("depot.idle", Fmt.Count(mr.Idle, lang));
+                var locked = _models.Q<Label>("depot-locked-" + s.Id);
+                if (locked != null) locked.text = Loc.Get(TextKeys.LockedModel, Loc.Get(s.NameKey), mr.UnlockChapter);
                 _models.Q<Button>("depot-buy-" + s.Id).text = Loc.Get("depot.buy", Fmt.Money(s.Price, lang));
                 _models.Q<Button>("depot-sell-" + s.Id).text = Loc.Get("depot.sell");
             }

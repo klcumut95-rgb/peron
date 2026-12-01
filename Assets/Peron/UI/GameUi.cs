@@ -76,8 +76,17 @@ namespace Peron.UI
             depot.style.left = 0; depot.style.top = 0; depot.style.right = 0; depot.style.bottom = 0;
             _doc.rootVisualElement.Add(depot);
             Depot = new DepotPanelView(depot) { LineLabelOf = id => LineLabel.For(_session.Network.GetLine(id), _session.Network) };
-            Depot.Buy += (model, count) => OnFleet((f, d) => f.Buy(d, model, count, _session.Treasury),
+            Depot.Buy += (model, count) =>
+            {
+                if (!CareerRules.CanBuy(_session.State, model))
+                {
+                    _session.Notify(TextKeys.LockedModel, Loc.Get(VehicleCatalog.Get(model).NameKey),
+                        CareerRules.UnlockChapter(_session.State, model));
+                    return;
+                }
+                OnFleet((f, d) => f.Buy(d, model, count, _session.Treasury),
                 TextKeys.VehicleBought, Loc.Get(VehicleCatalog.Get(model).NameKey) + " × " + count);
+            };
             Depot.Sell += model => OnFleet((f, d) => f.Sell(d, model, 1, _session.Treasury),
                 TextKeys.VehicleSold, Loc.Get(VehicleCatalog.Get(model).NameKey));
             Depot.Assign += (line, model, delta) => OnFleet((f, d) => f.Assign(d, line, model, delta), null);
@@ -236,7 +245,7 @@ namespace Peron.UI
 
         public void ShowDepot(DepotId id)
         {
-            Depot.Show(DepotPanelModel.From(_session.Network.Fleet, _session.Network, id));
+            Depot.Show(DepotPanelModel.From(_session.Network.Fleet, _session.Network, id, _session.State));
         }
 
         void BuildDepotForShownLine(StationId station)

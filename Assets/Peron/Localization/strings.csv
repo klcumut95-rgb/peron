@@ -201,3 +201,6 @@ hud.support_down,▼,▼,30 günde destek azaldı
 report.investment,Yatırım,Investment,Yıl içinde ödenen inşaat taksitleri
 report.support,Halk desteği %{0} → %{1},Public support {0}% → {1}%,0=yıl başı 1=yıl sonu
 report.projects,{0} açıldı · {1} kabul · {2} ret,{0} opened · {1} approved · {2} rejected,
+commit.locked,Bu taşıma türü henüz açılmadı,This mode isn't unlocked yet,
+career.locked_mode,{0} {1}. bölümde açılır,{0} unlocks in chapter {1},
+career.locked_model,{0} {1}. bölümde açılır,{0} unlocks in chapter {1},

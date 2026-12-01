@@ -52,6 +52,10 @@ namespace Peron.Presentation
 
         /// <summary>Today: bugünkü ağ bedava kurulur (NetworkSeeder), bütçe 70 milyar; kurulamayan hatlar
         /// Debug.LogError ile yazılır, oyun sürer. Empty: boş ağ, 50 milyar.</summary>
+        /// <summary>Kariyer profili dosyası; null = persistentDataPath/career-profile.json (testler değiştirir).</summary>
+        public static string ProfilePath { get; set; }
+        static string ProfileFile => ProfilePath ?? System.IO.Path.Combine(Application.persistentDataPath, "career-profile.json");
+
         public static GameSession Create(string cityId, StartMode mode = StartMode.Empty)
         {
             var grid = CityPackage.LoadGrid(cityId);
@@ -156,6 +160,7 @@ namespace Peron.Presentation
             if (history != null) s.Reports.RestoreHistory(history);
             s.State.YearEnded += s.Reports.Enqueue;
             s.State.LineOpened += s.OnLineOpened;
+            s.State.StoryChanged += s.OnStoryChanged;
             s.Editor = new LineEditor(s.Network, s.Treasury, s.World.Land);
             if (s.State.Career != null)
                 s.Desk = new ProjectDesk(s.State, s.Network, s.Treasury, s.Editor, grid, DistrictMap.Load(cityId));
@@ -217,6 +222,15 @@ namespace Peron.Presentation
         }
 
         /// <summary>İnşaatı biten proje: "{ad} hizmete açıldı" bildirimi (görsel geçişi SyncVisuals'ta).</summary>
+        /// <summary>Şehir tamamlanınca profil güncellenir (sonraki şehrin kilidi açılır).</summary>
+        void OnStoryChanged(StoryEvent e)
+        {
+            if (e.Kind != StoryEventKind.CityCompleted || CareerCatalog.For(CityId) == null) return;
+            var profile = CareerProfile.Load(ProfileFile);
+            profile.MarkCompleted(CityId);
+            profile.Save();
+        }
+
         void OnLineOpened(LineId id)
         {
             if (Network.HasLine(id)) Notify("project.opened", LineLabel.For(Network.GetLine(id), Network));
