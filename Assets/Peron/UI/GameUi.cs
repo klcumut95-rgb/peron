@@ -245,6 +245,11 @@ namespace Peron.UI
                 }
                 return;
             }
+            if (StoryOpen)
+            {
+                if (esc && Story.HandleEscape()) _modal.MarkClosed(Time.frameCount);
+                return;
+            }
             if (Pause.IsOpen)
             {
                 if (esc)

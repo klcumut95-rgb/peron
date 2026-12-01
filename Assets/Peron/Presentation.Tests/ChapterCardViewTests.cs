@@ -190,6 +190,8 @@ namespace Peron.Presentation.Tests
             {
                 var (s, story) = StoryFixture.State();
                 story.Restore(1, 0, new[] { true, false, true }, 0, new TransitMode[0], null, false);
+                story.SnapshotYearEnd();
+                story.Restore(2, 0, new[] { false, false, false }, 0, new TransitMode[0], null, false);
                 view.Story = story;
                 var r = new YearReport(2, 10, 5, 100, 1000, 0, new CareerYear(55, 60, 0, 0, 0));
                 view.Show(r, new[] { r });
@@ -286,6 +288,17 @@ namespace Peron.Presentation.Tests
             Assert.AreEqual(Loc.Get("career.istanbul.2.headline"), card.Root.Q<Label>("chapter-headline").text);
             Assert.AreEqual(0, clock.Speed);
             card.Press("chapter-start");
+            Assert.AreEqual(2, clock.Speed);
+        }
+
+        [Test]
+        public void StoryFlow_Escape_ClosesCardAndRestoresSpeed()
+        {
+            var (flow, card, clock, _, _, _) = Flow();
+            Assert.IsFalse(flow.HandleEscape(), "kart kapalıyken Esc'i yutmaz");
+            flow.ShowCurrent();
+            Assert.IsTrue(flow.HandleEscape());
+            Assert.IsFalse(card.Visible);
             Assert.AreEqual(2, clock.Speed);
         }
 

@@ -128,7 +128,7 @@ namespace Peron.Simulation
             Year++;
             _yearRevenue = _yearExpenses = _yearRiders = _yearInvestment = 0;
             Story?.OnYearClosed(report);                                  // yıl, bölüm kapanışından önce sayılır
-            Story?.AfterDay(this, CareerState.AbsoluteDay(Year, Day));
+            Story?.AfterDay(this, CareerState.AbsoluteDay(Year, Day), yearEnd: true);
             YearEnded?.Invoke(report);
         }
     }

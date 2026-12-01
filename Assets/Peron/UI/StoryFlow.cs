@@ -79,6 +79,14 @@ namespace Peron.UI
             show();
         }
 
+        /// <summary>Esc: kart açıksa "Göreve başla" gibi kapatır ve tuşu yutar (duraklatma menüsü açılmasın).</summary>
+        public bool HandleEscape()
+        {
+            if (!_card.Visible) return false;
+            Close();
+            return true;
+        }
+
         public void Close()
         {
             if (!_card.Visible) return;

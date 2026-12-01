@@ -170,9 +170,10 @@ namespace Peron.UI
                     Fmt.Count(c.Rejected, lang));
             }
             var st = Story;
-            bool promises = c != null && st != null && !st.Complete;
+            bool promises = c != null && st != null && st.YearEndChapter > 0;
             _promises.style.display = promises ? DisplayStyle.Flex : DisplayStyle.None;
-            if (promises) _promises.text = Loc.Get("report.promises", st.KeptCount, st.Chapter.Promises.Count);
+            if (promises)
+                _promises.text = Loc.Get("report.promises", st.YearEndKept, st.City.Chapters[st.YearEndChapter - 1].Promises.Count);
 
             for (int i = 0; i < _history.Count && i < _bars.childCount; i++)
             {

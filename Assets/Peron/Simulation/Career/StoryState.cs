@@ -35,6 +35,16 @@ namespace Peron.Simulation
         public IReadOnlyList<bool> Kept => _kept;
         public int KeptCount => _kept.Count(k => k);
         public bool CanAdvance => !Complete && KeptCount >= 2;
+        /// <summary>Son yıl sonunda (bölüm kapanmadan hemen önce) tutulan vaat sayısı ve bölüm; yıl sonu raporu bunu gösterir.
+        /// Henüz yıl kapanmadıysa bölüm 0.</summary>
+        public int YearEndKept { get; private set; }
+        public int YearEndChapter { get; private set; }
+
+        public void SnapshotYearEnd()
+        {
+            YearEndKept = KeptCount;
+            YearEndChapter = ChapterNumber;
+        }
 
         // kayıt için
         internal int ApprovedCount => _approved;
@@ -76,9 +86,10 @@ namespace Peron.Simulation
             return !double.IsNaN(cur) && cur >= target - 1e-12;
         }
 
-        double[] Shares(SimulationState s)
+        /// <summary>İlçe payları: ağ değiştiyse yalnız gün sonunda (refresh) yeniden taranır; arayüz önbelleği okur.</summary>
+        double[] Shares(SimulationState s, bool refresh = false)
         {
-            if (_shares == null || _sharesVersion != s.Network.Version)
+            if (_shares == null || (refresh && _sharesVersion != s.Network.Version))
             {
                 _shares = DistrictCoverage.ShareAll(s.Grid, s.Network, Districts);
                 _sharesVersion = s.Network.Version;
@@ -102,9 +113,10 @@ namespace Peron.Simulation
         }
 
         /// <summary>Gün sonu: yeni tutulan vaatler, sonra 3/3 ya da süre dolunca kapanış.</summary>
-        internal void AfterDay(SimulationState s, int today)
+        internal void AfterDay(SimulationState s, int today, bool yearEnd = false)
         {
             if (Complete) return;
+            if (Districts.Names.Count > 0) Shares(s, refresh: true);
             var promises = Chapter.Promises;
             for (int i = 0; i < promises.Count; i++)
             {
@@ -113,6 +125,7 @@ namespace Peron.Simulation
                 s.Career?.AdjustSupport(KeptBonus);
                 s.RaiseStory(new StoryEvent(StoryEventKind.PromiseKept, ChapterNumber, promises[i]));
             }
+            if (yearEnd) SnapshotYearEnd();
             if (KeptCount == promises.Count || today - ChapterStartDay >= CareerCatalog.ChapterDays) Close(s, today);
         }
 

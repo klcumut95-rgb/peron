@@ -129,6 +129,9 @@ namespace Peron.Simulation.Tests
             Assert.AreEqual(1095, kept.day);
             var closed = _events.Single(x => x.e.Kind == StoryEventKind.ChapterClosed);
             Assert.AreEqual(1, closed.e.KeptCount, "yıl, bölüm kapanmadan önce değerlendirilir");
+            Assert.AreEqual(0, _s.Story.KeptCount, "yeni bölüm başladı");
+            Assert.AreEqual(1, _s.Story.YearEndKept, "yıl sonu raporu kapanan bölümün sayısını görür");
+            Assert.AreEqual(1, _s.Story.YearEndChapter);
         }
 
         [Test]
@@ -144,6 +147,24 @@ namespace Peron.Simulation.Tests
             Assert.AreEqual(4, Count(StoryEventKind.ChapterClosed));
             Assert.IsFalse(_s.Story.CanAdvance);
             Assert.IsEmpty(_s.Story.Advance(_s, Today));
+        }
+
+        [Test]
+        public void Story_DistrictProgress_RefreshedOncePerDay()
+        {
+            var g = TestCities.Uniform(100, 1);
+            var idx = new DistrictIndex(new[] { "A" }, new int[g.CellCount]);
+            var n = new TransitNetwork();
+            var s = new SimulationState(g, n, new Treasury(1_000_000_000)) { Career = new CareerState() };
+            var d = new PromiseSpec("d", PromiseKind.District, 0.99, "A");
+            s.Story = new StoryState(HardRest(Ch(1, d, Never with { Id = "a" }, Never with { Id = "b" })), idx, 0);
+            Assert.AreEqual(0, s.Story.Progress(d, s).current);
+            var a = n.AddStation(new Float2(1250, 1250));
+            var b = n.AddStation(new Float2(1250, 1500));
+            n.AddLine(TransitMode.Tram, Elevation.Surface, new[] { a, b }, 5);
+            Assert.AreEqual(0, s.Story.Progress(d, s).current, "ağ değişikliği kareler arasında yeniden taranmaz");
+            s.AdvanceDay();
+            Assert.Greater(s.Story.Progress(d, s).current, 0, "gün sonunda güncellenir");
         }
 
         [Test]
