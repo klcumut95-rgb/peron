@@ -826,6 +826,18 @@ MonoBehaviour:
     m_Localized: "{0} a\xE7\u0131ld\u0131 \xB7 {1} kabul \xB7 {2} ret"
     m_Metadata:
       m_Items: []
+  - m_Id: 4285531862700032
+    m_Localized: "Bu ta\u015F\u0131ma t\xFCr\xFC hen\xFCz a\xE7\u0131lmad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643072
+    m_Localized: "{0} {1}. b\xF6l\xFCmde a\xE7\u0131l\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643073
+    m_Localized: "{0} {1}. b\xF6l\xFCmde a\xE7\u0131l\u0131r"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

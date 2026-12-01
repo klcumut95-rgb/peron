@@ -94,7 +94,11 @@ namespace Peron.UI
 
             // Odak almasın: Enter (hattı aç) odaktaki düğmeyi yeniden tetiklemesin.
             _root.Query<Button>().ForEach(b => b.focusable = false);
-            PointerBlockers = new[] { Q<VisualElement>("stats"), Q<VisualElement>("controls"), Q<VisualElement>("toolbar"), _draftPanel };
+            var blockers = new System.Collections.Generic.List<VisualElement>
+                { Q<VisualElement>("stats"), Q<VisualElement>("controls"), Q<VisualElement>("toolbar"), _draftPanel };
+            var promises = _root.Q("promises");
+            if (promises != null) blockers.Add(promises);
+            PointerBlockers = blockers.ToArray();
             Loc.Changed += OnLanguageChanged;
             WriteStaticTexts();
         }
@@ -161,7 +165,11 @@ namespace Peron.UI
             }
             foreach (var kv in _speedButtons) kv.Value.EnableInClassList("btn--active", kv.Key == s.Speed);
             var allowed = ModeCatalog.Get(s.Mode).AllowedElevations;
-            foreach (var kv in _modeButtons) kv.Value.EnableInClassList("btn--active", kv.Key == s.Mode);
+            foreach (var kv in _modeButtons)
+            {
+                kv.Value.EnableInClassList("btn--active", kv.Key == s.Mode);
+                kv.Value.EnableInClassList("tool--locked", s.LockedModes.Contains(kv.Key));
+            }
             foreach (var kv in _elevButtons)
             {
                 kv.Value.EnableInClassList("btn--active", kv.Key == s.Elevation);

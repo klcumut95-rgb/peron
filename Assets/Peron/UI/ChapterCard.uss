@@ -1,0 +1,8 @@
+.chapter-dialog { width: 600px; }
+.chapter-title { letter-spacing: 2px; margin-bottom: 6px; }
+.chapter-headline { font-size: 28px; white-space: normal; margin-bottom: 10px; -unity-font-style: bold; }
+.chapter-advisor { font-size: 17px; color: var(--c-ink-soft); white-space: normal; margin-bottom: 14px; -unity-font-style: italic; }
+.chapter-promises-label { margin-bottom: 4px; }
+.chapter-promises { margin-bottom: 16px; }
+.chapter-promise { font-size: 17px; color: var(--c-ink); white-space: normal; margin-bottom: 4px; }
+.chapter-start { align-self: flex-end; }

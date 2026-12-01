@@ -66,3 +66,14 @@
     font-size: 12px;
     color: rgba(46, 48, 71, 0.75);
 }
+
+.promises { position: absolute; left: 16px; top: 96px; width: 340px; display: none; }
+.promises-head { justify-content: space-between; align-items: center; }
+.promises-title { flex-shrink: 1; }
+.promises-toggle { min-width: 0; padding: 2px 8px; }
+.promises-days { margin-bottom: 4px; }
+.promise { font-size: 14px; color: var(--c-ink); white-space: normal; margin-bottom: 3px; }
+.promise--kept { color: var(--c-ok); }
+.promises--collapsed .promises-list, .promises--collapsed .promises-days { display: none; }
+.promises-advance { margin-top: 6px; }
+.tool--locked { opacity: 0.45; }

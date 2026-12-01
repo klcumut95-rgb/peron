@@ -73,6 +73,7 @@ namespace Peron.EditorTools
             cat.Credits = Tree("Credits");
             cat.SaveList = Tree("SaveList");
             cat.ProjectCard = Tree("ProjectCard");
+            cat.ChapterCard = Tree("ChapterCard");
             EditorUtility.SetDirty(cat);
             AssetDatabase.SaveAssets();
         }

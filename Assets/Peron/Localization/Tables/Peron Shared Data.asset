@@ -823,6 +823,18 @@ MonoBehaviour:
     m_Key: report.projects
     m_Metadata:
       m_Items: []
+  - m_Id: 4285531862700032
+    m_Key: commit.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643072
+    m_Key: career.locked_mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643073
+    m_Key: career.locked_model
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

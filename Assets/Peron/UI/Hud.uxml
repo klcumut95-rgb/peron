@@ -28,6 +28,15 @@
                 <ui:Button name="heatmap-btn" class="btn heatmap" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="promises" class="panel promises">
+            <ui:VisualElement class="row promises-head">
+                <ui:Label name="promises-title" class="value value--small promises-title" />
+                <ui:Button name="promises-toggle" class="btn promises-toggle" />
+            </ui:VisualElement>
+            <ui:Label name="promises-days" class="label promises-days" />
+            <ui:VisualElement name="promises-list" class="promises-list" />
+            <ui:Button name="promises-advance" class="btn btn--active promises-advance" />
+        </ui:VisualElement>
         <ui:VisualElement name="toasts" class="toasts" picking-mode="Ignore" />
         <ui:VisualElement name="bottom" class="bottom" picking-mode="Ignore">
             <ui:VisualElement name="draft-panel" class="panel draft-panel">

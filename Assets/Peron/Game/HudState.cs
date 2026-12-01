@@ -1,3 +1,4 @@
+using System.Linq;
 using Peron.Simulation;
 
 namespace Peron.Game
@@ -22,10 +23,14 @@ namespace Peron.Game
         public double? Support { get; }
         /// <summary>Son 30 günün destek değişimi (puan); serbest oyunda 0.</summary>
         public double SupportTrend { get; }
+        /// <summary>Kariyerde çizimi kilitli türler (araç çubuğunda soluk); serbest oyunda boş.</summary>
+        public System.Collections.Generic.IReadOnlyCollection<TransitMode> LockedModes { get; }
 
         HudState(long balance, int year, int day, int speed, long riders, TransitMode mode, Elevation elevation,
-            bool drawing, int stops, long cost, string issue, double? support, double trend)
+            bool drawing, int stops, long cost, string issue, double? support, double trend,
+            System.Collections.Generic.IReadOnlyCollection<TransitMode> locked)
         {
+            LockedModes = locked ?? System.Array.Empty<TransitMode>();
             Balance = balance; Year = year; Day = day; Speed = speed; DailyRiders = riders;
             Mode = mode; Elevation = elevation; Drawing = drawing; DraftStops = stops; DraftCost = cost; IssueKey = issue;
             Support = support; SupportTrend = support.HasValue ? trend : 0;
@@ -33,10 +38,13 @@ namespace Peron.Game
 
         public static HudState From(SimulationState s, Treasury t, SimulationClock c, LineEditor e) =>
             Create(t.Balance, s.Year, s.Day, c.Speed, s.LastRiders.TotalDailyRiders, e,
-                s.Career?.Support, s.Career?.SupportTrend30 ?? 0);
+                s.Career?.Support, s.Career?.SupportTrend30 ?? 0,
+                s.Unlocks == null ? null : ((TransitMode[])System.Enum.GetValues(typeof(TransitMode)))
+                    .Where(m => !s.Unlocks.IsModeOpen(m)).ToArray());
 
         public static HudState Create(long balance, int year, int day, int speed, long dailyRiders, LineEditor e,
-            double? support = null, double supportTrend = 0)
+            double? support = null, double supportTrend = 0,
+            System.Collections.Generic.IReadOnlyCollection<TransitMode> lockedModes = null)
         {
             bool drawing = e.IsDrawing;
             int stops = !drawing ? 0 : e.IsClosed ? e.Draft.Count - 1 : e.Draft.Count;   // halkada ilk durak sonda tekrar eder
@@ -50,7 +58,7 @@ namespace Peron.Game
                 else if (cost > balance) issue = TextKeys.For(CommitResult.NotEnoughMoney);
             }
             return new HudState(balance, year, day, speed, dailyRiders, e.Mode, e.Elevation, drawing, stops, cost, issue,
-                support, supportTrend);
+                support, supportTrend, lockedModes);
         }
     }
 }

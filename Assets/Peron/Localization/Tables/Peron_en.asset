@@ -826,6 +826,18 @@ MonoBehaviour:
     m_Localized: "{0} opened \xB7 {1} approved \xB7 {2} rejected"
     m_Metadata:
       m_Items: []
+  - m_Id: 4285531862700032
+    m_Localized: This mode isn't unlocked yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643072
+    m_Localized: '{0} unlocks in chapter {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643073
+    m_Localized: '{0} unlocks in chapter {1}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
