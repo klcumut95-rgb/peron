@@ -63,10 +63,12 @@ namespace Peron.Simulation
         {
             ["istanbul"] = Build("istanbul", "ankara", "Beykoz", 0.25, "Gebze", 0.20, "Şile", 0.20, "Çatalca", 0.20,
                 1_000_000, 1_300_000, 1_600_000, 3_000_000_000),
-            ["ankara"] = Build("ankara", "izmir", "Gölbaşı", 0.25, "Pursaklar", 0.25, "Elmadağ", 0.20, "Akyurt", 0.20,
-                400_000, 550_000, 700_000, 1_000_000_000),
-            ["izmir"] = Build("izmir", null, "Urla", 0.20, "Menderes", 0.20, "Güzelbahçe", 0.25, "Foça", 0.15,
-                450_000, 600_000, 750_000, 1_000_000_000),
+            // Ankara ve İzmir: İstanbul'la aynı oranlar — bugünkü yolcunun ~+%6 / +%35 / +%70'i, bugünkü yıllık kârın
+            // ~2,3 katı; ilçeler ızgarada nüfuslu ve bugün az kapsanan ilçeler (2026-12-01 ölçümü).
+            ["ankara"] = Build("ankara", "izmir", "Gölbaşı", 0.25, "Pursaklar", 0.25, "Kahramankazan", 0.20, "Akyurt", 0.20,
+                340_000, 435_000, 545_000, 2_150_000_000),
+            ["izmir"] = Build("izmir", null, "Menemen", 0.35, "Buca", 0.35, "Güzelbahçe", 0.25, "Karabağlar", 0.40,
+                180_000, 230_000, 285_000, 190_000_000),
         };
 
         public static CityCareer For(string cityId) =>

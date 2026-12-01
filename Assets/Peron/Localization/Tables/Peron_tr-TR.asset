@@ -975,11 +975,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772769
-    m_Localized: "Do\u011Fuya a\xE7\u0131l\u0131m: Elmada\u011F ula\u015F\u0131m bekliyor"
+    m_Localized: "Kuzeye a\xE7\u0131l\u0131m: Kahramankazan ula\u015F\u0131m bekliyor"
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772770
-    m_Localized: "Dan\u0131\u015Fman: Elmada\u011F \u015Fehre uzak kald\u0131. Ba\u011Flayal\u0131m, yolcu ve destek birlikte arts\u0131n."
+    m_Localized: "Dan\u0131\u015Fman: Kahramankazan \u015Fehre uzak kald\u0131. Ba\u011Flayal\u0131m, yolcu ve destek birlikte arts\u0131n."
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772771
@@ -999,19 +999,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772775
-    m_Localized: "K\xF6rfezde yeni ba\u015Fkan: Urla yar\u0131madas\u0131 bekliyor"
+    m_Localized: "K\xF6rfezde yeni ba\u015Fkan: Menemen raya ba\u011Flanmak istiyor"
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772776
-    m_Localized: "Dan\u0131\u015Fman: Urla'ya uzanal\u0131m, yolcuyu art\u0131ral\u0131m ve kasay\u0131 k\xE2rda tutal\u0131m."
+    m_Localized: "Dan\u0131\u015Fman: Kuzeyde Menemen'in \xE7o\u011Fu h\xE2l\xE2 hizmetsiz. Oraya uzanal\u0131m, yolcuyu art\u0131ral\u0131m ve kasay\u0131 k\xE2rda tutal\u0131m."
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772777
-    m_Localized: "\u0130zmir tramvay\u0131 b\xFCy\xFCyor: Menderes s\u0131rada"
+    m_Localized: "\u0130zmir tramvay\u0131 b\xFCy\xFCyor: Buca s\u0131rada"
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772778
-    m_Localized: "Dan\u0131\u015Fman: \u0130lk tramvay projesini ge\xE7irelim ve g\xFCneyde Menderes'i ba\u011Flayal\u0131m."
+    m_Localized: "Dan\u0131\u015Fman: \u0130lk tramvay projesini ge\xE7irelim ve kalabal\u0131k Buca'y\u0131 a\u011Fa ba\u011Flayal\u0131m."
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772779
@@ -1023,11 +1023,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772781
-    m_Localized: "Son d\xF6nem: kuzeyde Fo\xE7a"
+    m_Localized: "Son d\xF6nem: Karaba\u011Flar ve b\xFCy\xFCk projeler"
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772782
-    m_Localized: "Dan\u0131\u015Fman: Fo\xE7a'y\u0131 ba\u011Flayal\u0131m ve \xFC\xE7 projeyi meclisten ge\xE7irelim; kariyerin son sayfas\u0131."
+    m_Localized: "Dan\u0131\u015Fman: Karaba\u011Flar'\u0131 ba\u011Flayal\u0131m ve \xFC\xE7 projeyi meclisten ge\xE7irelim; kariyerin son sayfas\u0131."
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772783

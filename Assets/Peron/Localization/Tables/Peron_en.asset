@@ -975,11 +975,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772769
-    m_Localized: "Opening to the east: Elmada\u011F waits for transit"
+    m_Localized: 'Opening to the north: Kahramankazan waits for transit'
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772770
-    m_Localized: "Advisor: Elmada\u011F has been left far from the city. Let's connect it and grow riders and support together."
+    m_Localized: 'Advisor: Kahramankazan has been left far from the city. Let''s connect it and grow riders and support together.'
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772771
@@ -999,19 +999,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772775
-    m_Localized: 'A new mayor on the bay: the Urla peninsula waits'
+    m_Localized: 'A new mayor on the bay: Menemen wants a rail link'
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772776
-    m_Localized: 'Advisor: Let''s reach Urla, grow ridership and keep the books in profit.'
+    m_Localized: 'Advisor: Most of Menemen in the north is still unserved. Let''s reach it, grow ridership and keep the books in profit.'
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772777
-    m_Localized: 'Izmir''s tram grows: Menderes is next'
+    m_Localized: 'Izmir''s tram grows: Buca is next'
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772778
-    m_Localized: 'Advisor: Let''s pass our first tram project and connect Menderes in the south.'
+    m_Localized: 'Advisor: Let''s pass our first tram project and bring crowded Buca onto the network.'
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772779
@@ -1023,11 +1023,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772781
-    m_Localized: "Final term: Fo\xE7a in the north"
+    m_Localized: "Final term: Karaba\u011Flar and big projects"
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772782
-    m_Localized: "Advisor: Let's connect Fo\xE7a and pass three projects; the last page of the career."
+    m_Localized: "Advisor: Let's connect Karaba\u011Flar and pass three projects; the last page of the career."
     m_Metadata:
       m_Items: []
   - m_Id: 4286945766772783
