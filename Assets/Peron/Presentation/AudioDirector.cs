@@ -129,8 +129,14 @@ namespace Peron.Presentation
             _wavesTarget = Mathf.Clamp01(waves);
         }
 
+        float _lastAt = -1f;
+
         public void Play(Sfx s)
         {
+            // Aynı ses aynı anda iki yoldan gelirse (ör. hat kuruldu + hat açıldı) bir kez çalar.
+            float now = Time.realtimeSinceStartup;
+            if (LastPlayed == s && now - _lastAt < 0.08f && _lastAt >= 0f) return;
+            _lastAt = now;
             PlayedCount++;
             LastPlayed = s;
             if (!SfxClips.TryGetValue(s, out var clip) || clip == null)

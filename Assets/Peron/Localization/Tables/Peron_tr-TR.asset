@@ -1174,6 +1174,22 @@ MonoBehaviour:
     m_Localized: "Y\u0131l sonunda raporunu g\xF6receksin. Kariyerde meclis ve halk deste\u011Fiyle \u015Fehri b\xFCy\xFCteceksin; serbest oyunda diledi\u011Fin gibi kur."
     m_Metadata:
       m_Items: []
+  - m_Id: 4311596970643456
+    m_Localized: Ana ses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4311597012586496
+    m_Localized: "M\xFCzik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4311597012586497
+    m_Localized: Ortam sesleri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4311597012586498
+    m_Localized: Efektler
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

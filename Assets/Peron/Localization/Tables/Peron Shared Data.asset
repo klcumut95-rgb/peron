@@ -1171,6 +1171,22 @@ MonoBehaviour:
     m_Key: tutorial.done.body
     m_Metadata:
       m_Items: []
+  - m_Id: 4311596970643456
+    m_Key: settings.vol.master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4311597012586496
+    m_Key: settings.vol.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4311597012586497
+    m_Key: settings.vol.ambient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4311597012586498
+    m_Key: settings.vol.effects
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -169,6 +169,38 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void SettingsView_VolumeSliders_EditAndSaveOnRelease()
+        {
+            var volume = new VolumeSettings();
+            int saved = 0;
+            volume.Changed += () => saved++;
+            var root = Load("Settings");
+            var view = Keep(new SettingsView(root, new GameSettings(), volume));
+            view.Show();
+            foreach (var (id, key, value) in new[] { ("master", "settings.vol.master", 80), ("music", "settings.vol.music", 60),
+                         ("ambient", "settings.vol.ambient", 70), ("effects", "settings.vol.effects", 80) })
+            {
+                Assert.AreEqual(Loc.Get(key), root.Q<Label>($"settings-vol-{id}-label").text);
+                Assert.AreEqual(value, root.Q<Slider>($"settings-vol-{id}").value, 1e-3);
+                Assert.AreEqual(Loc.Get("settings.percent", value), root.Q<Label>($"settings-vol-{id}-value").text);
+            }
+            view.PreviewVolume("music", 25);   // sürgü sürükleme (ChangeEvent panelsiz gönderilmez)
+            Assert.AreEqual(25f, volume.Music);
+            Assert.AreEqual(Loc.Get("settings.percent", 25), root.Q<Label>("settings-vol-music-value").text);
+            Assert.AreEqual(0, saved, "sürüklerken kaydedilmez");
+            view.Hide();
+            Assert.AreEqual(1, saved, "kapanınca kaydedilir");
+        }
+
+        [Test]
+        public void SettingsView_NoVolume_HidesAudioRows()
+        {
+            var root = Load("Settings");
+            Keep(new SettingsView(root, new GameSettings()));
+            Assert.AreEqual(DisplayStyle.None, root.Q("settings-audio").style.display.value);
+        }
+
+        [Test]
         public void SettingsView_ChangesApplyToModel()
         {
             var settings = new GameSettings();
