@@ -77,6 +77,21 @@ namespace Peron.Game
             return new DistrictMap(list);
         }
 
+        /// <summary>Hücre → ilçe tablosu (hücre merkezinin ilçesi); ilçe adları ilk görülme sırasıyla tekrarsız.</summary>
+        public DistrictIndex BuildIndex(CityGrid g)
+        {
+            if (g == null) throw new ArgumentNullException(nameof(g));
+            var names = new List<string>();
+            foreach (var d in _districts) if (!names.Contains(d.Name)) names.Add(d.Name);
+            var cells = new int[g.CellCount];
+            for (int i = 0; i < cells.Length; i++)
+            {
+                var n = At(g.CellCenter(i));
+                cells[i] = n == null ? -1 : names.IndexOf(n);
+            }
+            return new DistrictIndex(names, cells);
+        }
+
         /// <summary>Noktanın ilçesi (dış halkanın içinde, deliklerin dışında); yoksa null.</summary>
         public string At(Float2 p)
         {
