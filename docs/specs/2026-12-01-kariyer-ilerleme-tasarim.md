@@ -90,13 +90,14 @@ ve yıl sonunda değerlendirilir. Gösterilen ilerleme "şu an / hedef" biçimin
 |---|---|---|
 | **İlçe** (ilçe, oran) | ilçe nüfusunun açık hatların durak etki alanındaki payı ≥ oran | "%12 / %25" |
 | **Yolcu** (sayı) | `LastRiders.TotalDailyRiders` ≥ sayı | "0,95 / 1,2 milyon" |
-| **Mali** | bölüm içinde biten bir yıl, inşaat taksitleri dahil kârla kapanır (gelir − gider − yatırım ≥ 0) | "Yıl sonunu bekliyor" |
+| **Mali** (₺) | bölüm içinde biten bir yılın işletme kârı (gelir − gider) ≥ hedef | "Geçen yıl 1,2 / 3 milyar ₺" |
 | **Destek** (oran) | halk desteği ≥ oran | "%58 / %65" |
 | **Tür** (tür) | bölüm içinde bu türde bir proje **meclisten geçer** | "Henüz yok" |
 | **Proje** (adet) | bölüm içinde meclisten geçen proje sayısı ≥ adet | "1 / 3" |
 
-Mali vaat yatırımı içerir *(Claude'un kararı)*: bugünkü ağ işletmede zaten kâr edebildiği için "gelir −
-gider" bedava tik olurdu; yatırım dahil kâr, oyuncuya "bu dönem az ve verimli inşa et" seçimi verir.
+Mali vaat bir kâr **hedefidir** *(Claude'un kararı)*: bugünkü İstanbul ağı işletmede zaten kârda (duman
+testinde 31 günde ≈ +106 milyon ₺), "zarar etme" beklemekle tutulurdu; yatırımı düşmek de proje
+yapılmayan yılda işe yaramaz. Hedef, taze ağın bekleme kârının belirgin üstünde seçilir (yolcu artırmak gerekir).
 Destek vaatlerinin eşiği taze ağın destek hedefinin (Plan 9 `CareerState.Target`) üstünde seçilir.
 Tür ve Proje vaatleri **meclis kabulünde** sayılır, açılışta değil *(Claude'un kararı)*: inşaat 30–160+
 gün sürer; açılışa bağlamak geç kabul edilen projeyi kendi bölümünden kaçırır ve önceki bölümün
@@ -129,7 +130,7 @@ Kahramankazan, Pursaklar. İzmir: Foça, Güzelbahçe, Menderes, Seferihisar, Ur
 
 | Bölüm | Sahne | Vaatler | Ödül |
 |---|---|---|---|
-| 1 · Yeni başkan | "Yeni başkan göreve başladı" | Beykoz'u ağa bağla (%25) · Günde 1,0 milyon yolcu · Bir yılı kârla kapat | Tramvay |
+| 1 · Yeni başkan | "Yeni başkan göreve başladı" | Beykoz'u ağa bağla (%25) · Günde 1,0 milyon yolcu · Yıllık kâr 3 milyar ₺ | Tramvay |
 | 2 · Doğu yakası | "Doğu yakası raylı sistem bekliyor" | İlk tramvay projesini meclisten geçir · Gebze'yi ağa bağla (%20) · Halk desteği %65 | Büyük modeller |
 | 3 · Adalar ve kıyı | "Kıyı ilçeleri sırada" | Adalar'ı ağa bağla (%30) · Günde 1,3 milyon yolcu · Halk desteği %70 | Füniküler + hızlı banliyö (Doğan) |
 | 4 · Büyük İstanbul | "Batı ucu unutulmasın" | Çatalca'yı ağa bağla (%20) · Bu dönemde 3 projeyi meclisten geçir · Günde 1,6 milyon yolcu | Dönem sonu; Ankara açılır |
