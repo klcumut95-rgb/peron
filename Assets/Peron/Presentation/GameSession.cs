@@ -54,7 +54,7 @@ namespace Peron.Presentation
         /// Debug.LogError ile yazılır, oyun sürer. Empty: boş ağ, 50 milyar.</summary>
         /// <summary>Kariyer profili dosyası; null = persistentDataPath/career-profile.json (testler değiştirir).</summary>
         public static string ProfilePath { get; set; }
-        static string ProfileFile => ProfilePath ?? System.IO.Path.Combine(Application.persistentDataPath, "career-profile.json");
+        public static string ProfileFile => ProfilePath ?? System.IO.Path.Combine(Application.persistentDataPath, "career-profile.json");
 
         public static GameSession Create(string cityId, StartMode mode = StartMode.Empty)
         {

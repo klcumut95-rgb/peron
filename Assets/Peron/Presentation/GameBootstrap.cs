@@ -119,17 +119,28 @@ namespace Peron.Presentation
             Application.Quit(0);
         }
 
-        /// <summary>"-smoketest career &lt;city&gt;": kariyer oturumunda bugünkü ağa kısa bir tramvay projesi çizer, Enter
+        /// <summary>"-smoketest career &lt;city&gt;": 1. bölüm kartını "Göreve başla" ile kapatır, kilitli tramvayın
+        /// seçilemediğini doğrular; bugünkü ağa kısa bir metrobüs projesi çizer, Enter
         /// gibi kartı açar, karttaki "Meclise sun" ile onaylatır, kartı kapatır ve inşaat bitene kadar 4× hızda yürütür.</summary>
         IEnumerator CareerSmoke(string shotPath)
         {
             yield return null;
             var s = _session;
             if (s.Desk == null) { Fail("kariyer masası yok"); yield break; }
-            var pts = SmokeTest.PickProject(s.Grid, s.Network);
-            s.Editor.Begin(TransitMode.Tram, Elevation.Surface);
-            foreach (var p in pts) s.Editor.Click(p, 1);
+            if (s.State.Story == null) { Fail("kariyer hikâyesi yok"); yield break; }
+            var start = FindButton("chapter-start");
+            if (start == null || !ScreenOpen("chapter-card")) { Fail("1. bölüm kartı açılmadı"); yield break; }
+            Click(start);
+            yield return null;
+            if (ScreenOpen("chapter-card")) { Fail("bölüm kartı kapanmadı"); yield break; }
             var input = s.GetComponent<GameInput>();
+            var modeBefore = s.Editor.Mode;
+            input.SelectMode(TransitMode.Tram);
+            int lockedRefused = s.Editor.Mode == modeBefore ? 1 : 0;
+            if (lockedRefused == 0) { Fail("kilitli tramvay seçilebildi"); yield break; }
+            var pts = SmokeTest.PickProject(s.Grid, s.Network);
+            s.Editor.Begin(TransitMode.Metrobus, Elevation.Surface);
+            foreach (var p in pts) s.Editor.Click(p, 1);
             ProjectProposal proposal = null;
             input.ProjectProposed += p => proposal = p;
             input.Commit();
@@ -162,7 +173,8 @@ namespace Peron.Presentation
             yield return Settle(s);
             if (!string.IsNullOrEmpty(shotPath)) yield return WriteShotWithUi(s, shotPath);
             var visual = s.VisualOf(id);
-            string summary = $"mode=career opened={(opened ? 1 : 0)} support={s.State.Career.Support:0.0} " +
+            string summary = $"mode=career opened={(opened ? 1 : 0)} chapter={s.State.Story.ChapterNumber} " +
+                             $"locked_refused={lockedRefused} support={s.State.Career.Support:0.0} " +
                              $"days={built.BuildDaysTotal} cost={built.TotalCost} balance={s.Treasury.Balance} frame_ms={_frameMs:0.0}";
             if (_smokeFailed) yield break;
             if (opened && visual != null && !visual.UnderConstruction)
@@ -171,6 +183,18 @@ namespace Peron.Presentation
                 Application.Quit(0);
             }
             else Fail(summary);
+        }
+
+        /// <summary>Ekran katmanı (ör. "chapter-card") açık mı: screen--hidden sınıfı yoksa açık.</summary>
+        static bool ScreenOpen(string name)
+        {
+            foreach (var doc in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None))
+            {
+                var root = doc.rootVisualElement;
+                var e = root == null ? null : UnityEngine.UIElements.UQueryExtensions.Q(root, name);
+                if (e != null && !e.ClassListContains("screen--hidden")) return true;
+            }
+            return false;
         }
 
         static UnityEngine.UIElements.Button FindButton(string name)

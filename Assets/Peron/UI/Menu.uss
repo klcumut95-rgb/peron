@@ -34,3 +34,8 @@
 #settings-scale { width: 240px; }
 .credits-text { white-space: normal; font-size: 16px; color: var(--c-ink); margin-bottom: 10px; }
 .credits-head { font-size: 14px; color: var(--c-ink-soft); margin-top: 12px; }
+
+.kind-list { margin: 8px 0 8px 0; }
+.menu-city-status { margin: -16px 0 16px 0; min-height: 18px; }
+.city--locked { opacity: 0.45; }
+.city--done { color: var(--c-ok); }

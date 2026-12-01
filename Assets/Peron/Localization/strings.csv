@@ -254,3 +254,8 @@ career.izmir.4.headline,Son dönem: kuzeyde Foça,Final term: Foça in the north
 career.izmir.4.advisor,Danışman: Foça'yı bağlayalım ve üç projeyi meclisten geçirelim; kariyerin son sayfası.,Advisor: Let's connect Foça and pass three projects; the last page of the career.,
 career.izmir.end.headline,"Üç şehir, bir kariyer: başkan görevini tamamladı","Three cities, one career: the mayor's work is done",
 career.izmir.end.advisor,Danışman: Bütün şehirleri bitirdin. Serbest oyunda dilediğin gibi kurmaya devam edebilirsin.,Advisor: You've finished every city. Keep building freely in free play.,
+menu.kind_career,Kariyer,Career,Yeni oyun türü: sırayla açılan şehirler
+menu.kind_free,Serbest,Free play,Yeni oyun türü: bütün şehirler
+menu.city_locked,{0} tamamlanınca açılır,Unlocks after {0},
+menu.city_no_career,Bu şehirde kariyer yok,No career in this city,
+career.save_mode,Kariyer · {0}. bölüm,Career · chapter {0},

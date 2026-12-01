@@ -69,6 +69,9 @@ namespace Peron.UI
         public virtual void Dispose() => Loc.Changed -= OnLanguageChanged;
     }
 
+    /// <summary>Ana menüde yeni oyun türü: kariyer (sırayla açılan şehirler) ya da serbest (bütün şehirler, iki başlangıç).</summary>
+    public enum MenuKind { Career, Free }
+
     public sealed class MainMenuView : ScreenView
     {
         readonly IReadOnlyList<CityInfo> _cities;
@@ -76,8 +79,12 @@ namespace Peron.UI
         readonly Dictionary<string, Button> _cityButtons = new Dictionary<string, Button>();
 
         public string Selected { get; private set; }
-        /// <summary>Başlangıç modu; varsayılan bugünkü ağ.</summary>
-        public StartMode Mode { get; private set; } = StartMode.Today;
+        StartMode _freeMode = StartMode.Today;
+        CareerProfile _profile;
+
+        public MenuKind Kind { get; private set; } = MenuKind.Free;
+        /// <summary>Başlangıç modu: kariyerde Career, serbestte seçili başlangıç (varsayılan bugünkü ağ).</summary>
+        public StartMode Mode => Kind == MenuKind.Career ? StartMode.Career : _freeMode;
         public event Action<string> CityChosen;
         public event Action SettingsRequested, CreditsRequested, QuitRequested, ContinueRequested, LoadRequested;
 
@@ -98,8 +105,9 @@ namespace Peron.UI
             Selected = _cities.Any(c => c.Id == "istanbul") ? "istanbul" : _cities.FirstOrDefault()?.Id;
             Bind(Q<Button>("menu-mode-today"), () => SelectMode(StartMode.Today));
             Bind(Q<Button>("menu-mode-empty"), () => SelectMode(StartMode.Empty));
-            Bind(Q<Button>("menu-mode-career"), () => SelectMode(StartMode.Career));
-            Bind(Q<Button>("menu-play"), () => { if (Selected != null) CityChosen?.Invoke(Selected); });
+            Bind(Q<Button>("menu-kind-career"), () => SelectKind(MenuKind.Career));
+            Bind(Q<Button>("menu-kind-free"), () => SelectKind(MenuKind.Free));
+            Bind(Q<Button>("menu-play"), () => { if (Selected != null && Playable(Selected)) CityChosen?.Invoke(Selected); });
             Bind(Q<Button>("menu-settings"), () => SettingsRequested?.Invoke());
             Bind(Q<Button>("menu-credits"), () => CreditsRequested?.Invoke());
             Bind(Q<Button>("menu-quit"), () => QuitRequested?.Invoke());
@@ -123,11 +131,37 @@ namespace Peron.UI
             Refresh();
         }
 
+        /// <summary>Serbest başlangıç; Career verilirse kariyer türüne geçer.</summary>
         public void SelectMode(StartMode mode)
         {
-            Mode = mode;
+            if (mode == StartMode.Career) Kind = MenuKind.Career;
+            else { _freeMode = mode; Kind = MenuKind.Free; }
             Refresh();
         }
+
+        public void SelectKind(MenuKind kind)
+        {
+            Kind = kind;
+            Refresh();
+        }
+
+        /// <summary>Kariyer profili (tamamlanan şehirler); null = yalnız ilk şehir açık.</summary>
+        public void SetProfile(CareerProfile profile)
+        {
+            _profile = profile;
+            Refresh();
+        }
+
+        bool CareerUnlocked(string city) =>
+            CareerCatalog.For(city) != null && (_profile?.IsUnlocked(city) ?? city == CareerCatalog.CityOrder[0]);
+
+        bool CareerCompleted(string city) => _profile?.IsCompleted(city) ?? false;
+
+        bool Playable(string city) => Kind == MenuKind.Free || CareerUnlocked(city);
+
+        /// <summary>Kariyerde kilitli şehri açan şehir (kataloğun NextCity'si bu şehir olan).</summary>
+        static string RequiredCity(string city) =>
+            CareerCatalog.CityOrder.FirstOrDefault(c => CareerCatalog.For(c)?.NextCity == city);
 
         protected override void Refresh()
         {
@@ -136,11 +170,16 @@ namespace Peron.UI
             var empty = Q<Button>("menu-mode-empty");
             today.text = Loc.Get("menu.mode_today");
             empty.text = Loc.Get("menu.mode_empty");
-            today.EnableInClassList("btn--active", Mode == StartMode.Today);
-            empty.EnableInClassList("btn--active", Mode == StartMode.Empty);
-            var career = Q<Button>("menu-mode-career");
-            career.text = Loc.Get("menu.mode_career");
-            career.EnableInClassList("btn--active", Mode == StartMode.Career);
+            today.EnableInClassList("btn--active", _freeMode == StartMode.Today);
+            empty.EnableInClassList("btn--active", _freeMode == StartMode.Empty);
+            bool careerKind = Kind == MenuKind.Career;
+            var kc = Q<Button>("menu-kind-career");
+            var kf = Q<Button>("menu-kind-free");
+            kc.text = Loc.Get("menu.kind_career");
+            kf.text = Loc.Get("menu.kind_free");
+            kc.EnableInClassList("btn--active", careerKind);
+            kf.EnableInClassList("btn--active", !careerKind);
+            Q<VisualElement>("mode-list").style.display = careerKind ? DisplayStyle.None : DisplayStyle.Flex;
             Q<Label>("menu-tagline").text = Loc.Get("menu.tagline");
             Q<Label>("menu-choose-city").text = Loc.Get("menu.choose_city");
             Q<Label>("attribution").text = Loc.Get("attrib.osm");
@@ -153,9 +192,19 @@ namespace Peron.UI
             foreach (var c in _cities)
             {
                 var b = _cityButtons[c.Id];
-                b.text = c.Name(Loc.Language);
+                bool locked = careerKind && !CareerUnlocked(c.Id);
+                bool done = careerKind && CareerCompleted(c.Id);
+                b.text = c.Name(Loc.Language) + (done ? " ✓" : "");
                 b.EnableInClassList("btn--active", c.Id == Selected);
+                b.EnableInClassList("city--locked", locked);
+                b.EnableInClassList("city--done", done);
             }
+            var status = Q<Label>("menu-city-status");
+            bool selectedLocked = careerKind && Selected != null && !CareerUnlocked(Selected);
+            string req = selectedLocked ? RequiredCity(Selected) : null;
+            status.text = !selectedLocked ? ""
+                : req != null ? Loc.Get("menu.city_locked", Loc.Get("career.city." + req)) : Loc.Get("menu.city_no_career");
+            Q<Button>("menu-play").SetEnabled(Selected != null && Playable(Selected));
         }
     }
 
