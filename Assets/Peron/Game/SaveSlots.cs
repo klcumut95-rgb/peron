@@ -14,6 +14,8 @@ namespace Peron.Game
         public bool IsAuto, Exists, CityAvailable;
         public string CityId, Mode, SavedAtUtc;
         public int Year, Day;
+        /// <summary>Kariyer hikâyesinin bölümü (0 = hikâye yok).</summary>
+        public int StoryChapter;
         public long Balance;
         public SaveError Error;
     }
@@ -73,7 +75,7 @@ namespace Peron.Game
             info.Error = SaveFile.Read(path, out var d);
             if (d == null) return info;
             info.CityId = d.cityId; info.Mode = d.mode; info.SavedAtUtc = d.savedAtUtc;
-            info.Year = d.year; info.Day = d.day; info.Balance = d.balance;
+            info.Year = d.year; info.Day = d.day; info.Balance = d.balance; info.StoryChapter = d.storyChapter;
             info.CityAvailable = d.cityId != null && _cityExists(d.cityId);
             return info;
         }

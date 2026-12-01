@@ -33,6 +33,9 @@ namespace Peron.UI
         /// <summary>Kariyerde proje sunum kartı; serbest oyunda null.</summary>
         public ProjectCardView Project { get; private set; }
         public ProjectFlow Projects { get; private set; }
+        public ChapterCardView Chapter { get; private set; }
+        public StoryFlow Story { get; private set; }
+        public PromiseListView Promises { get; private set; }
         int _listedVersion = -1, _listedDay = -1;
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
@@ -76,8 +79,17 @@ namespace Peron.UI
             depot.style.left = 0; depot.style.top = 0; depot.style.right = 0; depot.style.bottom = 0;
             _doc.rootVisualElement.Add(depot);
             Depot = new DepotPanelView(depot) { LineLabelOf = id => LineLabel.For(_session.Network.GetLine(id), _session.Network) };
-            Depot.Buy += (model, count) => OnFleet((f, d) => f.Buy(d, model, count, _session.Treasury),
+            Depot.Buy += (model, count) =>
+            {
+                if (!CareerRules.CanBuy(_session.State, model))
+                {
+                    _session.Notify(TextKeys.LockedModel, Loc.Get(VehicleCatalog.Get(model).NameKey),
+                        CareerRules.UnlockChapter(_session.State, model));
+                    return;
+                }
+                OnFleet((f, d) => f.Buy(d, model, count, _session.Treasury),
                 TextKeys.VehicleBought, Loc.Get(VehicleCatalog.Get(model).NameKey) + " × " + count);
+            };
             Depot.Sell += model => OnFleet((f, d) => f.Sell(d, model, 1, _session.Treasury),
                 TextKeys.VehicleSold, Loc.Get(VehicleCatalog.Get(model).NameKey));
             Depot.Assign += (line, model, delta) => OnFleet((f, d) => f.Assign(d, line, model, delta), null);
@@ -134,13 +146,25 @@ namespace Peron.UI
                 Projects.Approved += ShowLine;
                 if (_input != null) _input.ProjectProposed += Projects.Open;
             }
+            Promises = new PromiseListView(Hud.Root);
+            var state = _session.State;
+            if (state.Story != null && catalog.ChapterCard != null)
+            {
+                Chapter = new ChapterCardView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.ChapterCard));
+                Story = new StoryFlow(Chapter, _session.Reports, _session.Clock, state, (k, a) => _session.Notify(k, a));
+                Promises.AdvanceRequested += () => state.Story?.Advance(state, CareerState.AbsoluteDay(state.Year, state.Day));
+                Report.Story = state.Story;
+                // Yeni kariyerin ilk karesi: 1. bölümün kartı.
+                if (state.Year == 1 && state.Day == 0 && state.Story.ChapterNumber == 1 && state.Story.KeptCount == 0)
+                    Story.ShowCurrent();
+            }
             Pause.QuitRequested += Application.Quit;
             Settings.Back += () => Settings.Hide();
             UiScale.Bind(SettingsService.Current, UiCatalog.RuntimePanel);
 
-            if (_input != null) _input.Suspended = () => _modal.Blocks(Time.frameCount, Report.IsOpen || Pause.IsOpen || ProjectOpen);
+            if (_input != null) _input.Suspended = () => _modal.Blocks(Time.frameCount, Report.IsOpen || Pause.IsOpen || ProjectOpen || StoryOpen);
             if (_input != null)
-                _input.PointerBlocked = p => Report.IsOpen || ProjectOpen || Hud.BlocksScreenPoint(p) || Lines.BlocksScreenPoint(p)
+                _input.PointerBlocked = p => Report.IsOpen || ProjectOpen || StoryOpen || Hud.BlocksScreenPoint(p) || Lines.BlocksScreenPoint(p)
                                              || Depot.BlocksScreenPoint(p);
             Current = this;
         }
@@ -161,6 +185,7 @@ namespace Peron.UI
         }
 
         bool ProjectOpen => Projects != null && Projects.IsOpen;
+        bool StoryOpen => Story != null && Story.IsOpen;
 
         void Update()
         {
@@ -168,6 +193,9 @@ namespace Peron.UI
             Hud.Render(HudState.From(_session.State, _session.Treasury, _session.Clock, _session.Editor));
             Hud.RenderToasts(_session.Toasts.Visible(Time.unscaledTimeAsDouble));
             Hud.SetHeatmap(_session.Heatmap);
+            var st = _session.State;
+            Promises?.Render(st.Story, st, CareerState.AbsoluteDay(st.Year, st.Day));
+            Story?.Pump();
 
             var net = _session.Network;
             // İnşaat yüzdesi her gün değişir: inşaattaki hat varken liste ve panel gün başına da yenilenir.
@@ -217,6 +245,11 @@ namespace Peron.UI
                 }
                 return;
             }
+            if (StoryOpen)
+            {
+                if (esc && Story.HandleEscape()) _modal.MarkClosed(Time.frameCount);
+                return;
+            }
             if (Pause.IsOpen)
             {
                 if (esc)
@@ -236,7 +269,7 @@ namespace Peron.UI
 
         public void ShowDepot(DepotId id)
         {
-            Depot.Show(DepotPanelModel.From(_session.Network.Fleet, _session.Network, id));
+            Depot.Show(DepotPanelModel.From(_session.Network.Fleet, _session.Network, id, _session.State));
         }
 
         void BuildDepotForShownLine(StationId station)

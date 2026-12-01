@@ -826,6 +826,238 @@ MonoBehaviour:
     m_Localized: "{0} opened \xB7 {1} approved \xB7 {2} rejected"
     m_Metadata:
       m_Items: []
+  - m_Id: 4285531862700032
+    m_Localized: This mode isn't unlocked yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643072
+    m_Localized: '{0} unlocks in chapter {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643073
+    m_Localized: '{0} unlocks in chapter {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945729024000
+    m_Localized: "Chapter {0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772736
+    m_Localized: '{0} days left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772737
+    m_Localized: Start the next term
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772738
+    m_Localized: Get to work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772739
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772740
+    m_Localized: Promises
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772741
+    m_Localized: 'Promise kept: {0} (+5 support)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772742
+    m_Localized: '{0}% / {1}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772743
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772744
+    m_Localized: waiting for year end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772745
+    m_Localized: Connect {1}% of {0} to the network
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772746
+    m_Localized: '{0} riders a day'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772747
+    m_Localized: Yearly profit of {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772748
+    m_Localized: Public support at {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772749
+    m_Localized: Get your first {0} project through the council
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772750
+    m_Localized: Get {0} projects through the council this term
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772751
+    m_Localized: 'Promises: {0} / {1} kept'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772752
+    m_Localized: Istanbul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772753
+    m_Localized: Ankara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772754
+    m_Localized: Izmir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772755
+    m_Localized: 'New mayor takes office: Beykoz waits for rail'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772756
+    m_Localized: 'Advisor: The north of the Bosphorus still relies on buses. Let''s reach Beykoz, grow ridership and keep the books in profit.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772757
+    m_Localized: 'The tram returns: a rail network all the way to Gebze'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772758
+    m_Localized: 'Advisor: The council likes trams. Let''s pass our first tram project and connect Gebze in the east while support climbs.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772759
+    m_Localized: "The Black Sea coast is next: \u015Eile wants transit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772760
+    m_Localized: "Advisor: \u015Eile is packed in summer and cut off in winter. Let's link the coast; new fast trains are on the way."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772761
+    m_Localized: "Final term: \xC7atalca in the west and big projects"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772762
+    m_Localized: "Advisor: This term writes our legacy. Let's connect \xC7atalca and pass three projects through the council."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772763
+    m_Localized: Istanbul's transit mayor completes the term
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772764
+    m_Localized: 'Advisor: Ankara is calling. The capital''s network needs a hand too; a new city is open in the career menu.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772765
+    m_Localized: "A new term in the capital: G\xF6lba\u015F\u0131 joins the network"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772766
+    m_Localized: "Advisor: G\xF6lba\u015F\u0131 keeps growing without rail. Let's reach it, grow ridership and protect the profit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772767
+    m_Localized: 'Tram days in Ankara: Pursaklar is next'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772768
+    m_Localized: 'Advisor: Let''s pass our first tram project and connect Pursaklar in the north.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772769
+    m_Localized: "Opening to the east: Elmada\u011F waits for transit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772770
+    m_Localized: "Advisor: Elmada\u011F has been left far from the city. Let's connect it and grow riders and support together."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772771
+    m_Localized: 'Final term: Akyurt and the airport road'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772772
+    m_Localized: 'Advisor: Let''s connect Akyurt and pass three projects; the capital will remember us.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772773
+    m_Localized: 'The capital''s network is done: the mayor heads to Izmir'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772774
+    m_Localized: 'Advisor: News from the Aegean. Izmir is now open in the career menu.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772775
+    m_Localized: 'A new mayor on the bay: the Urla peninsula waits'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772776
+    m_Localized: 'Advisor: Let''s reach Urla, grow ridership and keep the books in profit.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772777
+    m_Localized: 'Izmir''s tram grows: Menderes is next'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772778
+    m_Localized: 'Advisor: Let''s pass our first tram project and connect Menderes in the south.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772779
+    m_Localized: "Along the coast: G\xFCzelbah\xE7e wants transit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772780
+    m_Localized: "Advisor: Let's connect G\xFCzelbah\xE7e and grow riders and support together."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772781
+    m_Localized: "Final term: Fo\xE7a in the north"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772782
+    m_Localized: "Advisor: Let's connect Fo\xE7a and pass three projects; the last page of the career."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772783
+    m_Localized: 'Three cities, one career: the mayor''s work is done'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772784
+    m_Localized: 'Advisor: You''ve finished every city. Keep building freely in free play.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724212817920
+    m_Localized: Career
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732480
+    m_Localized: Free play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732481
+    m_Localized: Unlocks after {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732482
+    m_Localized: No career in this city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732483
+    m_Localized: "Career \xB7 chapter {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

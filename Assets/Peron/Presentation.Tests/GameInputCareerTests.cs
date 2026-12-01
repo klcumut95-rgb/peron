@@ -74,18 +74,5 @@ namespace Peron.Presentation.Tests
             Assert.IsFalse(proposed);
             Assert.AreEqual(TextKeys.For(CommitResult.TooFewStops), _s.Toasts.Visible(Time.unscaledTimeAsDouble).Last().Key);
         }
-
-        [Test]
-        public void Menu_CareerMode_Selectable()
-        {
-            var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/Peron/UI/MainMenu.uxml");
-            var root = tree.Instantiate();
-            _menu = new MainMenuView(root, CityPackage.ListCities());
-            Assert.IsTrue(_menu.Press("menu-mode-career"));
-            Assert.AreEqual(StartMode.Career, _menu.Mode);
-            Assert.AreEqual("Kariyer", root.Q<Button>("menu-mode-career").text);
-            Assert.IsTrue(root.Q<Button>("menu-mode-career").ClassListContains("btn--active"));
-            Assert.IsFalse(root.Q<Button>("menu-mode-today").ClassListContains("btn--active"));
-        }
     }
 }

@@ -9,7 +9,7 @@ namespace Peron.Simulation
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentFormat = 2;
+        public const int CurrentFormat = 3;
 
         public int format;
         public string gameVersion, savedAtUtc, cityId, mode;
@@ -30,6 +30,14 @@ namespace Peron.Simulation
         public int careerOpened, careerApproved, careerRejected;
         public double[] supportHistory;
         public CooldownDto[] cooldowns;
+
+        // format 3: kariyer hikâyesi ve kilitler (storyChapter 0 = hikâye yok)
+        public int storyChapter, storyChapterStart, storyApproved;
+        public bool[] storyKept;
+        public string[] storyApprovedModes;
+        public long storyBestProfit;
+        public bool storyHasProfit, storyComplete;
+        public string[] unlockedModes, unlockedTiers;
     }
 
     [Serializable] public sealed class CooldownDto { public string key; public int untilDay; }

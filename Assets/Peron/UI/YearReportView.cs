@@ -18,7 +18,7 @@ namespace Peron.UI
         public const float CardSeconds = 0.32f, BarSeconds = 0.4f, BarStagger = 0.08f, BarDelay = 0.2f;
 
         readonly VisualElement _root, _overlay, _card, _bars, _career;
-        readonly Label _title, _revenue, _expenses, _profit, _profitLabel, _riders, _balance, _investment, _support, _projects;
+        readonly Label _title, _revenue, _expenses, _profit, _profitLabel, _riders, _balance, _investment, _support, _projects, _promises;
         readonly Dictionary<string, Action> _actions = new Dictionary<string, Action>();
         readonly List<VisualElement> _fills = new List<VisualElement>();
         readonly List<float> _targets = new List<float>();
@@ -47,6 +47,7 @@ namespace Peron.UI
             _career = Q<VisualElement>("report-career");
             _support = Q<Label>("report-support");
             _projects = Q<Label>("report-projects");
+            _promises = Q<Label>("report-promises");
             _career.style.display = DisplayStyle.None;
             var cont = Q<Button>("report-continue");
             _actions[cont.name] = Close;
@@ -54,6 +55,9 @@ namespace Peron.UI
             Loc.Changed += Refresh;
             Refresh();
         }
+
+        /// <summary>Kariyer hikâyesi (vaat satırı için); serbest oyunda null.</summary>
+        public StoryState Story { get; set; }
 
         T Q<T>(string name) where T : VisualElement =>
             _root.Q<T>(name) ?? throw new InvalidOperationException("YearReport.uxml öğesi eksik: " + name);
@@ -165,6 +169,11 @@ namespace Peron.UI
                 _projects.text = Loc.Get("report.projects", Fmt.Count(c.Opened, lang), Fmt.Count(c.Approved, lang),
                     Fmt.Count(c.Rejected, lang));
             }
+            var st = Story;
+            bool promises = c != null && st != null && st.YearEndChapter > 0;
+            _promises.style.display = promises ? DisplayStyle.Flex : DisplayStyle.None;
+            if (promises)
+                _promises.text = Loc.Get("report.promises", st.YearEndKept, st.City.Chapters[st.YearEndChapter - 1].Promises.Count);
 
             for (int i = 0; i < _history.Count && i < _bars.childCount; i++)
             {

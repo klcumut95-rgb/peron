@@ -823,6 +823,238 @@ MonoBehaviour:
     m_Key: report.projects
     m_Metadata:
       m_Items: []
+  - m_Id: 4285531862700032
+    m_Key: commit.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643072
+    m_Key: career.locked_mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643073
+    m_Key: career.locked_model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945729024000
+    m_Key: career.chapter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772736
+    m_Key: career.days_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772737
+    m_Key: career.advance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772738
+    m_Key: career.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772739
+    m_Key: career.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772740
+    m_Key: career.promises
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772741
+    m_Key: career.kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772742
+    m_Key: career.progress.percent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772743
+    m_Key: career.progress.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772744
+    m_Key: career.progress.wait_year
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772745
+    m_Key: career.promise.district
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772746
+    m_Key: career.promise.riders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772747
+    m_Key: career.promise.profit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772748
+    m_Key: career.promise.support
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772749
+    m_Key: career.promise.mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772750
+    m_Key: career.promise.projects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772751
+    m_Key: report.promises
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772752
+    m_Key: career.city.istanbul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772753
+    m_Key: career.city.ankara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772754
+    m_Key: career.city.izmir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772755
+    m_Key: career.istanbul.1.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772756
+    m_Key: career.istanbul.1.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772757
+    m_Key: career.istanbul.2.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772758
+    m_Key: career.istanbul.2.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772759
+    m_Key: career.istanbul.3.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772760
+    m_Key: career.istanbul.3.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772761
+    m_Key: career.istanbul.4.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772762
+    m_Key: career.istanbul.4.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772763
+    m_Key: career.istanbul.end.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772764
+    m_Key: career.istanbul.end.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772765
+    m_Key: career.ankara.1.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772766
+    m_Key: career.ankara.1.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772767
+    m_Key: career.ankara.2.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772768
+    m_Key: career.ankara.2.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772769
+    m_Key: career.ankara.3.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772770
+    m_Key: career.ankara.3.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772771
+    m_Key: career.ankara.4.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772772
+    m_Key: career.ankara.4.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772773
+    m_Key: career.ankara.end.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772774
+    m_Key: career.ankara.end.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772775
+    m_Key: career.izmir.1.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772776
+    m_Key: career.izmir.1.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772777
+    m_Key: career.izmir.2.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772778
+    m_Key: career.izmir.2.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772779
+    m_Key: career.izmir.3.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772780
+    m_Key: career.izmir.3.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772781
+    m_Key: career.izmir.4.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772782
+    m_Key: career.izmir.4.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772783
+    m_Key: career.izmir.end.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772784
+    m_Key: career.izmir.end.advisor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724212817920
+    m_Key: menu.kind_career
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732480
+    m_Key: menu.kind_free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732481
+    m_Key: menu.city_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732482
+    m_Key: menu.city_no_career
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732483
+    m_Key: career.save_mode
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

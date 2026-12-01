@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="Menu.uss" />
+    <Style src="ChapterCard.uss" />
+    <ui:VisualElement name="chapter-card" class="screen overlay screen--hidden">
+        <ui:VisualElement class="panel dialog chapter-dialog">
+            <ui:Label name="chapter-title" class="label chapter-title" />
+            <ui:Label name="chapter-headline" class="title chapter-headline" />
+            <ui:Label name="chapter-advisor" class="chapter-advisor" />
+            <ui:Label name="chapter-promises-label" class="label chapter-promises-label" />
+            <ui:VisualElement name="chapter-promises" class="chapter-promises" />
+            <ui:Button name="chapter-start" class="btn btn--active chapter-start" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

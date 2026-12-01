@@ -17,7 +17,14 @@ namespace Peron.Game
     {
         public VehicleModelSpec Spec { get; }
         public int Idle { get; }
-        public DepotModelRow(VehicleModelSpec spec, int idle) { Spec = spec; Idle = idle; }
+        /// <summary>Kariyer kilidinde: satın alınamaz (satış serbest).</summary>
+        public bool Locked { get; }
+        /// <summary>Kilidi açan bölüm (Locked değilse ya da bilinmiyorsa -1).</summary>
+        public int UnlockChapter { get; }
+        public DepotModelRow(VehicleModelSpec spec, int idle, bool locked = false, int unlockChapter = -1)
+        {
+            Spec = spec; Idle = idle; Locked = locked; UnlockChapter = locked ? unlockChapter : -1;
+        }
     }
 
     /// <summary>Depo panelinin gösterdiği değerler.</summary>
@@ -39,7 +46,8 @@ namespace Peron.Game
         /// <summary>Türün 3 modeli, katalog sırasıyla.</summary>
         public IReadOnlyList<DepotModelRow> Models { get; private set; }
 
-        public static DepotPanelModel From(Fleet f, TransitNetwork n, DepotId id)
+        /// <summary>state: kariyer kilitleri için (null = kilit yok).</summary>
+        public static DepotPanelModel From(Fleet f, TransitNetwork n, DepotId id, SimulationState state = null)
         {
             var d = f.GetDepot(id);
             var spec = DepotCatalog.Get(d.Mode);
@@ -65,7 +73,8 @@ namespace Peron.Game
                         .Select(m => (m.Id, f.OnLine(id, l.Id, m.Id)))
                         .ToList()))
                     .ToList(),
-                Models = models.Select(m => new DepotModelRow(m, f.Idle(id, m.Id))).ToList(),
+                Models = models.Select(m => new DepotModelRow(m, f.Idle(id, m.Id), !CareerRules.CanBuy(state, m.Id),
+                    CareerRules.UnlockChapter(state, m.Id))).ToList(),
             };
         }
     }

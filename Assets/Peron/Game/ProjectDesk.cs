@@ -45,8 +45,12 @@ namespace Peron.Game
         int Today => CareerState.AbsoluteDay(_state.Year, _state.Day);
 
         /// <summary>Taslaktan proje (editör + bu masanın ızgarası ve ilçeleri). Kart açılırken çağrılır.</summary>
-        public CommitResult Propose(out ProjectProposal p) =>
-            _editor.Propose(Districts, Grid, out p, _state.LastRiders.TotalDailyRiders);
+        /// <summary>Kariyer kilidindeki tür önerilemez (Locked); mevcut hatlar etkilenmez.</summary>
+        public CommitResult Propose(out ProjectProposal p)
+        {
+            if (!CareerRules.CanDraw(_state, _editor.Mode)) { p = null; return CommitResult.Locked; }
+            return _editor.Propose(Districts, Grid, out p, _state.LastRiders.TotalDailyRiders);
+        }
 
         public CouncilVerdict Preview(ProjectProposal p)
         {
@@ -77,6 +81,7 @@ namespace Peron.Game
             if (_editor.CommitProject(p, displayName, out id) != CommitResult.Built)
                 throw new InvalidOperationException("Onaylanan proje ağa eklenemedi");
             Career.OnApproved();
+            _state.Story?.OnApproved(p.Mode);
             return SubmitOutcome.Approved;
         }
     }

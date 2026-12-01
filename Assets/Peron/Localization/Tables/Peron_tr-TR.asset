@@ -826,6 +826,238 @@ MonoBehaviour:
     m_Localized: "{0} a\xE7\u0131ld\u0131 \xB7 {1} kabul \xB7 {2} ret"
     m_Metadata:
       m_Items: []
+  - m_Id: 4285531862700032
+    m_Localized: "Bu ta\u015F\u0131ma t\xFCr\xFC hen\xFCz a\xE7\u0131lmad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643072
+    m_Localized: "{0} {1}. b\xF6l\xFCmde a\xE7\u0131l\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4285531904643073
+    m_Localized: "{0} {1}. b\xF6l\xFCmde a\xE7\u0131l\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945729024000
+    m_Localized: "{0}. b\xF6l\xFCm \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772736
+    m_Localized: "{0} g\xFCn kald\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772737
+    m_Localized: "Yeni d\xF6neme ge\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772738
+    m_Localized: "G\xF6reve ba\u015Fla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772739
+    m_Localized: Devam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772740
+    m_Localized: Vaatler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772741
+    m_Localized: 'Vaat tutuldu: {0} (+5 destek)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772742
+    m_Localized: '%{0} / %{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772743
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772744
+    m_Localized: "y\u0131l sonunu bekliyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772745
+    m_Localized: "{0} il\xE7esinin %{1}'ini a\u011Fa ba\u011Fla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772746
+    m_Localized: "G\xFCnde {0} yolcu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772747
+    m_Localized: "Y\u0131ll\u0131k k\xE2r {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772748
+    m_Localized: "Halk deste\u011Fi %{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772749
+    m_Localized: "\u0130lk {0} projesini meclisten ge\xE7ir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772750
+    m_Localized: "Bu d\xF6nemde {0} projeyi meclisten ge\xE7ir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772751
+    m_Localized: 'Vaatler: {0} / {1} tutuldu'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772752
+    m_Localized: "\u0130stanbul"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772753
+    m_Localized: Ankara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772754
+    m_Localized: "\u0130zmir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772755
+    m_Localized: "Yeni ba\u015Fkan g\xF6reve ba\u015Flad\u0131: Beykoz rayl\u0131 sistem bekliyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772756
+    m_Localized: "Dan\u0131\u015Fman: Bo\u011Faz'\u0131n kuzeyi h\xE2l\xE2 otob\xFCse mahk\xFBm. Beykoz'a uzanal\u0131m, yolcuyu art\u0131ral\u0131m ve kasay\u0131 k\xE2rda tutal\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772757
+    m_Localized: "Tramvay geri d\xF6n\xFCyor: Gebze'ye kadar rayl\u0131 a\u011F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772758
+    m_Localized: "Dan\u0131\u015Fman: Meclis tramvay\u0131 sevdi. \u0130lk tramvay projesini ge\xE7irelim ve do\u011Fuda Gebze'yi ba\u011Flayal\u0131m; halk deste\u011Fi y\xFCkselsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772759
+    m_Localized: "Karadeniz k\u0131y\u0131s\u0131 s\u0131rada: \u015Eile ula\u015F\u0131m istiyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772760
+    m_Localized: "Dan\u0131\u015Fman: \u015Eile yaz\u0131n dolup ta\u015F\u0131yor ama k\u0131\u015F\u0131n kopuk. K\u0131y\u0131y\u0131 ba\u011Flayal\u0131m; yeni h\u0131zl\u0131 trenler de yolda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772761
+    m_Localized: "Son d\xF6nem: bat\u0131da \xC7atalca ve b\xFCy\xFCk projeler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772762
+    m_Localized: "Dan\u0131\u015Fman: Miras\u0131m\u0131z\u0131 bu d\xF6nem yazaca\u011F\u0131z. \xC7atalca'y\u0131 ba\u011Flayal\u0131m, \xFC\xE7 projeyi meclisten ge\xE7irelim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772763
+    m_Localized: "\u0130stanbul'un ula\u015F\u0131m ba\u015Fkan\u0131 g\xF6revini tamamlad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772764
+    m_Localized: "Dan\u0131\u015Fman: Ankara'dan davet var. Ba\u015Fkentin a\u011F\u0131 da bir el bekliyor; kariyer men\xFCs\xFCnde yeni \u015Fehir a\xE7\u0131ld\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772765
+    m_Localized: "Ba\u015Fkentte yeni d\xF6nem: G\xF6lba\u015F\u0131 a\u011Fa ba\u011Flan\u0131yor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772766
+    m_Localized: "Dan\u0131\u015Fman: G\xF6lba\u015F\u0131 b\xFCy\xFCyor ama rayl\u0131 sistem yok. Oraya uzanal\u0131m, yolcuyu art\u0131ral\u0131m ve k\xE2r\u0131 koruyal\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772767
+    m_Localized: "Ankara'da tramvay g\xFCnleri: Pursaklar s\u0131rada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772768
+    m_Localized: "Dan\u0131\u015Fman: \u0130lk tramvay projesini meclisten ge\xE7irelim ve kuzeyde Pursaklar'\u0131 ba\u011Flayal\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772769
+    m_Localized: "Do\u011Fuya a\xE7\u0131l\u0131m: Elmada\u011F ula\u015F\u0131m bekliyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772770
+    m_Localized: "Dan\u0131\u015Fman: Elmada\u011F \u015Fehre uzak kald\u0131. Ba\u011Flayal\u0131m, yolcu ve destek birlikte arts\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772771
+    m_Localized: "Son d\xF6nem: Akyurt ve havaliman\u0131 yolu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772772
+    m_Localized: "Dan\u0131\u015Fman: Akyurt'u ba\u011Flayal\u0131m ve \xFC\xE7 projeyi meclisten ge\xE7irelim; ba\u015Fkent bizi hat\u0131rlas\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772773
+    m_Localized: "Ba\u015Fkentin a\u011F\u0131 tamam: ba\u015Fkan \u0130zmir yolunda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772774
+    m_Localized: "Dan\u0131\u015Fman: Ege'den haber var. \u0130zmir kariyer men\xFCs\xFCnde a\xE7\u0131ld\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772775
+    m_Localized: "K\xF6rfezde yeni ba\u015Fkan: Urla yar\u0131madas\u0131 bekliyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772776
+    m_Localized: "Dan\u0131\u015Fman: Urla'ya uzanal\u0131m, yolcuyu art\u0131ral\u0131m ve kasay\u0131 k\xE2rda tutal\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772777
+    m_Localized: "\u0130zmir tramvay\u0131 b\xFCy\xFCyor: Menderes s\u0131rada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772778
+    m_Localized: "Dan\u0131\u015Fman: \u0130lk tramvay projesini ge\xE7irelim ve g\xFCneyde Menderes'i ba\u011Flayal\u0131m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772779
+    m_Localized: "K\u0131y\u0131 boyunca: G\xFCzelbah\xE7e ula\u015F\u0131m istiyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772780
+    m_Localized: "Dan\u0131\u015Fman: G\xFCzelbah\xE7e'yi ba\u011Flayal\u0131m; yolcu ve destek birlikte arts\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772781
+    m_Localized: "Son d\xF6nem: kuzeyde Fo\xE7a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772782
+    m_Localized: "Dan\u0131\u015Fman: Fo\xE7a'y\u0131 ba\u011Flayal\u0131m ve \xFC\xE7 projeyi meclisten ge\xE7irelim; kariyerin son sayfas\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772783
+    m_Localized: "\xDC\xE7 \u015Fehir, bir kariyer: ba\u015Fkan g\xF6revini tamamlad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4286945766772784
+    m_Localized: "Dan\u0131\u015Fman: B\xFCt\xFCn \u015Fehirleri bitirdin. Serbest oyunda diledi\u011Fin gibi kurmaya devam edebilirsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724212817920
+    m_Localized: Kariyer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732480
+    m_Localized: Serbest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732481
+    m_Localized: "{0} tamamlan\u0131nca a\xE7\u0131l\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732482
+    m_Localized: "Bu \u015Fehirde kariyer yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4287724275732483
+    m_Localized: "Kariyer \xB7 {0}. b\xF6l\xFCm"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

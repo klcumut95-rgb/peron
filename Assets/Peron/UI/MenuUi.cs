@@ -45,6 +45,7 @@ namespace Peron.UI
             var root = _doc.rootVisualElement;
             var cities = CityPackage.ListCities();
             Main = new MainMenuView(root, cities);
+            Main.SetProfile(CareerProfile.Load(GameSession.ProfileFile));
             Settings = new SettingsView(AddScreen(root, catalog.Settings), settings);
             Credits = new CreditsView(AddScreen(root, catalog.Credits), cities);
 

@@ -158,6 +158,11 @@ namespace Peron.Presentation
 
         public void SelectMode(TransitMode mode)
         {
+            if (!CareerRules.CanDraw(_session.State, mode))
+            {
+                _session.Notify(TextKeys.LockedMode, Loc.Get(TextKeys.For(mode)), CareerRules.UnlockChapter(_session.State, mode));
+                return;
+            }
             var allowed = ModeCatalog.Get(mode).AllowedElevations;
             var elevation = allowed.Contains(_session.Editor.Elevation) ? _session.Editor.Elevation : allowed[0];
             _session.Editor.SetMode(mode, elevation);
@@ -191,10 +196,18 @@ namespace Peron.Presentation
             _session.Notify(result == CommitResult.Geography ? TextKeys.For(issue) : TextKeys.For(result));
         }
 
-        void NextMode()
+        /// <summary>Sıradaki türe geçer; kariyerde kilitli türleri atlar.</summary>
+        public void NextMode()
         {
             var modes = (TransitMode[])Enum.GetValues(typeof(TransitMode));
-            SelectMode(modes[(Array.IndexOf(modes, _session.Editor.Mode) + 1) % modes.Length]);
+            int at = Array.IndexOf(modes, _session.Editor.Mode);
+            for (int k = 1; k <= modes.Length; k++)
+            {
+                var m = modes[(at + k) % modes.Length];
+                if (!CareerRules.CanDraw(_session.State, m)) continue;
+                SelectMode(m);
+                return;
+            }
         }
 
         public void SetElevation(Elevation e)

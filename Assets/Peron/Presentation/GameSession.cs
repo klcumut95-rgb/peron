@@ -52,6 +52,12 @@ namespace Peron.Presentation
 
         /// <summary>Today: bugünkü ağ bedava kurulur (NetworkSeeder), bütçe 70 milyar; kurulamayan hatlar
         /// Debug.LogError ile yazılır, oyun sürer. Empty: boş ağ, 50 milyar.</summary>
+        /// <summary>Kariyer profili dosyası; null = persistentDataPath/career-profile.json (testler değiştirir).</summary>
+        public static string ProfilePath { get; set; }
+        /// <summary>İlçe haritası (kariyerde bir kez yüklenir; masa ve hikâye paylaşır); serbest oyunda null.</summary>
+        public DistrictMap Districts { get; private set; }
+        public static string ProfileFile => ProfilePath ?? System.IO.Path.Combine(Application.persistentDataPath, "career-profile.json");
+
         public static GameSession Create(string cityId, StartMode mode = StartMode.Empty)
         {
             var grid = CityPackage.LoadGrid(cityId);
@@ -61,8 +67,19 @@ namespace Peron.Presentation
             if (today) SeedToday(network, cityId, world.Land);
             var treasury = new Treasury(today ? Treasury.TodayStartingBalance : Treasury.DefaultStartingBalance);
             var state = new SimulationState(grid, network, treasury);
-            if (mode == StartMode.Career) state.Career = new CareerState();
-            return Assemble(cityId, mode, grid, world, network, treasury, state, null);
+            DistrictMap districts = null;
+            if (mode == StartMode.Career)
+            {
+                state.Career = new CareerState();
+                districts = DistrictMap.Load(cityId);
+                var career = CareerCatalog.For(cityId);
+                if (career != null)
+                {
+                    state.Unlocks = Unlocks.CareerStart();
+                    state.Story = new StoryState(career, districts.BuildIndex(grid), 0);
+                }
+            }
+            return Assemble(cityId, mode, grid, world, network, treasury, state, null, districts);
         }
 
         /// <summary>Kaydı oturuma çevirmeye hazırlar (şehir paketi + SaveState.Restore); sahneye dokunmaz.
@@ -87,9 +104,11 @@ namespace Peron.Presentation
                 Debug.LogError("Save: city package unreadable: " + e.Message);
                 return SaveError.CityMissing;
             }
-            if (SaveState.Restore(d, grid, out var net, out var t, out var s, out var reports) != SaveResult.Ok)
+            var map = d.career ? DistrictMap.Load(d.cityId) : null;
+            var districts = d.storyChapter != 0 ? map.BuildIndex(grid) : null;
+            if (SaveState.Restore(d, grid, out var net, out var t, out var s, out var reports, districts) != SaveResult.Ok)
                 return SaveError.Corrupt;
-            p = new PreparedSave(d.cityId, mode, grid, world, net, t, s, reports);
+            p = new PreparedSave(d.cityId, mode, grid, world, net, t, s, reports) { Districts = map };
             return SaveError.None;
         }
 
@@ -98,7 +117,7 @@ namespace Peron.Presentation
         {
             if (p == null) throw new System.ArgumentNullException(nameof(p));
             p.State.RefreshRiders();
-            var s = Assemble(p.CityId, p.Mode, p.Grid, p.World, p.Network, p.Treasury, p.State, p.Reports);
+            var s = Assemble(p.CityId, p.Mode, p.Grid, p.World, p.Network, p.Treasury, p.State, p.Reports, p.Districts);
             s.Clock.Speed = 0;
             return s;
         }
@@ -128,7 +147,7 @@ namespace Peron.Presentation
         public event System.Action YearEndedAfterTick;
 
         static GameSession Assemble(string cityId, StartMode mode, CityGrid grid, WorldData world, TransitNetwork network,
-            Treasury treasury, SimulationState state, IEnumerable<YearReport> history)
+            Treasury treasury, SimulationState state, IEnumerable<YearReport> history, DistrictMap districts = null)
         {
             var go = new GameObject("GameSession");
             var s = go.AddComponent<GameSession>();
@@ -146,9 +165,13 @@ namespace Peron.Presentation
             if (history != null) s.Reports.RestoreHistory(history);
             s.State.YearEnded += s.Reports.Enqueue;
             s.State.LineOpened += s.OnLineOpened;
+            s.State.StoryChanged += s.OnStoryChanged;
             s.Editor = new LineEditor(s.Network, s.Treasury, s.World.Land);
             if (s.State.Career != null)
-                s.Desk = new ProjectDesk(s.State, s.Network, s.Treasury, s.Editor, grid, DistrictMap.Load(cityId));
+            {
+                s.Districts = districts ?? DistrictMap.Load(cityId);
+                s.Desk = new ProjectDesk(s.State, s.Network, s.Treasury, s.Editor, grid, s.Districts);
+            }
 
             var cam = Camera.main;
             if (cam == null)
@@ -207,6 +230,15 @@ namespace Peron.Presentation
         }
 
         /// <summary>İnşaatı biten proje: "{ad} hizmete açıldı" bildirimi (görsel geçişi SyncVisuals'ta).</summary>
+        /// <summary>Şehir tamamlanınca profil güncellenir (sonraki şehrin kilidi açılır).</summary>
+        void OnStoryChanged(StoryEvent e)
+        {
+            if (e.Kind != StoryEventKind.CityCompleted || CareerCatalog.For(CityId) == null) return;
+            var profile = CareerProfile.Load(ProfileFile);
+            profile.MarkCompleted(CityId);
+            profile.Save();
+        }
+
         void OnLineOpened(LineId id)
         {
             if (Network.HasLine(id)) Notify("project.opened", LineLabel.For(Network.GetLine(id), Network));
@@ -419,6 +451,8 @@ namespace Peron.Presentation
         public Treasury Treasury { get; }
         public SimulationState State { get; }
         public IReadOnlyList<YearReport> Reports { get; }
+        /// <summary>Kariyer kaydında yüklenmiş ilçe haritası (oturum yeniden yüklemesin); serbestte null.</summary>
+        public DistrictMap Districts { get; internal set; }
 
         public PreparedSave(string cityId, StartMode mode, CityGrid grid, WorldData world, TransitNetwork network,
             Treasury treasury, SimulationState state, IReadOnlyList<YearReport> reports)

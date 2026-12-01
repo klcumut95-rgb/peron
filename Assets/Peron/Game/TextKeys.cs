@@ -18,12 +18,14 @@ namespace Peron.Game
         public const string VehicleBought = "fleet.bought";
         public const string VehicleSold = "fleet.sold";
         public const string HeadwayLimited = "line.headway_limited";
+        public const string LockedMode = "career.locked_mode";
+        public const string LockedModel = "career.locked_model";
 
         /// <summary>Kodda doğrudan kullanılan sabit anahtarlar (katalog testi hepsinin var olduğunu denetler).</summary>
         public static readonly string[] Fixed =
         {
             LineRemoved, NoLineHere, ModeSelected, HeadwaySet, LanguageChanged, BuiltNeedsVehicles, DepotBuilt, DepotUpgraded,
-            DepotRemoved, VehicleBought, VehicleSold, HeadwayLimited,
+            DepotRemoved, VehicleBought, VehicleSold, HeadwayLimited, LockedMode, LockedModel,
         };
 
         public static string For(CommitResult r) => "commit." + Snake(r.ToString());

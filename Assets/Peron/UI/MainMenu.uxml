@@ -6,12 +6,16 @@
             <ui:Label name="menu-title" class="menu-title" />
             <ui:Label name="menu-tagline" class="menu-tagline" />
             <ui:VisualElement class="panel">
+                <ui:VisualElement name="kind-list" class="mode-list kind-list">
+                    <ui:Button name="menu-kind-career" class="btn mode" />
+                    <ui:Button name="menu-kind-free" class="btn mode" />
+                </ui:VisualElement>
                 <ui:Label name="menu-choose-city" class="label" />
                 <ui:VisualElement name="city-list" class="city-list" />
+                <ui:Label name="menu-city-status" class="label menu-city-status" />
                 <ui:VisualElement name="mode-list" class="mode-list">
                     <ui:Button name="menu-mode-today" class="btn mode" />
                     <ui:Button name="menu-mode-empty" class="btn mode" />
-                    <ui:Button name="menu-mode-career" class="btn mode" />
                 </ui:VisualElement>
                 <ui:Button name="menu-continue" class="btn btn--active menu-play" />
                 <ui:Button name="menu-play" class="btn btn--active menu-play" />
