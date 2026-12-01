@@ -52,3 +52,9 @@
     margin-bottom: 6px;
 }
 .toast--in { opacity: 1; translate: 0 0; }
+
+/* Eğitimde sıradaki eylemin düğmesi */
+.tutorial-highlight {
+    border-top-width: 3px; border-right-width: 3px; border-bottom-width: 3px; border-left-width: 3px;
+    border-top-color: #F2A93B; border-right-color: #F2A93B; border-bottom-color: #F2A93B; border-left-color: #F2A93B;
+}

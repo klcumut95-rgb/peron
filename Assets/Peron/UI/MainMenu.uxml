@@ -19,6 +19,7 @@
                 </ui:VisualElement>
                 <ui:Button name="menu-continue" class="btn btn--active menu-play" />
                 <ui:Button name="menu-play" class="btn btn--active menu-play" />
+                <ui:Button name="menu-tutorial" class="btn menu-btn" />
                 <ui:Button name="menu-load" class="btn menu-btn" />
                 <ui:Button name="menu-settings" class="btn menu-btn" />
                 <ui:Button name="menu-credits" class="btn menu-btn" />

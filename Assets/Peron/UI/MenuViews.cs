@@ -86,7 +86,7 @@ namespace Peron.UI
         /// <summary>Başlangıç modu: kariyerde Career, serbestte seçili başlangıç (varsayılan bugünkü ağ).</summary>
         public StartMode Mode => Kind == MenuKind.Career ? StartMode.Career : _freeMode;
         public event Action<string> CityChosen;
-        public event Action SettingsRequested, CreditsRequested, QuitRequested, ContinueRequested, LoadRequested;
+        public event Action SettingsRequested, CreditsRequested, QuitRequested, ContinueRequested, LoadRequested, TutorialRequested;
 
         public MainMenuView(VisualElement root, IReadOnlyList<CityInfo> cities) : base(root, "main-menu")
         {
@@ -113,6 +113,7 @@ namespace Peron.UI
             Bind(Q<Button>("menu-quit"), () => QuitRequested?.Invoke());
             Bind(Q<Button>("menu-continue"), () => ContinueRequested?.Invoke());
             Bind(Q<Button>("menu-load"), () => LoadRequested?.Invoke());
+            Bind(Q<Button>("menu-tutorial"), () => TutorialRequested?.Invoke());
             SetContinueAvailable(false);
             Refresh();
         }
@@ -186,6 +187,7 @@ namespace Peron.UI
             Q<Button>("menu-play").text = Loc.Get("menu.play");
             Q<Button>("menu-continue").text = Loc.Get("menu.continue");
             Q<Button>("menu-load").text = Loc.Get("menu.load");
+            Q<Button>("menu-tutorial").text = Loc.Get("menu.tutorial");
             Q<Button>("menu-settings").text = Loc.Get("menu.settings");
             Q<Button>("menu-credits").text = Loc.Get("menu.credits");
             Q<Button>("menu-quit").text = Loc.Get("menu.quit");

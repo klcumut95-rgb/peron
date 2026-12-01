@@ -37,6 +37,17 @@
             <ui:VisualElement name="promises-list" class="promises-list" />
             <ui:Button name="promises-advance" class="btn btn--active promises-advance" />
         </ui:VisualElement>
+        <ui:VisualElement name="tutorial" class="panel tutorial">
+            <ui:Label name="tutorial-progress" class="label tutorial-progress" />
+            <ui:Label name="tutorial-title" class="value tutorial-title" />
+            <ui:Label name="tutorial-body" class="tutorial-body" />
+            <ui:VisualElement class="row tutorial-buttons">
+                <ui:Button name="tutorial-skip" class="btn tutorial-skip" />
+                <ui:Button name="tutorial-menu" class="btn" />
+                <ui:Button name="tutorial-continue" class="btn btn--active" />
+                <ui:Button name="tutorial-free" class="btn btn--active" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="toasts" class="toasts" picking-mode="Ignore" />
         <ui:VisualElement name="bottom" class="bottom" picking-mode="Ignore">
             <ui:VisualElement name="draft-panel" class="panel draft-panel">

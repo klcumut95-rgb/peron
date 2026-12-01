@@ -50,6 +50,7 @@ namespace Peron.UI
             Credits = new CreditsView(AddScreen(root, catalog.Credits), cities);
 
             WirePlay(Main, LoadGame);
+            WireTutorial(Main, LoadGame);
             Saves = new SaveListView(AddScreen(root, catalog.SaveList), cities, () => false);
             var slots = SaveService.DefaultSlots();
             WireSaves(Main, Saves, slots, LoadGame);
@@ -80,6 +81,15 @@ namespace Peron.UI
         /// <summary>Menüde şehir seçilince (Oyna) Launch çalışır; Start bunu kullanır.</summary>
         public static void WirePlay(MainMenuView main, System.Action loadGame) =>
             main.CityChosen += cityId => Launch(main, cityId, loadGame);
+
+        /// <summary>"Eğitim": İstanbul, boş şehir, eğitim paneliyle.</summary>
+        public static void WireTutorial(MainMenuView main, System.Action loadGame) =>
+            main.TutorialRequested += () =>
+            {
+                LaunchRequest.CityId = "istanbul";
+                LaunchRequest.Mode = StartMode.Tutorial;
+                loadGame();
+            };
 
         /// <summary>"Devam et" (en yeni kayıt) ve "Yükle" (liste) düğmelerini bağlar; kayıt yoksa Devam et gizlidir.
         /// Yükleme başarısızsa liste hata metniyle yeniden açılır.</summary>

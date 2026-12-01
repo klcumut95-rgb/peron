@@ -36,6 +36,9 @@ namespace Peron.UI
         public ChapterCardView Chapter { get; private set; }
         public StoryFlow Story { get; private set; }
         public PromiseListView Promises { get; private set; }
+        /// <summary>Eğitim modunda yeni oturumun paneli; aksi halde null.</summary>
+        public TutorialView Tutorial { get; private set; }
+        public const string TutorialDoneKey = "tutorial.done";
         int _listedVersion = -1, _listedDay = -1;
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
@@ -158,6 +161,17 @@ namespace Peron.UI
                 if (state.Year == 1 && state.Day == 0 && state.Story.ChapterNumber == 1 && state.Story.KeptCount == 0)
                     Story.ShowCurrent();
             }
+            if (_session.Mode == StartMode.Tutorial && state.Year == 1 && state.Day == 0 && _session.Network.Lines.Count == 0)
+            {
+                Tutorial = new TutorialView(Hud.Root, new TutorialState());
+                Tutorial.Closed += () =>
+                {
+                    PlayerPrefs.SetInt(TutorialDoneKey, 1);
+                    PlayerPrefs.Save();
+                    TutorialView.Highlight(_doc.rootVisualElement, null);
+                };
+                Tutorial.MenuRequested += () => SceneManager.LoadScene(Boot.MenuSceneName);
+            }
             Pause.QuitRequested += Application.Quit;
             Settings.Back += () => Settings.Hide();
             UiScale.Bind(SettingsService.Current, UiCatalog.RuntimePanel);
@@ -196,6 +210,14 @@ namespace Peron.UI
             var st = _session.State;
             Promises?.Render(st.Story, st, CareerState.AbsoluteDay(st.Year, st.Day));
             Story?.Pump();
+            if (Tutorial != null && !Tutorial.State.Finished)
+            {
+                Tutorial.State.Update(TutorialView.FactsOf(_session));
+                Tutorial.Render();
+                if (Time.frameCount % 10 == 0 && !Tutorial.State.Finished)
+                    TutorialView.Highlight(_doc.rootVisualElement, Tutorial.State.Current.Highlight);
+            }
+            else Tutorial?.Render();
 
             var net = _session.Network;
             // İnşaat yüzdesi her gün değişir: inşaattaki hat varken liste ve panel gün başına da yenilenir.
