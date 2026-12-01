@@ -61,7 +61,7 @@ namespace Peron.Simulation
 
         static readonly Dictionary<string, CityCareer> Cities = new Dictionary<string, CityCareer>(StringComparer.Ordinal)
         {
-            ["istanbul"] = Build("istanbul", "ankara", "Beykoz", 0.25, "Gebze", 0.20, "Adalar", 0.30, "Çatalca", 0.20,
+            ["istanbul"] = Build("istanbul", "ankara", "Beykoz", 0.25, "Gebze", 0.20, "Şile", 0.20, "Çatalca", 0.20,
                 1_000_000, 1_300_000, 1_600_000, 3_000_000_000),
             ["ankara"] = Build("ankara", "izmir", "Gölbaşı", 0.25, "Pursaklar", 0.25, "Elmadağ", 0.20, "Akyurt", 0.20,
                 400_000, 550_000, 700_000, 1_000_000_000),

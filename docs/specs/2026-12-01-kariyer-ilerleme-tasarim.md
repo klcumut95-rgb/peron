@@ -132,7 +132,7 @@ Kahramankazan, Pursaklar. İzmir: Foça, Güzelbahçe, Menderes, Seferihisar, Ur
 |---|---|---|---|
 | 1 · Yeni başkan | "Yeni başkan göreve başladı" | Beykoz'u ağa bağla (%25) · Günde 1,0 milyon yolcu · Yıllık kâr 3 milyar ₺ | Tramvay |
 | 2 · Doğu yakası | "Doğu yakası raylı sistem bekliyor" | İlk tramvay projesini meclisten geçir · Gebze'yi ağa bağla (%20) · Halk desteği %65 | Büyük modeller |
-| 3 · Adalar ve kıyı | "Kıyı ilçeleri sırada" | Adalar'ı ağa bağla (%30) · Günde 1,3 milyon yolcu · Halk desteği %70 | Füniküler + hızlı banliyö (Doğan) |
+| 3 · Karadeniz kıyısı | "Kıyı ilçeleri sırada" | Şile'yi ağa bağla (%20) · Günde 1,3 milyon yolcu · Halk desteği %70 | Füniküler + hızlı banliyö (Doğan) |
 | 4 · Büyük İstanbul | "Batı ucu unutulmasın" | Çatalca'yı ağa bağla (%20) · Bu dönemde 3 projeyi meclisten geçir · Günde 1,6 milyon yolcu | Dönem sonu; Ankara açılır |
 
 Yeni araç modeli eklenmez *(Claude'un kararı)*: katalogda tek "hızlı" model banliyö Doğan'dır; tek başına

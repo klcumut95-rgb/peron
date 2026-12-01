@@ -25,6 +25,16 @@ namespace Peron.Simulation
 
         /// <summary>Kariyer durumu (halk desteği, sayaçlar); serbest oyunda null.</summary>
         public CareerState Career { get; set; }
+        /// <summary>Kariyer hikâyesi (bölüm ve vaatler); serbest oyunda null.</summary>
+        public StoryState Story { get; set; }
+        /// <summary>Kariyer kilitleri; serbest oyunda null (her şey açık).</summary>
+        public Unlocks Unlocks { get; set; }
+        /// <summary>Tutulan vaat, kapanan bölüm, biten şehir.</summary>
+        public event Action<StoryEvent> StoryChanged;
+
+        internal void RaiseStory(StoryEvent e) => StoryChanged?.Invoke(e);
+        internal CityGrid Grid => _grid;
+        internal TransitNetwork Network => _network;
 
         /// <summary>Son kapanan yılın raporu (desteğin kâr/zarar etkeni); ilk yıl null.</summary>
         public YearReport LastYear { get; internal set; }
@@ -105,7 +115,11 @@ namespace Peron.Simulation
             Career?.AdvanceDay(_grid, _network, LastRiders, LastYear);
             Day++;
 
-            if (Day < DaysPerYear) return;
+            if (Day < DaysPerYear)
+            {
+                Story?.AfterDay(this, CareerState.AbsoluteDay(Year, Day));
+                return;
+            }
             var report = new YearReport(Year, _yearRevenue, _yearExpenses,
                 (long)Math.Round((double)_yearRiders / DaysPerYear), _treasury.Balance, _yearInvestment,
                 Career?.CloseYear());
@@ -113,6 +127,8 @@ namespace Peron.Simulation
             Day = 0;
             Year++;
             _yearRevenue = _yearExpenses = _yearRiders = _yearInvestment = 0;
+            Story?.OnYearClosed(report);                                  // yıl, bölüm kapanışından önce sayılır
+            Story?.AfterDay(this, CareerState.AbsoluteDay(Year, Day));
             YearEnded?.Invoke(report);
         }
     }

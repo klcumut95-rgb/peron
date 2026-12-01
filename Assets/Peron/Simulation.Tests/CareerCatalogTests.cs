@@ -64,7 +64,7 @@ namespace Peron.Simulation.Tests
             AssertPromise(c[1].Promises[2], PromiseKind.Support, 65);
             Assert.AreEqual(new[] { VehicleTier.Large }, c[1].UnlockTiers.ToArray());
 
-            AssertPromise(c[2].Promises[0], PromiseKind.District, 0.30, "Adalar");
+            AssertPromise(c[2].Promises[0], PromiseKind.District, 0.20, "Şile");
             AssertPromise(c[2].Promises[1], PromiseKind.Riders, 1_300_000);
             AssertPromise(c[2].Promises[2], PromiseKind.Support, 70);
             Assert.AreEqual(new[] { TransitMode.Funicular }, c[2].UnlockModes.ToArray());

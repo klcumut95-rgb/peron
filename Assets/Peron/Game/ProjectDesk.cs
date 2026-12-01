@@ -77,6 +77,7 @@ namespace Peron.Game
             if (_editor.CommitProject(p, displayName, out id) != CommitResult.Built)
                 throw new InvalidOperationException("Onaylanan proje ağa eklenemedi");
             Career.OnApproved();
+            _state.Story?.OnApproved(p.Mode);
             return SubmitOutcome.Approved;
         }
     }

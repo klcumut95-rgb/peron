@@ -74,6 +74,9 @@ namespace Peron.Simulation
         }
 
         public void OnApproved() => Approved++;
+
+        /// <summary>Vaat ödülü/cezası (StoryState): desteği kaydırır, 0–100 kırpar.</summary>
+        internal void AdjustSupport(double delta) => Support = Math.Max(0, Math.Min(100, Support + delta));
         public void OnRejected() => Rejected++;
 
         /// <summary>Yıl özetini döndürür ve sayaçları yeni yıl için sıfırlar.</summary>
