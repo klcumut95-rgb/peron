@@ -779,6 +779,50 @@ MonoBehaviour:
     m_Key: council.strong
     m_Metadata:
       m_Items: []
+  - m_Id: 4252005511565312
+    m_Key: line.under_construction_badge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702656
+    m_Key: line.construction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702657
+    m_Key: line.cancel_project
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702658
+    m_Key: line.list_construction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702659
+    m_Key: project.opened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702660
+    m_Key: hud.support
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702661
+    m_Key: hud.support_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896960
+    m_Key: hud.support_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896961
+    m_Key: report.investment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896962
+    m_Key: report.support
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896963
+    m_Key: report.projects
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

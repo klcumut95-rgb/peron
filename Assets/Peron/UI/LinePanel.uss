@@ -53,4 +53,6 @@
 .step { min-width: 44px; font-size: 22px; }
 .headway { min-width: 110px; flex-grow: 1; font-size: 17px; -unity-text-align: middle-center; }
 .line-delete { margin-top: 16px; color: var(--c-error); }
+.line-construction { color: var(--c-accent); font-size: 15px; -unity-font-style: bold; margin: 4px 0 8px 0; white-space: normal; }
+.line-list-construction { font-size: 12px; margin-left: 6px; opacity: 0.8; }
 .line-delete--armed { background-color: var(--c-error); color: #FFFFFF; }

@@ -782,6 +782,50 @@ MonoBehaviour:
     m_Localized: Strong support
     m_Metadata:
       m_Items: []
+  - m_Id: 4252005511565312
+    m_Localized: "{0} \xB7 {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702656
+    m_Localized: "Construction {0}% \xB7 {1} days left \xB7 {2} to pay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702657
+    m_Localized: Cancel project (refund {0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702658
+    m_Localized: Building {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702659
+    m_Localized: '{0} is now open'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702660
+    m_Localized: Public support {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702661
+    m_Localized: "\u25B2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896960
+    m_Localized: "\u25BC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896961
+    m_Localized: Investment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896962
+    m_Localized: "Public support {0}% \u2192 {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896963
+    m_Localized: "{0} opened \xB7 {1} approved \xB7 {2} rejected"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

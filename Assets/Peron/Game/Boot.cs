@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 namespace Peron.Game
 {
     /// <summary>Boot sahnesinin giriş noktası. "-smoketest" / "-smoketest &lt;city&gt;" simülasyon duman testini
-    /// çalıştırıp sonuç koduyla kapanır. "-smoketest play &lt;city&gt;" ve "-city" Game sahnesine, "-smoketest ui" ve
+    /// çalıştırıp sonuç koduyla kapanır. "-smoketest play|save|career &lt;city&gt;" ve "-city" Game sahnesine, "-smoketest ui" ve
     /// argümansız açılış Menu sahnesine geçer.</summary>
     public sealed class Boot : MonoBehaviour
     {
@@ -22,7 +22,7 @@ namespace Peron.Game
                 SceneManager.LoadScene(Array.IndexOf(args, "-city") >= 0 ? GameSceneName : MenuSceneName);
                 return;
             }
-            if (i + 1 < args.Length && (args[i + 1] == "play" || args[i + 1] == "ui" || args[i + 1] == "save"))
+            if (i + 1 < args.Length && (args[i + 1] == "play" || args[i + 1] == "ui" || args[i + 1] == "save" || args[i + 1] == "career"))
             {
                 SceneManager.LoadScene(args[i + 1] == "ui" ? MenuSceneName : GameSceneName);
                 return;

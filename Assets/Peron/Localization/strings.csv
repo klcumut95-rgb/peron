@@ -190,3 +190,14 @@ council.objection.debt,Belediye borca giriyor,The city would go into debt,
 council.objection.support,Halk desteği düşük,Public support is low,
 council.objection.load,Çok fazla süren inşaat,Too many projects under construction,
 council.strong,Güçlü destek,Strong support,
+line.under_construction_badge,{0} · %{1},{0} · {1}%,0=hat adı 1=inşaat yüzdesi
+line.construction,İnşaat %{0} · {1} gün kaldı · kalan {2},Construction {0}% · {1} days left · {2} to pay,0=yüzde 1=gün 2=para
+line.cancel_project,Projeyi iptal et (iade {0}),Cancel project (refund {0}),0=para
+line.list_construction,İnşaatta %{0},Building {0}%,Hat listesi rozeti
+project.opened,{0} hizmete açıldı,{0} is now open,0=proje adı
+hud.support,Halk desteği %{0},Public support {0}%,Yalnız kariyer
+hud.support_up,▲,▲,30 günde destek arttı
+hud.support_down,▼,▼,30 günde destek azaldı
+report.investment,Yatırım,Investment,Yıl içinde ödenen inşaat taksitleri
+report.support,Halk desteği %{0} → %{1},Public support {0}% → {1}%,0=yıl başı 1=yıl sonu
+report.projects,{0} açıldı · {1} kabul · {2} ret,{0} opened · {1} approved · {2} rejected,

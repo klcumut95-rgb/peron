@@ -50,3 +50,5 @@
 .bar-caption { font-size: 12px; color: var(--c-ink-soft); -unity-text-align: middle-center; }
 .bar-value { font-size: 12px; color: var(--c-ink); -unity-text-align: middle-center; }
 .report-continue { align-self: flex-end; min-width: 160px; font-size: 20px; }
+
+.report-career { margin-bottom: 14px; }

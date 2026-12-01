@@ -40,11 +40,18 @@ namespace Peron.Game
         public long DailyCapacity { get; }
         /// <summary>Hat kaldırılırsa bütçeye dönecek tutar.</summary>
         public long Refund { get; }
+        /// <summary>Meclisten geçmiş, taksitleri süren hat.</summary>
+        public bool UnderConstruction { get; }
+        /// <summary>İnşaat yüzdesi (aşağı yuvarlanır); açık hatta 100.</summary>
+        public int BuildPercent { get; }
+        public int BuildDaysLeft { get; }
+        /// <summary>Ödenecek kalan taksit toplamı; açık hatta 0.</summary>
+        public long RemainingCost { get; }
         public bool HeadwayLimitedByFleet => Running && EffectiveHeadway > TargetHeadway + Eps;
 
         LinePanelModel(Line line, bool loop, LineService service, IReadOnlyList<(string, int)> models, IReadOnlyList<DepotId> depots)
         {
-            Id = line.Id; Name = line.Name; Mode = line.Mode; Elevation = line.Elevation; LengthKm = line.LengthMeters / 1000.0;
+            Id = line.Id; Name = !string.IsNullOrEmpty(line.Name) ? line.Name : line.ProjectName; Mode = line.Mode; Elevation = line.Elevation; LengthKm = line.LengthMeters / 1000.0;
             IsLoop = loop;
             StopCount = loop ? line.Stops.Count - 1 : line.Stops.Count;
             Vehicles = service.Vehicles; SpeedKmh = service.SpeedKmh;
@@ -52,6 +59,10 @@ namespace Peron.Game
             Models = models; ServingDepots = depots;
             DepotCandidates = line.Stops.Distinct().ToList();
             Refund = Construction.Refund(line);
+            UnderConstruction = line.Status == LineStatus.Construction;
+            BuildPercent = !UnderConstruction || line.BuildDaysTotal <= 0 ? 100 : (int)(100L * line.BuildDaysDone / line.BuildDaysTotal);
+            BuildDaysLeft = UnderConstruction ? Math.Max(0, line.BuildDaysTotal - line.BuildDaysDone) : 0;
+            RemainingCost = UnderConstruction ? Math.Max(0, line.TotalCost - line.PaidCost) : 0;
             DailyCapacity = service.Running
                 ? (long)Math.Round(DemandModel.ServiceHoursPerDay * 60.0 / service.HeadwayMinutes * service.AverageCapacity * 2)
                 : 0;

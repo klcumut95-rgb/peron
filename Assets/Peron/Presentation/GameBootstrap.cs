@@ -36,11 +36,12 @@ namespace Peron.Presentation
             var mode = argMode ?? LaunchRequest.Mode;
             int i = Array.IndexOf(args, "-smoketest");
             bool saveSmoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "save";
-            bool smoke = saveSmoke || (i >= 0 && i + 2 < args.Length && args[i + 1] == "play");
-            if (saveSmoke)
+            bool careerSmoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "career";
+            bool smoke = saveSmoke || careerSmoke || (i >= 0 && i + 2 < args.Length && args[i + 1] == "play");
+            if (saveSmoke || careerSmoke)
             {
                 city = args[i + 2];
-                mode = StartMode.Today;
+                mode = careerSmoke ? StartMode.Career : StartMode.Today;
                 Application.logMessageReceived += OnLog;
             }
             else if (smoke)
@@ -66,6 +67,7 @@ namespace Peron.Presentation
                 return;
             }
             if (saveSmoke) StartCoroutine(SaveSmoke(Arg(args, "-savedir")));
+            else if (careerSmoke) StartCoroutine(CareerSmoke(Arg(args, "-shot")));
             else if (smoke)
                 StartCoroutine(mode == StartMode.Today ? PlayTodaySmoke(Arg(args, "-shot")) : PlaySmoke(city, Arg(args, "-shot")));
         }
@@ -115,6 +117,80 @@ namespace Peron.Presentation
             if (!same) { Fail("kayıttan açılan durum farklı: " + summary); yield break; }
             Debug.Log("PERON_SMOKE_OK " + summary);
             Application.Quit(0);
+        }
+
+        /// <summary>"-smoketest career &lt;city&gt;": kariyer oturumunda bugünkü ağa kısa bir tramvay projesi çizer, Enter
+        /// gibi kartı açar, karttaki "Meclise sun" ile onaylatır, kartı kapatır ve inşaat bitene kadar 4× hızda yürütür.</summary>
+        IEnumerator CareerSmoke(string shotPath)
+        {
+            yield return null;
+            var s = _session;
+            if (s.Desk == null) { Fail("kariyer masası yok"); yield break; }
+            var pts = SmokeTest.PickProject(s.Grid, s.Network);
+            s.Editor.Begin(TransitMode.Tram, Elevation.Surface);
+            foreach (var p in pts) s.Editor.Click(p, 1);
+            var input = s.GetComponent<GameInput>();
+            ProjectProposal proposal = null;
+            input.ProjectProposed += p => proposal = p;
+            input.Commit();
+            if (proposal == null) { Fail("proje önerilemedi: " + s.Editor.PreviewIssue); yield break; }
+            yield return null;
+            var submit = FindButton("project-submit");
+            if (submit == null) { Fail("proje kartı açılmadı"); yield break; }
+            int before = s.Network.Lines.Count;
+            Click(submit);
+            yield return null;
+            var built = s.Network.Lines.Where(l => l.Status == LineStatus.Construction).OrderBy(l => l.Id.Value).LastOrDefault();
+            if (s.Network.Lines.Count != before + 1 || built == null)
+            {
+                Fail($"meclis onaylamadı: riders={proposal.ExpectedRiders} cost={proposal.Cost} support={s.State.Career.Support:0.0}");
+                yield break;
+            }
+            Click(FindButton("project-edit"));   // onaydan sonra "Kapat": kart kapanır, hız geri gelir
+            yield return null;
+            var id = built.Id;
+            bool opened = false;
+            s.State.LineOpened += x => opened |= x == id;
+            s.Clock.Speed = 4;
+            FrameNetwork(s);
+            int limit = built.BuildDaysTotal + 5;
+            for (int d = 0; !opened && d < limit * 4; d++)
+            {
+                s.Tick(60f / s.Clock.Speed);
+                yield return null;
+            }
+            yield return Settle(s);
+            if (!string.IsNullOrEmpty(shotPath)) yield return WriteShotWithUi(s, shotPath);
+            var visual = s.VisualOf(id);
+            string summary = $"mode=career opened={(opened ? 1 : 0)} support={s.State.Career.Support:0.0} " +
+                             $"days={built.BuildDaysTotal} cost={built.TotalCost} balance={s.Treasury.Balance} frame_ms={_frameMs:0.0}";
+            if (_smokeFailed) yield break;
+            if (opened && visual != null && !visual.UnderConstruction)
+            {
+                Debug.Log("PERON_SMOKE_OK " + summary);
+                Application.Quit(0);
+            }
+            else Fail(summary);
+        }
+
+        static UnityEngine.UIElements.Button FindButton(string name)
+        {
+            foreach (var doc in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None))
+            {
+                var root = doc.rootVisualElement;
+                var b = root == null ? null : UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Button>(root, name);
+                if (b != null && b.resolvedStyle.display != UnityEngine.UIElements.DisplayStyle.None) return b;
+            }
+            return null;
+        }
+
+        /// <summary>Düğmeye gerçek bir "submit" olayı yollar (fareyle tıklamakla aynı clicked yolu).</summary>
+        static void Click(UnityEngine.UIElements.Button b)
+        {
+            if (b == null) return;
+            using var e = UnityEngine.UIElements.NavigationSubmitEvent.GetPooled();
+            e.target = b;
+            b.SendEvent(e);
         }
 
         /// <summary>Bugünkü ağ: hat çizmeden yüklenen ağı 4× hızda birkaç gün yürütür, ağı kadraja alıp görüntü yazar.</summary>

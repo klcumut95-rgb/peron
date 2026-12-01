@@ -782,6 +782,50 @@ MonoBehaviour:
     m_Localized: "G\xFC\xE7l\xFC destek"
     m_Metadata:
       m_Items: []
+  - m_Id: 4252005511565312
+    m_Localized: "{0} \xB7 %{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702656
+    m_Localized: "\u0130n\u015Faat %{0} \xB7 {1} g\xFCn kald\u0131 \xB7 kalan {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702657
+    m_Localized: Projeyi iptal et (iade {0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702658
+    m_Localized: "\u0130n\u015Faatta %{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702659
+    m_Localized: "{0} hizmete a\xE7\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702660
+    m_Localized: "Halk deste\u011Fi %{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005557702661
+    m_Localized: "\u25B2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896960
+    m_Localized: "\u25BC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896961
+    m_Localized: "Yat\u0131r\u0131m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896962
+    m_Localized: "Halk deste\u011Fi %{0} \u2192 %{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4252005561896963
+    m_Localized: "{0} a\xE7\u0131ld\u0131 \xB7 {1} kabul \xB7 {2} ret"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

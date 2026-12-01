@@ -15,7 +15,12 @@ namespace Peron.UI
         public Color Color { get; }
         /// <summary>Çip etiketi (LineLabel.For); null ise tür adı + Id+1.</summary>
         public string Label { get; }
-        public LineChip(LineId id, TransitMode mode, Color color, string label = null) { Id = id; Mode = mode; Color = color; Label = label; }
+        /// <summary>İnşaattaki hattın yüzdesi; açık hatta null (rozet yok).</summary>
+        public int? BuildPercent { get; }
+        public LineChip(LineId id, TransitMode mode, Color color, string label = null, int? buildPercent = null)
+        {
+            Id = id; Mode = mode; Color = color; Label = label; BuildPercent = buildPercent;
+        }
     }
 
     /// <summary>
@@ -31,7 +36,7 @@ namespace Peron.UI
         public const string MoreButtonName = "line-list-more";
 
         readonly VisualElement _root, _panel, _list, _color, _depots;
-        readonly Label _title, _kind, _length, _stops, _vehicles, _headway, _lengthLabel, _stopsLabel, _vehiclesLabel, _headwayLabel,
+        readonly Label _title, _kind, _construction, _length, _stops, _vehicles, _headway, _lengthLabel, _stopsLabel, _vehiclesLabel, _headwayLabel,
             _speed, _speedLabel, _fleet, _noVehicles, _capacity;
         readonly Button _delete, _close;
         readonly Dictionary<string, Action> _actions = new Dictionary<string, Action>();
@@ -64,6 +69,7 @@ namespace Peron.UI
             _color = Q<VisualElement>("line-color");
             _title = Q<Label>("line-title");
             _kind = Q<Label>("line-kind");
+            _construction = Q<Label>("line-construction");
             _length = Q<Label>("line-length");
             _stops = Q<Label>("line-stops");
             _vehicles = Q<Label>("line-vehicles");
@@ -204,6 +210,12 @@ namespace Peron.UI
                 dot.style.backgroundColor = c.Color;
                 b.Add(dot);
                 b.Add(new Label { name = "chip-label", pickingMode = PickingMode.Ignore });
+                if (c.BuildPercent.HasValue)
+                {
+                    var badge = new Label { name = "line-list-construction", pickingMode = PickingMode.Ignore };
+                    badge.AddToClassList("line-list-construction");
+                    b.Add(badge);
+                }
                 var id = c.Id;
                 Bind(b, () => LineSelected?.Invoke(id));
                 _list.Add(b);
@@ -252,7 +264,9 @@ namespace Peron.UI
             _speedLabel.text = Loc.Get("line.speed");
             _close.text = "×";
             bool armed = Clock() - _armedAt <= DeleteConfirmSeconds;
+            bool building = _model.HasValue && _model.Value.UnderConstruction;
             _delete.text = armed ? Loc.Get("line.delete_confirm")
+                : building ? Loc.Get("line.cancel_project", Fmt.Money(_model.Value.Refund, Loc.Language))
                 : Loc.Get("line.delete", Fmt.Count(_model.HasValue ? _model.Value.Refund : 0, Loc.Language));
             _delete.EnableInClassList("line-delete--armed", armed);
 
@@ -260,6 +274,9 @@ namespace Peron.UI
             {
                 var label = _list[i].Q<Label>("chip-label");
                 if (label != null) label.text = !string.IsNullOrEmpty(_chips[i].Label) ? _chips[i].Label : Loc.Get(TextKeys.For(_chips[i].Mode)) + " " + (_chips[i].Id.Value + 1);
+                var badge = _list[i].Q<Label>("line-list-construction");
+                if (badge != null && _chips[i].BuildPercent.HasValue)
+                    badge.text = Loc.Get("line.list_construction", _chips[i].BuildPercent.Value);
             }
             if (_more != null)
                 _more.text = ListExpanded ? Loc.Get("line.list_less") : Loc.Get("line.list_more", Fmt.Count(HiddenChipCount(), Loc.Language));
@@ -268,6 +285,11 @@ namespace Peron.UI
             var m = _model.Value;
             string lang = Loc.Language;
             _title.text = !string.IsNullOrEmpty(m.Name) ? m.Name : Loc.Get("line.title", Loc.Get(TextKeys.For(m.Mode)));
+            if (m.UnderConstruction) _title.text = Loc.Get("line.under_construction_badge", _title.text, m.BuildPercent);
+            _construction.style.display = m.UnderConstruction ? DisplayStyle.Flex : DisplayStyle.None;
+            _construction.text = m.UnderConstruction
+                ? Loc.Get("line.construction", m.BuildPercent, Fmt.Count(m.BuildDaysLeft, lang), Fmt.Money(m.RemainingCost, lang))
+                : "";
             _kind.text = Loc.Get(TextKeys.For(m.Elevation)) + (m.IsLoop ? " · " + Loc.Get("line.loop") : "");
             _length.text = Loc.Get("line.km", Fmt.Decimal(m.LengthKm, lang));
             _stops.text = Fmt.Count(m.StopCount, lang);
@@ -281,7 +303,7 @@ namespace Peron.UI
             _capacity.text = Loc.Get("line.capacity", Fmt.Count(m.DailyCapacity, lang));
             _capacity.style.display = m.Running ? DisplayStyle.Flex : DisplayStyle.None;
             _noVehicles.text = Loc.Get("line.no_vehicles");
-            _noVehicles.style.display = m.Running ? DisplayStyle.None : DisplayStyle.Flex;
+            _noVehicles.style.display = m.Running || m.UnderConstruction ? DisplayStyle.None : DisplayStyle.Flex;
             string target = Loc.Get("line.minutes", Minutes(m.TargetHeadway, lang));
             _headway.text = m.HeadwayLimitedByFleet
                 ? Loc.Get("line.headway_target", target, Loc.Get("line.minutes", Minutes(Math.Round(m.EffectiveHeadway), lang)))

@@ -33,7 +33,7 @@ namespace Peron.UI
         /// <summary>Kariyerde proje sunum kartı; serbest oyunda null.</summary>
         public ProjectCardView Project { get; private set; }
         public ProjectFlow Projects { get; private set; }
-        int _listedVersion = -1;
+        int _listedVersion = -1, _listedDay = -1;
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
 
@@ -170,11 +170,16 @@ namespace Peron.UI
             Hud.SetHeatmap(_session.Heatmap);
 
             var net = _session.Network;
-            if (_listedVersion != net.Version)
+            // İnşaat yüzdesi her gün değişir: inşaattaki hat varken liste ve panel gün başına da yenilenir.
+            int day = CareerState.AbsoluteDay(_session.State.Year, _session.State.Day);
+            bool building = _listedDay != day && net.Lines.Any(l => l.Status == LineStatus.Construction);
+            if (_listedVersion != net.Version || building)
             {
                 _listedVersion = net.Version;
+                _listedDay = day;
                 Lines.RenderList(net.Lines.OrderBy(l => l.Id.Value)
-                    .Select(l => new LineChip(l.Id, l.Mode, Palette.ColorOf(l), LineLabel.For(l, _session.Network))).ToList());
+                    .Select(l => new LineChip(l.Id, l.Mode, Palette.ColorOf(l), LineLabel.For(l, _session.Network),
+                        l.Status == LineStatus.Construction ? LineLabel.BuildPercent(l) : (int?)null)).ToList());
                 if (Lines.Shown is LineId shown)
                 {
                     if (net.Lines.Any(l => l.Id == shown)) ShowLine(shown);

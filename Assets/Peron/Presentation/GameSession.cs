@@ -145,6 +145,7 @@ namespace Peron.Presentation
             s.Reports = new ReportQueue(s.Clock);
             if (history != null) s.Reports.RestoreHistory(history);
             s.State.YearEnded += s.Reports.Enqueue;
+            s.State.LineOpened += s.OnLineOpened;
             s.Editor = new LineEditor(s.Network, s.Treasury, s.World.Land);
             if (s.State.Career != null)
                 s.Desk = new ProjectDesk(s.State, s.Network, s.Treasury, s.Editor, grid, DistrictMap.Load(cityId));
@@ -205,6 +206,15 @@ namespace Peron.Presentation
             SyncVisuals();
         }
 
+        /// <summary>İnşaatı biten proje: "{ad} hizmete açıldı" bildirimi (görsel geçişi SyncVisuals'ta).</summary>
+        void OnLineOpened(LineId id)
+        {
+            if (Network.HasLine(id)) Notify("project.opened", LineLabel.For(Network.GetLine(id), Network));
+        }
+
+        /// <summary>Hattın sahnedeki tüpü; henüz senkronlanmadıysa null.</summary>
+        public LineVisual VisualOf(LineId id) => _lineVisuals.TryGetValue(id.Value, out var v) ? v : null;
+
         public void Notify(string key, params object[] args)
         {
             Toasts.Push(key, args, Time.unscaledTimeAsDouble);
@@ -226,6 +236,7 @@ namespace Peron.Presentation
             {
                 if (_lineVisuals.TryGetValue(line.Id.Value, out var existing))
                 {
+                    if (existing.UnderConstruction && line.Status == LineStatus.Open) existing.Open();
                     _vehicles.Register(existing, line, Network.Fleet.Service(line.Id));
                     continue;
                 }

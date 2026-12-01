@@ -10,6 +10,7 @@
                 <ui:Button name="line-close" class="btn line-close" />
             </ui:VisualElement>
             <ui:Label name="line-kind" class="label" />
+            <ui:Label name="line-construction" class="line-construction" />
             <ui:VisualElement class="line-grid">
                 <ui:VisualElement class="line-cell">
                     <ui:Label name="line-length-label" class="label" />

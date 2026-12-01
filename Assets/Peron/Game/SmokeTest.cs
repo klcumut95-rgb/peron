@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Peron.Simulation;
 
 namespace Peron.Game
@@ -81,6 +83,30 @@ namespace Peron.Game
                 min = Math.Min(min, treasury.Balance);
             }
             return (report, min);
+        }
+
+        /// <summary>Kariyer duman testi projesi: hiçbir durağa 1,6 km'den yakın olmayan en yoğun hücreye, ona en yakın
+        /// mevcut duraktan 5 duraklı düz hat (ilk nokta mevcut durağın kendisi). Deterministik.</summary>
+        public static List<Float2> PickProject(CityGrid g, TransitNetwork n)
+        {
+            var stations = n.Stations.ToList();
+            if (stations.Count == 0) throw new InvalidOperationException("Duman testi: ağda durak yok.");
+            int best = -1;
+            double bestPop = 0;
+            for (int c = 0; c < g.CellCount; c++)
+            {
+                if (g.Population[c] <= bestPop) continue;
+                var center = g.CellCenter(c);
+                if (stations.Any(s => Float2.Distance(s.Position, center) < 1600)) continue;
+                best = c; bestPop = g.Population[c];
+            }
+            if (best < 0) throw new InvalidOperationException("Duman testi: proje için hizmetsiz hücre yok.");
+            var target = g.CellCenter(best);
+            var start = stations.OrderBy(s => Float2.Distance(s.Position, target)).ThenBy(s => s.Id.Value).First().Position;
+            var pts = new List<Float2> { start };
+            for (int i = 1; i <= 4; i++)
+                pts.Add(new Float2(start.X + (target.X - start.X) * i / 4.0, start.Y + (target.Y - start.Y) * i / 4.0));
+            return pts;
         }
 
         /// <summary>En yoğun nüfuslu hücre ve ondan 3–6 km uzaktaki en yoğun ikinci hücrenin merkezleri.</summary>

@@ -250,5 +250,42 @@ namespace Peron.Presentation.Tests
             _view.Press("line-delete");
             Assert.AreEqual(Loc.Get("line.delete_confirm"), Text("line-delete"));
         }
+
+        [Test]
+        public void LinePanel_Construction_ShowsProgressAndCancelRefund()
+        {
+            var a = _net.AddStation(new Float2(0, 9000));
+            var b = _net.AddStation(new Float2(3000, 9000));
+            Construction.StartProject(_net, TransitMode.Tram, Elevation.Surface, new[] { a, b }, 5, "Deneme Tramvayı", out var id);
+            var line = _net.GetLine(id);
+            line.BuildDaysTotal = 40;
+            line.BuildDaysDone = 10;
+            line.PaidCost = line.TotalCost / 4;
+            var m = LinePanelModel.From(line, _net);
+            Assert.IsTrue(m.UnderConstruction);
+            Assert.AreEqual(25, m.BuildPercent);
+            Assert.AreEqual(30, m.BuildDaysLeft);
+            Assert.AreEqual(line.TotalCost - line.PaidCost, m.RemainingCost);
+            _view.Show(m, Color.red);
+            Assert.AreEqual("Deneme Tramvayı · %25", Text("line-title"));
+            Assert.AreEqual("İnşaat %25 · 30 gün kaldı · kalan " + Fmt.Money(m.RemainingCost, "tr"), Text("line-construction"));
+            Assert.AreNotEqual(DisplayStyle.None, _root.Q("line-construction").style.display.value);
+            Assert.AreEqual(DisplayStyle.None, _root.Q("line-no-vehicles").style.display.value);
+            Assert.AreEqual("Projeyi iptal et (iade " + Fmt.Money(line.PaidCost * 70 / 100, "tr") + ")", Text("line-delete"));
+
+            _view.Show(Model(), Color.red);
+            Assert.AreEqual(DisplayStyle.None, _root.Q("line-construction").style.display.value);
+        }
+
+        [Test]
+        public void LineList_ConstructionChip_ShowsBadge()
+        {
+            _view.RenderList(new[] { new LineChip(_line, TransitMode.Metro, Color.red, "M1", 42) });
+            var badge = _root.Q("line-chip-" + _line.Value).Q<Label>("line-list-construction");
+            Assert.IsNotNull(badge);
+            Assert.AreEqual("İnşaatta %42", badge.text);
+            _view.RenderList(new[] { new LineChip(_line, TransitMode.Metro, Color.red, "M1") });
+            Assert.IsNull(_root.Q("line-chip-" + _line.Value).Q<Label>("line-list-construction"));
+        }
     }
 }
