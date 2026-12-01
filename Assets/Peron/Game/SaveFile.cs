@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using Peron.Simulation;
 using UnityEngine;
@@ -15,7 +16,7 @@ namespace Peron.Game
     public static class SaveFile
     {
         /// <summary>Geçiş adımları: index = kaynak format (Steps[1] format 1 → 2).</summary>
-        static readonly Func<string, string>[] Steps = { null, Format1To2 };
+        static readonly Func<string, string>[] Steps = { null, Format1To2, Format2To3 };
 
         /// <summary>Format 1 → 2: bütün hatlar açık (totalCost = paidCost), kariyer kapalı, destek başlangıç değeri.</summary>
         internal static string Format1To2(string json)
@@ -41,6 +42,26 @@ namespace Peron.Game
             d.supportHistory = Array.Empty<double>();
             d.cooldowns = Array.Empty<CooldownDto>();
             d.format = 2;
+            return JsonUtility.ToJson(d);
+        }
+
+        /// <summary>Format 2 → 3: Plan 9 kariyer kaydı 1. bölümden, bugünden başlar ve her şey açıktır (oyuncunun kurduğu
+        /// ağ kilitlenmez); serbest oyunda hikâye yok.</summary>
+        internal static string Format2To3(string json)
+        {
+            var d = JsonUtility.FromJson<SaveData>(json);
+            if (d == null) return null;
+            var all = Unlocks.All();
+            d.storyChapter = d.career ? 1 : 0;
+            d.storyChapterStart = d.career ? CareerState.AbsoluteDay(d.year, d.day) : 0;
+            d.storyKept = d.career ? new bool[3] : Array.Empty<bool>();
+            d.storyApproved = 0;
+            d.storyApprovedModes = Array.Empty<string>();
+            d.storyBestProfit = 0;
+            d.storyHasProfit = d.storyComplete = false;
+            d.unlockedModes = d.career ? all.Modes.OrderBy(m => m).Select(m => m.ToString()).ToArray() : Array.Empty<string>();
+            d.unlockedTiers = d.career ? all.Tiers.OrderBy(t => t).Select(t => t.ToString()).ToArray() : Array.Empty<string>();
+            d.format = 3;
             return JsonUtility.ToJson(d);
         }
 

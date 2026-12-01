@@ -65,11 +65,22 @@ namespace Peron.Simulation
                 supportHistory = s.Career?.History.ToArray() ?? Array.Empty<double>(),
                 cooldowns = s.Career?.Cooldowns.OrderBy(kv => kv.Key, StringComparer.Ordinal)
                     .Select(kv => new CooldownDto { key = kv.Key, untilDay = kv.Value }).ToArray() ?? Array.Empty<CooldownDto>(),
+                storyChapter = s.Story?.ChapterNumber ?? 0,
+                storyChapterStart = s.Story?.ChapterStartDay ?? 0,
+                storyKept = s.Story?.Kept.ToArray() ?? Array.Empty<bool>(),
+                storyApproved = s.Story?.ApprovedCount ?? 0,
+                storyApprovedModes = s.Story?.ApprovedModes.OrderBy(m => m).Select(m => m.ToString()).ToArray() ?? Array.Empty<string>(),
+                storyBestProfit = s.Story?.BestProfit ?? 0,
+                storyHasProfit = s.Story?.BestProfit.HasValue ?? false,
+                storyComplete = s.Story?.Complete ?? false,
+                unlockedModes = s.Unlocks?.Modes.OrderBy(m => m).Select(m => m.ToString()).ToArray() ?? Array.Empty<string>(),
+                unlockedTiers = s.Unlocks?.Tiers.OrderBy(x => x).Select(x => x.ToString()).ToArray() ?? Array.Empty<string>(),
             };
         }
 
+        /// <summary>districts: hikâyenin ilçe tablosu (Game kurar); null = boş tablo (ilçe vaatleri 0 görünür).</summary>
         public static SaveResult Restore(SaveData d, CityGrid grid, out TransitNetwork net, out Treasury t,
-            out SimulationState s, out List<YearReport> reports)
+            out SimulationState s, out List<YearReport> reports, DistrictIndex districts = null)
         {
             net = null; t = null; s = null; reports = null;
             if (d == null || grid == null) return SaveResult.Corrupt;
@@ -103,6 +114,7 @@ namespace Peron.Simulation
                         history, cds.Select(c => new KeyValuePair<string, int>(c.key, c.untilDay)));
                     state.Career = career;
                 }
+                if (d.storyChapter != 0 && !RestoreStory(d, state, districts)) return SaveResult.Corrupt;
                 net = n; t = treasury; s = state; reports = list;
                 return SaveResult.Ok;
             }
@@ -160,5 +172,35 @@ namespace Peron.Simulation
         static T Parse<T>(string s) where T : struct, Enum =>
             s != null && Enum.TryParse<T>(s, false, out var v) && Enum.IsDefined(typeof(T), v) && !char.IsDigit(s[0])
                 ? v : throw new FormatException("bilinmeyen değer: " + s);
+
+        static bool TryParseAll<T>(string[] values, out List<T> parsed) where T : struct, Enum
+        {
+            parsed = new List<T>();
+            foreach (var v in values ?? Array.Empty<string>())
+            {
+                if (string.IsNullOrEmpty(v) || char.IsDigit(v[0]) || v[0] == '-'
+                    || !Enum.TryParse(v, false, out T x) || !Enum.IsDefined(typeof(T), x)) return false;
+                parsed.Add(x);
+            }
+            return true;
+        }
+
+        /// <summary>Hikâye ve kilitler (format 3). Hikâye kariyer ister; bölüm, gün, sayaç ve tür adları doğrulanır.</summary>
+        static bool RestoreStory(SaveData d, SimulationState state, DistrictIndex districts)
+        {
+            var city = CareerCatalog.For(d.cityId);
+            if (!d.career || city == null) return false;
+            if (d.storyChapter < 1 || d.storyChapter > city.Chapters.Count || d.storyChapterStart < 0
+                || d.storyApproved < 0 || d.storyKept == null || d.storyKept.Length != 3) return false;
+            if (!TryParseAll<TransitMode>(d.storyApprovedModes, out var approved)
+                || !TryParseAll<TransitMode>(d.unlockedModes, out var modes)
+                || !TryParseAll<VehicleTier>(d.unlockedTiers, out var tiers)) return false;
+            var story = new StoryState(city, districts, d.storyChapterStart);
+            story.Restore(d.storyChapter, d.storyChapterStart, d.storyKept, d.storyApproved, approved,
+                d.storyHasProfit ? d.storyBestProfit : (long?)null, d.storyComplete);
+            state.Story = story;
+            state.Unlocks = new Unlocks(modes, tiers);
+            return true;
+        }
     }
 }

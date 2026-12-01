@@ -124,9 +124,9 @@ namespace Peron.Simulation.Tests
         public void SaveFile_Migrate_RunsChainInOrder()
         {
             // Sahte format 0: bütçe alanı "money" adındaydı; 0→1 adımı adını değiştirir.
-            SaveFile.StepsForTest = new Func<string, string>[] { j => j.Replace("\"money\"", "\"balance\""), SaveFile.Format1To2 };
+            SaveFile.StepsForTest = new Func<string, string>[] { j => j.Replace("\"money\"", "\"balance\""), SaveFile.Format1To2, SaveFile.Format2To3 };
             var d = Sample();
-            string json = UnityEngine.JsonUtility.ToJson(d).Replace("\"balance\"", "\"money\"").Replace("\"format\":2", "\"format\":0");
+            string json = UnityEngine.JsonUtility.ToJson(d).Replace("\"balance\"", "\"money\"").Replace($"\"format\":{SaveData.CurrentFormat}", "\"format\":0");
             File.WriteAllText(P("slot-1"), json);
             Assert.AreEqual(SaveError.None, SaveFile.Read(P("slot-1"), out var r));
             Assert.AreEqual(d.balance, r.balance);

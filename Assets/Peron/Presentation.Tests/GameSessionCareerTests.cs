@@ -51,6 +51,43 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void Session_Career_HasStoryAndStartLocks()
+        {
+            var s = _a = GameSession.Create("istanbul", StartMode.Career);
+            Assert.IsNotNull(s.State.Story);
+            Assert.AreEqual(1, s.State.Story.ChapterNumber);
+            Assert.AreEqual(0, s.State.Story.ChapterStartDay);
+            Assert.Greater(s.State.Story.Districts.Names.Count, 0, "ilçe tablosu kurulu");
+            Assert.IsNotNull(s.State.Unlocks);
+            Assert.IsFalse(s.State.Unlocks.IsModeOpen(TransitMode.Tram));
+            Assert.IsTrue(s.State.Unlocks.IsModeOpen(TransitMode.Metro));
+        }
+
+        [TestCase(StartMode.Empty)]
+        [TestCase(StartMode.Today)]
+        public void Session_FreePlay_NoStoryNoLocks(StartMode mode)
+        {
+            var s = _a = GameSession.Create("istanbul", mode);
+            Assert.IsNull(s.State.Story);
+            Assert.IsNull(s.State.Unlocks);
+        }
+
+        [Test]
+        public void Session_Career_SaveLoad_KeepsStory()
+        {
+            var a = _a = GameSession.Create("istanbul", StartMode.Career);
+            a.State.Unlocks.Grant(new[] { TransitMode.Tram }, new VehicleTier[0]);
+            a.State.Story.OnApproved(TransitMode.Tram);
+            Assert.AreEqual(SaveError.None, GameSession.TryBuild(a.Capture(), out var p));
+            var b = _b = GameSession.Load(p);
+            Assert.AreEqual(1, b.State.Story.ChapterNumber);
+            Assert.AreEqual(1, b.State.Story.ApprovedCount);
+            Assert.IsTrue(b.State.Unlocks.IsModeOpen(TransitMode.Tram));
+            Assert.IsFalse(b.State.Unlocks.IsModeOpen(TransitMode.Funicular));
+            Assert.AreEqual(a.State.Story.Districts.Names.Count, b.State.Story.Districts.Names.Count, "ilçeler yüklemede kurulur");
+        }
+
+        [Test]
         public void LaunchRequest_ParsesCareer()
         {
             Assert.AreEqual(StartMode.Career, LaunchRequest.ParseMode("career"));

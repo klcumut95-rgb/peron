@@ -61,7 +61,16 @@ namespace Peron.Presentation
             if (today) SeedToday(network, cityId, world.Land);
             var treasury = new Treasury(today ? Treasury.TodayStartingBalance : Treasury.DefaultStartingBalance);
             var state = new SimulationState(grid, network, treasury);
-            if (mode == StartMode.Career) state.Career = new CareerState();
+            if (mode == StartMode.Career)
+            {
+                state.Career = new CareerState();
+                var career = CareerCatalog.For(cityId);
+                if (career != null)
+                {
+                    state.Unlocks = Unlocks.CareerStart();
+                    state.Story = new StoryState(career, DistrictMap.Load(cityId).BuildIndex(grid), 0);
+                }
+            }
             return Assemble(cityId, mode, grid, world, network, treasury, state, null);
         }
 
@@ -87,7 +96,8 @@ namespace Peron.Presentation
                 Debug.LogError("Save: city package unreadable: " + e.Message);
                 return SaveError.CityMissing;
             }
-            if (SaveState.Restore(d, grid, out var net, out var t, out var s, out var reports) != SaveResult.Ok)
+            var districts = d.storyChapter != 0 ? DistrictMap.Load(d.cityId).BuildIndex(grid) : null;
+            if (SaveState.Restore(d, grid, out var net, out var t, out var s, out var reports, districts) != SaveResult.Ok)
                 return SaveError.Corrupt;
             p = new PreparedSave(d.cityId, mode, grid, world, net, t, s, reports);
             return SaveError.None;
