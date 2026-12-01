@@ -38,8 +38,9 @@ namespace Peron.Presentation
             bool saveSmoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "save";
             bool careerSmoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "career";
             bool tutorialSmoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "tutorial";
-            bool smoke = saveSmoke || careerSmoke || tutorialSmoke || (i >= 0 && i + 2 < args.Length && args[i + 1] == "play");
-            if (saveSmoke || careerSmoke || tutorialSmoke)
+            bool nightSmoke = i >= 0 && i + 2 < args.Length && args[i + 1] == "night";
+            bool smoke = saveSmoke || careerSmoke || tutorialSmoke || nightSmoke || (i >= 0 && i + 2 < args.Length && args[i + 1] == "play");
+            if (saveSmoke || careerSmoke || tutorialSmoke || nightSmoke)
             {
                 city = args[i + 2];
                 mode = careerSmoke ? StartMode.Career : tutorialSmoke ? StartMode.Tutorial : StartMode.Today;
@@ -72,6 +73,7 @@ namespace Peron.Presentation
             if (saveSmoke) StartCoroutine(SaveSmoke(Arg(args, "-savedir")));
             else if (careerSmoke) StartCoroutine(CareerSmoke(Arg(args, "-shot")));
             else if (tutorialSmoke) StartCoroutine(TutorialSmoke(Arg(args, "-shot")));
+            else if (nightSmoke) StartCoroutine(NightSmoke(Arg(args, "-shot")));
             else if (smoke)
                 StartCoroutine(mode == StartMode.Today ? PlayTodaySmoke(Arg(args, "-shot")) : PlaySmoke(city, Arg(args, "-shot")));
         }
@@ -320,6 +322,35 @@ namespace Peron.Presentation
                              $"days={s.State.Day} balance={s.Treasury.Balance} frame_ms={_frameMs:0.0}";
             if (_smokeFailed) yield break;
             if (riders > 0 && lines > 0)
+            {
+                Debug.Log("PERON_SMOKE_OK " + summary);
+                Application.Quit(0);
+            }
+            else Fail(summary);
+        }
+
+        /// <summary>"-smoketest night &lt;city&gt;": bugünkü ağla gecenin ortasına ilerler, duraklatır, gece görüntüsü yazar;
+        /// güneş kısık, pencere ve hat emisyonu açık, değerler sonlu olmalı.</summary>
+        IEnumerator NightSmoke(string shotPath)
+        {
+            yield return null;
+            var s = _session;
+            s.Clock.Speed = 1;
+            s.Tick((float)((DayCycle.NightStart + DayCycle.NightEnd) / 2 * 60.0));
+            s.Clock.Speed = 0;   // Settle sırasında gece kaymasın
+            FrameNetwork(s);
+            yield return Settle(s);
+            if (!string.IsNullOrEmpty(shotPath)) yield return WriteShotWithUi(s, shotPath);
+            var look = s.DayNight.Look;
+            float sun = s.Style.Sun.intensity;
+            float windows = Materials.EmissionOf(Materials.Windows(Palette.Building)).maxColorComponent;
+            var line = s.Network.Lines.FirstOrDefault();
+            float glow = line == null ? 0f : Materials.EmissionOf(Materials.Glow(Palette.ColorOf(line))).maxColorComponent;
+            string summary = $"mode=night night={look.Night:0.00} frac={s.Clock.DayFraction:0.00} sun={sun:0.00} " +
+                             $"windows={windows:0.00} line_glow={glow:0.00} frame_ms={_frameMs:0.0}";
+            if (_smokeFailed) yield break;
+            bool finite = !float.IsNaN(sun) && !float.IsNaN(windows) && !float.IsNaN(look.Sky.r);
+            if (finite && look.Night > 0.99f && sun < 0.1f && windows > 0.3f && glow > 0.3f)
             {
                 Debug.Log("PERON_SMOKE_OK " + summary);
                 Application.Quit(0);

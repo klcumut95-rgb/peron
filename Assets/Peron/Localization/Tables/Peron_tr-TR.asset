@@ -1190,6 +1190,10 @@ MonoBehaviour:
     m_Localized: Efektler
     m_Metadata:
       m_Items: []
+  - m_Id: 4344578620100608
+    m_Localized: "Gece/g\xFCnd\xFCz d\xF6ng\xFCs\xFC"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

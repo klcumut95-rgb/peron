@@ -299,6 +299,7 @@ namespace Peron.UI
             Bind(Q<Button>("settings-lang-tr"), () => _settings.Language = "tr");
             Bind(Q<Button>("settings-lang-en"), () => _settings.Language = "en");
             Bind(Q<Button>("settings-fullscreen"), () => _settings.Fullscreen = !_settings.Fullscreen);
+            Bind(Q<Button>("settings-daynight"), () => _settings.DayNight = !_settings.DayNight);
             Bind(Q<Button>("settings-back"), () => Back?.Invoke());
             _settings.Changed += Refresh;
             Refresh();
@@ -372,6 +373,10 @@ namespace Peron.UI
             var fs = Q<Button>("settings-fullscreen");
             fs.text = Loc.Get(_settings.Fullscreen ? "settings.on" : "settings.off");
             fs.EnableInClassList("btn--active", _settings.Fullscreen);
+            Q<Label>("settings-daynight-label").text = Loc.Get("settings.daynight");
+            var dn = Q<Button>("settings-daynight");
+            dn.text = Loc.Get(_settings.DayNight ? "settings.on" : "settings.off");
+            dn.EnableInClassList("btn--active", _settings.DayNight);
             int pct = (int)Math.Round(_settings.UiScale * 100);
             _scale.SetValueWithoutNotify(pct);
             Q<Label>("settings-scale-value").text = Loc.Get("settings.percent", pct);

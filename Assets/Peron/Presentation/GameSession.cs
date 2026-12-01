@@ -43,6 +43,7 @@ namespace Peron.Presentation
         public WorldData World { get; private set; }
         public MapCameraRig CameraRig { get; private set; }
         public WorldStyle Style { get; private set; }
+        public DayNight DayNight { get; private set; }
         public HeatmapMode Heatmap { get; private set; }
         public Rect CityBounds { get; private set; }
         /// <summary>Bildirimler: strings.csv anahtarı + argüman; metin gösterimde Loc ile çözülür.</summary>
@@ -182,6 +183,8 @@ namespace Peron.Presentation
             }
             s.Style = WorldStyle.Apply(cam);
             s.Style.transform.SetParent(go.transform, false);
+            s.DayNight = go.AddComponent<DayNight>();
+            s.DayNight.Init(s.Clock, s.Style, Application.isPlaying ? SettingsService.Current : null);
             WorldBuilder.Build(s.World, s._grid, go.transform);
             s.CameraRig = MapCameraRig.Create(cam, s.Style, s.CityBounds);
             s.CameraRig.transform.SetParent(go.transform, false);
