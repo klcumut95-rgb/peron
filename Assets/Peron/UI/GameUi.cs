@@ -30,6 +30,9 @@ namespace Peron.UI
         public PauseMenuView Pause { get; private set; }
         public SettingsView Settings { get; private set; }
         public SaveListView Saves { get; private set; }
+        /// <summary>Kariyerde proje sunum kartı; serbest oyunda null.</summary>
+        public ProjectCardView Project { get; private set; }
+        public ProjectFlow Projects { get; private set; }
         int _listedVersion = -1;
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
@@ -124,13 +127,20 @@ namespace Peron.UI
                     Saves.ShowError(e);
                 });
             };
+            if (_session.Desk != null && catalog.ProjectCard != null)
+            {
+                Project = new ProjectCardView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.ProjectCard));
+                Projects = new ProjectFlow(Project, _session.Desk, _session.Clock, (k, a) => _session.Notify(k, a));
+                Projects.Approved += ShowLine;
+                if (_input != null) _input.ProjectProposed += Projects.Open;
+            }
             Pause.QuitRequested += Application.Quit;
             Settings.Back += () => Settings.Hide();
             UiScale.Bind(SettingsService.Current, UiCatalog.RuntimePanel);
 
-            if (_input != null) _input.Suspended = () => _modal.Blocks(Time.frameCount, Report.IsOpen || Pause.IsOpen);
+            if (_input != null) _input.Suspended = () => _modal.Blocks(Time.frameCount, Report.IsOpen || Pause.IsOpen || ProjectOpen);
             if (_input != null)
-                _input.PointerBlocked = p => Report.IsOpen || Hud.BlocksScreenPoint(p) || Lines.BlocksScreenPoint(p)
+                _input.PointerBlocked = p => Report.IsOpen || ProjectOpen || Hud.BlocksScreenPoint(p) || Lines.BlocksScreenPoint(p)
                                              || Depot.BlocksScreenPoint(p);
             Current = this;
         }
@@ -149,6 +159,8 @@ namespace Peron.UI
             doc.rootVisualElement.pickingMode = PickingMode.Ignore;
             return doc;
         }
+
+        bool ProjectOpen => Projects != null && Projects.IsOpen;
 
         void Update()
         {
@@ -191,6 +203,15 @@ namespace Peron.UI
                 return;
             }
             bool esc = kb != null && kb.escapeKey.wasPressedThisFrame;
+            if (ProjectOpen)
+            {
+                if (esc)
+                {
+                    Projects.Close();   // Düzenle gibi: taslak kalır
+                    _modal.MarkClosed(Time.frameCount);
+                }
+                return;
+            }
             if (Pause.IsOpen)
             {
                 if (esc)

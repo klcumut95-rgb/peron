@@ -686,6 +686,102 @@ MonoBehaviour:
     m_Localized: Autosave failed. Press Main menu again to leave without saving
     m_Metadata:
       m_Items: []
+  - m_Id: 4250025967849472
+    m_Localized: Career
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792512
+    m_Localized: 'Project: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792513
+    m_Localized: "{0} stops \xB7 {1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792514
+    m_Localized: "Cost {0} \xB7 {1} days to build"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792515
+    m_Localized: 'Expected riders: +{0}/day'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792516
+    m_Localized: 'Serves: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792517
+    m_Localized: "Council leaning: {0} \u2013 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792518
+    m_Localized: Submit to council
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792519
+    m_Localized: Edit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792520
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792521
+    m_Localized: Discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792522
+    m_Localized: This project can be resubmitted in {0} days
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792523
+    m_Localized: "Approved \xB7 {0} \u2013 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792524
+    m_Localized: "Rejected \xB7 {0} \u2013 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792525
+    m_Localized: "Council approved: {0} \u2014 construction started"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792526
+    m_Localized: 'Council rejected: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792527
+    m_Localized: "{0}\u2013{1} {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792528
+    m_Localized: '{0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792529
+    m_Localized: '{0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792530
+    m_Localized: Few riders for the investment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792531
+    m_Localized: The city would go into debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792532
+    m_Localized: Public support is low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792533
+    m_Localized: Too many projects under construction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792534
+    m_Localized: Strong support
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -26,6 +26,7 @@ namespace Peron.Game
         readonly LineEditor _editor;
 
         public CityGrid Grid { get; }
+        public LineEditor Editor => _editor;
         public DistrictMap Districts { get; }
 
         public ProjectDesk(SimulationState state, TransitNetwork network, Treasury treasury, LineEditor editor,

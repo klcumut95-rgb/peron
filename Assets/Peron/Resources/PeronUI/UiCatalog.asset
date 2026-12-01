@@ -22,3 +22,4 @@ MonoBehaviour:
   Settings: {fileID: 9197481963319205126, guid: d4446802d1068e348b3bee62277d3154, type: 3}
   Credits: {fileID: 9197481963319205126, guid: bf4ef5d432b56704b9aed5db9c4240dd, type: 3}
   SaveList: {fileID: 9197481963319205126, guid: 205e74e76f4e8b24c91d33c5cea2ec1f, type: 3}
+  ProjectCard: {fileID: 9197481963319205126, guid: 2a25b5e346563c849a691b1f732d7503, type: 3}

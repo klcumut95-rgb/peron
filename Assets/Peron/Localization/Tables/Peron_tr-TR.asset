@@ -686,6 +686,102 @@ MonoBehaviour:
     m_Localized: "Otomatik kay\u0131t yap\u0131lamad\u0131. Kaydetmeden \xE7\u0131kmak i\xE7in Ana men\xFC'ye yeniden bas"
     m_Metadata:
       m_Items: []
+  - m_Id: 4250025967849472
+    m_Localized: Kariyer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792512
+    m_Localized: 'Proje: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792513
+    m_Localized: "{0} durak \xB7 {1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792514
+    m_Localized: "Maliyet {0} \xB7 in\u015Faat {1} g\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792515
+    m_Localized: "Beklenen yolcu: +{0}/g\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792516
+    m_Localized: 'Hizmet: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792517
+    m_Localized: "Meclis e\u011Filimi: {0} \u2013 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792518
+    m_Localized: Meclise sun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792519
+    m_Localized: "D\xFCzenle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792520
+    m_Localized: Kapat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792521
+    m_Localized: "Vazge\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792522
+    m_Localized: "Bu proje {0} g\xFCn sonra yeniden sunulabilir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792523
+    m_Localized: "Kabul edildi \xB7 {0} \u2013 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792524
+    m_Localized: "Reddedildi \xB7 {0} \u2013 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792525
+    m_Localized: "Meclis onaylad\u0131: {0} \u2014 in\u015Faat ba\u015Flad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792526
+    m_Localized: 'Meclis reddetti: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792527
+    m_Localized: "{0}\u2013{1} {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792528
+    m_Localized: '{0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792529
+    m_Localized: '{0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792530
+    m_Localized: "Yat\u0131r\u0131ma g\xF6re az yolcu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792531
+    m_Localized: Belediye borca giriyor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792532
+    m_Localized: "Halk deste\u011Fi d\xFC\u015F\xFCk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792533
+    m_Localized: "\xC7ok fazla s\xFCren in\u015Faat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792534
+    m_Localized: "G\xFC\xE7l\xFC destek"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

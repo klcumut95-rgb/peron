@@ -683,6 +683,102 @@ MonoBehaviour:
     m_Key: save.failed_leave
     m_Metadata:
       m_Items: []
+  - m_Id: 4250025967849472
+    m_Key: menu.mode_career
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792512
+    m_Key: project.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792513
+    m_Key: project.stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792514
+    m_Key: project.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792515
+    m_Key: project.riders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792516
+    m_Key: project.districts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792517
+    m_Key: project.trend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792518
+    m_Key: project.submit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792519
+    m_Key: project.edit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792520
+    m_Key: project.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792521
+    m_Key: project.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792522
+    m_Key: project.cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792523
+    m_Key: project.approved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792524
+    m_Key: project.rejected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792525
+    m_Key: project.approved_toast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792526
+    m_Key: project.rejected_toast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792527
+    m_Key: project.name_two
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792528
+    m_Key: project.name_one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792529
+    m_Key: project.name_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792530
+    m_Key: council.objection.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792531
+    m_Key: council.objection.debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792532
+    m_Key: council.objection.support
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792533
+    m_Key: council.objection.load
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4250026009792534
+    m_Key: council.strong
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
