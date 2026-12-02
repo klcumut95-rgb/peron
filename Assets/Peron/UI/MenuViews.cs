@@ -184,6 +184,8 @@ namespace Peron.UI
             Q<Label>("menu-tagline").text = Loc.Get("menu.tagline");
             Q<Label>("menu-choose-city").text = Loc.Get("menu.choose_city");
             Q<Label>("attribution").text = Loc.Get("attrib.osm");
+            var version = Q<Label>("menu-version");
+            version.text = Loc.Get("menu.version", UnityEngine.Application.version);
             Q<Button>("menu-play").text = Loc.Get("menu.play");
             Q<Button>("menu-continue").text = Loc.Get("menu.continue");
             Q<Button>("menu-load").text = Loc.Get("menu.load");

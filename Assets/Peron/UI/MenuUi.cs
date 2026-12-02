@@ -49,6 +49,7 @@ namespace Peron.UI
             Settings = new SettingsView(AddScreen(root, catalog.Settings), settings, SettingsService.Volume);
             Credits = new CreditsView(AddScreen(root, catalog.Credits), cities);
 
+            SteamService.Ensure();   // Steam (varsa) menüden itibaren bağlı: overlay ve başarımlar
             var audio = AudioDirector.Ensure();
             audio.SetMusicContext(0, false, false);   // menüde yalnız pad
             audio.SetAmbient(0.35f, 0.25f);

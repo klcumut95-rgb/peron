@@ -1,0 +1,13 @@
+"AppBuild"
+{
+	"AppID" "{{APP_ID}}"
+	"Desc" "Peron {{VERSION}}"
+	"Preview" "{{PREVIEW}}"
+	"SetLive" ""
+	"ContentRoot" "{{CONTENT_ROOT}}"
+	"BuildOutput" "{{BUILD_OUTPUT}}"
+	"Depots"
+	{
+		"{{DEPOT_ID}}" "depot_build_{{DEPOT_ID}}.vdf"
+	}
+}

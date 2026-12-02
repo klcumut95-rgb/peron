@@ -1194,6 +1194,10 @@ MonoBehaviour:
     m_Localized: Day/night cycle
     m_Metadata:
       m_Items: []
+  - m_Id: 4349865657733120
+    m_Localized: Early Access {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

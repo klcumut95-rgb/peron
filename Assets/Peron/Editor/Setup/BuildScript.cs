@@ -31,6 +31,7 @@ namespace Peron.EditorTools
                 EditorUtility.SetDirty(aa);
                 AssetDatabase.SaveAssets();
                 ConfigureScriptingBackend();
+                ApplyVersionArg();
 
                 var options = new BuildPlayerOptions
                 {
@@ -50,6 +51,18 @@ namespace Peron.EditorTools
                 Debug.LogError("PERON_BUILD_FAIL " + e);
                 EditorApplication.Exit(1);
             }
+        }
+
+        /// <summary>"-peronVersion 0.2.0" verilirse sürümü ayarlar (menüde ve kayıtlarda görünür); yoksa var olanı korur.</summary>
+        static void ApplyVersionArg()
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-peronVersion");
+            if (i < 0 || i + 1 >= args.Length) return;
+            if (!System.Text.RegularExpressions.Regex.IsMatch(args[i + 1], @"^\d+\.\d+\.\d+$"))
+                throw new ArgumentException("-peronVersion a.b.c biçiminde olmalı: " + args[i + 1]);
+            PlayerSettings.bundleVersion = args[i + 1];
+            AssetDatabase.SaveAssets();
         }
 
         static void EnsureBootScene()

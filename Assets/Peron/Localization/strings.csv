@@ -80,6 +80,7 @@ settings.lang.en,English,English,dil adı her dilde kendi dilinde
 settings.ui_scale,Arayüz ölçeği,Interface scale,
 settings.percent,%{0},{0}%,0=yüzde
 settings.fullscreen,Tam ekran,Fullscreen,
+menu.version,Erken Erişim {0},Early Access {0},0=sürüm (0.1.0)
 settings.daynight,Gece/gündüz döngüsü,Day/night cycle,
 settings.on,Açık,On,
 settings.off,Kapalı,Off,

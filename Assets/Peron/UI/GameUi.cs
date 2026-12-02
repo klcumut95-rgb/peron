@@ -39,6 +39,11 @@ namespace Peron.UI
         /// <summary>Eğitim modunda yeni oturumun paneli; aksi halde null.</summary>
         public TutorialView Tutorial { get; private set; }
         readonly AudioCueTracker _cues = new AudioCueTracker();
+        AchievementTracker _achievements;
+        OverlayPause _overlayPause;
+
+        /// <summary>Bu oturumun başarım takipçisi (testler ve duman okur).</summary>
+        public AchievementTracker Achievements => _achievements;
         int _listedVersion = -1, _listedDay = -1;
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
@@ -177,6 +182,7 @@ namespace Peron.UI
             if (_input != null) _input.LineBuilt += _ => AudioDirector.Current?.Play(Sfx.Reward);
             state.LineOpened += _ => AudioDirector.Current?.Play(Sfx.Reward);
             state.StoryChanged += e => AudioDirector.Current?.Play(AudioCues.ForStory(e.Kind));
+            WireSteam(state);
             Pause.QuitRequested += Application.Quit;
             Settings.Back += () => Settings.Hide();
             UiScale.Bind(SettingsService.Current, UiCatalog.RuntimePanel);
@@ -236,6 +242,12 @@ namespace Peron.UI
             Promises?.Render(st.Story, st, CareerState.AbsoluteDay(st.Year, st.Day));
             Story?.Pump();
             UpdateAudio();
+            if (_achievements != null && _achievements.WantsNetwork)
+            {
+                int open = 0;
+                foreach (var l in _session.Network.Lines) if (l.Status == LineStatus.Open) open++;
+                _achievements.OnNetwork(open, st.LastRiders.TotalDailyRiders);
+            }
             if (Tutorial != null && !Tutorial.State.Finished)
             {
                 Tutorial.State.Update(TutorialView.FactsOf(_session));
@@ -395,8 +407,30 @@ namespace Peron.UI
             if (refund.HasValue) _session.Notify(TextKeys.LineRemoved, Fmt.Count(refund.Value, Loc.Language));
         }
 
+        /// <summary>Başarımlar (oyun olaylarından; Steam'de açık olanlar yeniden bildirilmez) ve overlay duraklatması.</summary>
+        void WireSteam(SimulationState state)
+        {
+            var steam = SteamService.Ensure();
+            bool scratch = _session.Mode == StartMode.Empty || _session.Mode == StartMode.Tutorial;
+            _achievements = new AchievementTracker(scratch, steam.UnlockedAchievements());
+            _achievements.Unlocked += id => SteamService.Current?.Unlock(id);
+            state.LineOpened += _ => _achievements.OnLineOpenedByPlayer();
+            state.StoryChanged += e => _achievements.OnStory(e, _session.CityId);
+            state.YearEnded += _ => _achievements.OnYearEnded();
+            if (Tutorial != null)
+                Tutorial.State.Changed += () =>
+                {
+                    if (Tutorial.State.Finished) _achievements.OnTutorialFinished(Tutorial.State.Skipped);
+                };
+            _overlayPause = new OverlayPause(_session.Clock);
+            steam.OverlayChanged += OnOverlay;
+        }
+
+        void OnOverlay(bool active) => _overlayPause?.OnOverlay(active);
+
         void OnDestroy()
         {
+            if (SteamService.Current != null) SteamService.Current.OverlayChanged -= OnOverlay;
             Hud?.Dispose();
             Lines?.Dispose();
             Depot?.Dispose();

@@ -84,6 +84,14 @@ namespace Peron.Presentation.Tests
         }
 
         [Test]
+        public void Menu_ShowsVersion()
+        {
+            var (_, r) = Menu();
+            StringAssert.Contains(UnityEngine.Application.version, r.Q<Label>("menu-version").text);
+            StringAssert.IsMatch(@"^\d+\.\d+\.\d+$", UnityEngine.Application.version, "sürüm a.b.c");
+        }
+
+        [Test]
         public void Menu_Free_AllCitiesAndBothModes()
         {
             var (m, r) = Menu();
