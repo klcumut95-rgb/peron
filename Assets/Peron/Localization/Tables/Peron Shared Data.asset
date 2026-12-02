@@ -1195,6 +1195,10 @@ MonoBehaviour:
     m_Key: menu.version
     m_Metadata:
       m_Items: []
+  - m_Id: 4357806804799488
+    m_Key: project.opened_needs_vehicles
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

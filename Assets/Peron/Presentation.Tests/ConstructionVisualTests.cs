@@ -86,14 +86,17 @@ namespace Peron.Presentation.Tests
             s.SyncVisuals();
             Assert.IsTrue(s.VisualOf(id).UnderConstruction);
             var line = s.Network.GetLine(id);
+            LineId? needs = null;
+            s.LineNeedsVehicles += x => needs = x;
             line.BuildDaysDone = line.BuildDaysTotal - 1;
             s.State.AdvanceDay();
             s.SyncVisuals();
             Assert.AreEqual(LineStatus.Open, line.Status);
             Assert.IsFalse(s.VisualOf(id).UnderConstruction);
-            var t = s.Toasts.Visible(Time.unscaledTimeAsDouble).LastOrDefault(x => x.Key == "project.opened");
-            Assert.IsNotNull(t, "açılış bildirimi yok");
+            var t = s.Toasts.Visible(Time.unscaledTimeAsDouble).LastOrDefault(x => x.Key == GameSession.OpenedNeedsVehiclesKey);
+            Assert.IsNotNull(t, "araçsız açılış bildirimi yok");
             Assert.AreEqual("Deneme Hattı", t.Args[0]);
+            Assert.AreEqual(id, needs, "arayüz hat panelini açabilsin");
         }
     }
 }

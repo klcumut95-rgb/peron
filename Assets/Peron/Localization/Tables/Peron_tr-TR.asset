@@ -1198,6 +1198,10 @@ MonoBehaviour:
     m_Localized: "Erken Eri\u015Fim {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 4357806804799488
+    m_Localized: "{0} a\xE7\u0131ld\u0131 \u2014 ara\xE7 ata"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

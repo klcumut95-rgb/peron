@@ -112,6 +112,11 @@ namespace Peron.UI
                 _input.DepotClicked += ShowDepot;
                 _input.LineBuilt += ShowLine;
             }
+            // Proje hattı araçsız açılınca (başka hat paneli açık değilse) paneli aç: "Araç yok" + depo yolu görünür.
+            _session.LineNeedsVehicles += id =>
+            {
+                if (Lines.Shown == null) ShowLine(id);
+            };
 
             var report = catalog.YearReport.Instantiate();
             report.pickingMode = PickingMode.Ignore;
@@ -157,6 +162,8 @@ namespace Peron.UI
             }
             Promises = new PromiseListView(Hud.Root);
             var state = _session.State;
+            // Kariyerde vaat paneli solda: hat listesi onun sağına geçer (üst üste binmesin).
+            if (state.Story != null) _doc.rootVisualElement.Q("line-list")?.AddToClassList("line-list--beside-promises");
             if (state.Story != null && catalog.ChapterCard != null)
             {
                 Chapter = new ChapterCardView(MenuUi.AddScreen(_doc.rootVisualElement, catalog.ChapterCard));

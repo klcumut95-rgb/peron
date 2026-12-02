@@ -1198,6 +1198,10 @@ MonoBehaviour:
     m_Localized: Early Access {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 4357806804799488
+    m_Localized: "{0} is open \u2014 assign vehicles"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
