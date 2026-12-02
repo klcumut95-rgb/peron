@@ -197,6 +197,7 @@ line.construction,İnşaat %{0} · {1} gün kaldı · kalan {2},Construction {0}
 line.cancel_project,Projeyi iptal et (iade {0}),Cancel project (refund {0}),0=para
 line.list_construction,İnşaatta %{0},Building {0}%,Hat listesi rozeti
 project.opened,{0} hizmete açıldı,{0} is now open,0=proje adı
+project.opened_needs_vehicles,{0} açıldı — araç ata,{0} is open — assign vehicles,0=proje adı
 hud.support,Halk desteği %{0},Public support {0}%,Yalnız kariyer
 hud.support_up,▲,▲,30 günde destek arttı
 hud.support_down,▼,▼,30 günde destek azaldı

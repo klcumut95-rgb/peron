@@ -10,13 +10,18 @@
     max-height: 60%;
     flex-wrap: wrap;
 }
+.line-list--beside-promises { left: 372px; }
 .line-chip {
     flex-direction: row;
     align-items: center;
     min-width: 150px;
+    max-width: 260px;
     justify-content: flex-start;
+    overflow: hidden;
     background-color: var(--c-panel);
 }
+/* Uzun proje adı listede tek satırda "…" ile kısalır (tam adı panel başlığında). */
+.line-chip #chip-label { flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .line-chip-dot {
     width: 14px; height: 14px;
     border-top-left-radius: 7px; border-top-right-radius: 7px;
@@ -35,14 +40,15 @@
     transition-timing-function: ease-out-cubic;
 }
 .line-panel--hidden { opacity: 0; translate: 420px 0; }
-.line-head { justify-content: space-between; }
+.line-head { justify-content: space-between; align-items: flex-start; }
 .line-color {
     width: 18px; height: 18px;
     border-top-left-radius: 9px; border-top-right-radius: 9px;
     border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;
     margin-right: 10px;
 }
-#line-title { flex-grow: 1; }
+/* Uzun proje adları (ör. "Kadıköy–Sabiha Gökçen Havalimanı Metrosu") iki satıra sarar, kapat düğmesini itmez. */
+#line-title { flex-grow: 1; flex-shrink: 1; min-width: 0; white-space: normal; margin-right: 8px; }
 .line-close { min-width: 36px; }
 .line-grid { flex-direction: row; justify-content: space-between; margin: 12px 0; }
 .line-cell { min-width: 70px; }

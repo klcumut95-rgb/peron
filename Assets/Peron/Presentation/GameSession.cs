@@ -245,9 +245,17 @@ namespace Peron.Presentation
             profile.Save();
         }
 
+        public const string OpenedKey = "project.opened", OpenedNeedsVehiclesKey = "project.opened_needs_vehicles";
+
+        /// <summary>İnşaatı biten hat araçsız açıldı (araçsız hat yolcu taşımaz): arayüz hat panelini açar.</summary>
+        public event System.Action<LineId> LineNeedsVehicles;
+
         void OnLineOpened(LineId id)
         {
-            if (Network.HasLine(id)) Notify("project.opened", LineLabel.For(Network.GetLine(id), Network));
+            if (!Network.HasLine(id)) return;
+            bool empty = Network.Fleet.Service(id).Vehicles == 0;
+            Notify(empty ? OpenedNeedsVehiclesKey : OpenedKey, LineLabel.For(Network.GetLine(id), Network));
+            if (empty) LineNeedsVehicles?.Invoke(id);
         }
 
         /// <summary>Hattın sahnedeki tüpü; henüz senkronlanmadıysa null.</summary>
