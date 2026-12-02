@@ -54,3 +54,6 @@ __pycache__/
 # Addressables build sırasında üretip siler (BuildWithPlayer)
 /Assets/AddressableAssetsData/link.xml
 /Assets/AddressableAssetsData/link.xml.meta
+
+# Steam: yalnız geliştirmede (oyun klasörüne elle konur, build ile gitmez)
+steam_appid.txt

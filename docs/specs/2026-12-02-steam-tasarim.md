@@ -14,16 +14,17 @@ Partner hesabı, App ID, mağaza sayfası ve yükleme kullanıcının; burada ya
 - **Başarımlar** (saf kurallar `Game/Achievements.cs`, Steam'e `IAchievementSink` ile; Steam yoksa yerel no-op):
   | Kimlik | Koşul |
   |---|---|
-  | `FIRST_LINE` | ilk hat hizmete açıldı |
-  | `TEN_LINES` | aynı anda 10 açık hat |
-  | `RIDERS_100K` / `RIDERS_1M` | günlük yolcu 100 bin / 1 milyon |
-  | `TUTORIAL_DONE` | eğitim tamamlandı |
+  | `FIRST_LINE` | oyuncunun kurduğu bir hat hizmete açıldı |
+  | `TEN_LINES` | boş şehirde aynı anda 10 açık hat |
+  | `RIDERS_100K` / `RIDERS_1M` | boş şehirde günlük yolcu 100 bin / 1 milyon |
+  | `TUTORIAL_DONE` | eğitim atlanmadan bitti |
+  | `FIRST_YEAR` | bir yıl tamamlandı |
   | `FIRST_PROMISE` | ilk vaat tutuldu (kariyer) |
-  | `TERM_DONE` | bir şehirde 4. bölüm kapandı (şehir tamamlandı) |
   | `ALL_PROMISES_CHAPTER` | bir bölümü 3/3 vaatle kapat |
+  | `TERM_DONE` | bir şehirde 4. bölüm kapandı (şehir tamamlandı) |
   | `ISTANBUL_DONE` / `ANKARA_DONE` / `IZMIR_DONE` | kariyer şehri tamamlandı |
-  | `NIGHT_OWL` | gece/gündüz açıkken 100 oyun günü oyna (oturumlar arası, Steam istatistiği `days_played`) |
-  Adlar ve açıklamalar (tr+en) `docs/steam/achievements.md`'de; Steamworks panosuna kullanıcı girer.
+  Eşik başarımları yalnız boş şehirde (bugünkü ağ 30+ hat ve yüz binlerce yolcuyla hazır gelir).
+  Adlar ve açıklamalar (tr+en) `docs/steam/basarimlar.md`'de; Steamworks panosuna kullanıcı girer.
 - **Steam Cloud:** Auto-Cloud; kök `WinAppDataLocalLow`, alt yol `<şirket>/Peron/saves`, desen `*.json`.
   Ayar panoda yapılır (belgede adım adım). Kod tarafında değişiklik yok (kayıtlar zaten atomik yazılıyor).
 - **Overlay:** Steam açıkken overlay açılınca oyun duraklar (`GameOverlayActivated_t`), kapanınca eski hıza döner.

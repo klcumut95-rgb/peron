@@ -1,9 +1,13 @@
 ﻿# Windows build + smoke test. Exit 0 = build succeeded and the player printed PERON_SMOKE_OK.
+# -Version 0.2.0 verilirse sürüm ayarlanır (menüde ve kayıtlarda görünür).
+param([string]$Version)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'unity.ps1')
 $root = Split-Path -Parent $PSScriptRoot
 
-$code = Invoke-Unity -UnityArgs @('-quit', '-executeMethod', 'Peron.EditorTools.BuildScript.BuildWindows') -LogFile 'Logs/build.log' 6>$null
+$unityArgs = @('-quit', '-executeMethod', 'Peron.EditorTools.BuildScript.BuildWindows')
+if ($Version) { $unityArgs += @('-version', $Version) }
+$code = Invoke-Unity -UnityArgs $unityArgs -LogFile 'Logs/build.log' 6>$null
 Select-String -Path (Join-Path $root 'Logs/build.log') -Pattern 'PERON_BUILD' | ForEach-Object { Write-Output $_.Line }
 if ($code -ne 0) { Write-Output "BUILD FAILED (exit $code)"; exit 1 }
 

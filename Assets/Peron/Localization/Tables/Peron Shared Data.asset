@@ -1191,6 +1191,10 @@ MonoBehaviour:
     m_Key: settings.daynight
     m_Metadata:
       m_Items: []
+  - m_Id: 4349865657733120
+    m_Key: menu.version
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
