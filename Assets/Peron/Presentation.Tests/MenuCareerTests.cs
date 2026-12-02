@@ -88,7 +88,7 @@ namespace Peron.Presentation.Tests
         {
             var (_, r) = Menu();
             StringAssert.Contains(UnityEngine.Application.version, r.Q<Label>("menu-version").text);
-            Assert.AreEqual("0.1.0", UnityEngine.Application.version, "Erken Erişim sürümü");
+            StringAssert.IsMatch(@"^\d+\.\d+\.\d+$", UnityEngine.Application.version, "sürüm a.b.c");
         }
 
         [Test]

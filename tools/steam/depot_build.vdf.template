@@ -10,6 +10,6 @@
 	// Geliştirme dosyaları ve Unity'nin hata ayıklama klasörleri yüklenmez.
 	"FileExclusion" "steam_appid.txt"
 	"FileExclusion" "*.pdb"
-	"FileExclusion" "Peron_BurstDebugInformation_DoNotShip"
-	"FileExclusion" "Peron_BackUpThisFolder_ButDontShipItWithYourGame"
+	"FileExclusion" "*_DoNotShip*"
+	"FileExclusion" "*_ButDontShipItWithYourGame*"
 }

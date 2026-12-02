@@ -55,6 +55,10 @@ namespace Peron.Game
 
         public bool IsUnlocked(string id) => _unlocked.Contains(id);
 
+        /// <summary>OnNetwork'ün hâlâ açabileceği başarım var mı (yoksa çağıran hat saymaz).</summary>
+        public bool WantsNetwork => _fromScratch && !(IsUnlocked(AchievementIds.TenLines)
+            && IsUnlocked(AchievementIds.Riders100K) && IsUnlocked(AchievementIds.Riders1M));
+
         /// <summary>Açık hat sayısı ve günlük yolcu (her karede çağrılabilir; ayırma yapmaz). Yalnız boş şehirde.</summary>
         public void OnNetwork(int openLines, long dailyRiders)
         {

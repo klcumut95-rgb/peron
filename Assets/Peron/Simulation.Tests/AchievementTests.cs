@@ -37,6 +37,8 @@ namespace Peron.Simulation.Tests
             t.OnNetwork(12, 1_000_000);
             Assert.AreEqual(AchievementIds.Riders1M, got.Last());
             Assert.AreEqual(3, got.Count, "her biri bir kez");
+            Assert.IsFalse(t.WantsNetwork, "hepsi açıldı: her karede hat sayılmaz");
+            Assert.IsFalse(new AchievementTracker(false).WantsNetwork);
 
             var (today, got2) = Make(false);
             today.OnNetwork(32, 950_000);

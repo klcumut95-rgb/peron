@@ -25,11 +25,12 @@ Partner hesabı, App ID, mağaza sayfası ve yükleme kullanıcının; burada ya
   | `ISTANBUL_DONE` / `ANKARA_DONE` / `IZMIR_DONE` | kariyer şehri tamamlandı |
   Eşik başarımları yalnız boş şehirde (bugünkü ağ 30+ hat ve yüz binlerce yolcuyla hazır gelir).
   Adlar ve açıklamalar (tr+en) `docs/steam/basarimlar.md`'de; Steamworks panosuna kullanıcı girer.
-- **Steam Cloud:** Auto-Cloud; kök `WinAppDataLocalLow`, alt yol `<şirket>/Peron/saves`, desen `*.json`.
+- **Steam Cloud:** Auto-Cloud; kök `WinAppDataLocalLow`, alt yol `Peron Studio/Peron/saves` (`*.json`) ve
+  `Peron Studio/Peron` (`career-profile.json`).
   Ayar panoda yapılır (belgede adım adım). Kod tarafında değişiklik yok (kayıtlar zaten atomik yazılıyor).
 - **Overlay:** Steam açıkken overlay açılınca oyun duraklar (`GameOverlayActivated_t`), kapanınca eski hıza döner.
 - **Sürüm:** `PlayerSettings.bundleVersion` = `0.1.0` (Erken Erişim). Ana menünün köşesinde küçük sürüm etiketi.
-  Build betiği `-version` parametresi alır; yoksa var olanı korur.
+  `build-windows.ps1 -Version a.b.c` (Unity'ye `-peronVersion` olarak geçer); verilmezse var olanı korur.
 - **SteamPipe:** `tools/steam/app_build.vdf.template`, `depot_build.vdf.template`, `tools/steam-upload.ps1
   -AppId -DepotId -User [-Preview]` (şablonları doldurur, `steamcmd +run_app_build` çağırır; steamcmd yolu parametre).
   Betik yükleme yapmaz, yalnız kullanıcı çalıştırınca yapar.

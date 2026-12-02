@@ -242,7 +242,7 @@ namespace Peron.UI
             Promises?.Render(st.Story, st, CareerState.AbsoluteDay(st.Year, st.Day));
             Story?.Pump();
             UpdateAudio();
-            if (_achievements != null)
+            if (_achievements != null && _achievements.WantsNetwork)
             {
                 int open = 0;
                 foreach (var l in _session.Network.Lines) if (l.Status == LineStatus.Open) open++;

@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
 $unityArgs = @('-quit', '-executeMethod', 'Peron.EditorTools.BuildScript.BuildWindows')
-if ($Version) { $unityArgs += @('-version', $Version) }
+if ($Version) { $unityArgs += @('-peronVersion', $Version) }
 $code = Invoke-Unity -UnityArgs $unityArgs -LogFile 'Logs/build.log' 6>$null
 Select-String -Path (Join-Path $root 'Logs/build.log') -Pattern 'PERON_BUILD' | ForEach-Object { Write-Output $_.Line }
 if ($code -ne 0) { Write-Output "BUILD FAILED (exit $code)"; exit 1 }

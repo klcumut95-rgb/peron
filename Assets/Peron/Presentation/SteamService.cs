@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Peron.Game;
 using UnityEngine;
-#if !DISABLESTEAMWORKS
+#if STEAMWORKS_NET
 using Steamworks;
 #endif
 
@@ -26,7 +26,7 @@ namespace Peron.Presentation
         /// <summary>Overlay açıldı (true) / kapandı (false).</summary>
         public event Action<bool> OverlayChanged;
 
-#if !DISABLESTEAMWORKS
+#if STEAMWORKS_NET
         Callback<GameOverlayActivated_t> _overlay;
 #endif
 
@@ -50,7 +50,7 @@ namespace Peron.Presentation
         {
             Config = LoadConfig();
             if (!Application.isPlaying || Application.isBatchMode) return;   // testler ve duman testleri Steam'siz
-#if !DISABLESTEAMWORKS
+#if STEAMWORKS_NET
             try
             {
                 if (!Packsize.Test() || !DllCheck.Test())
@@ -59,7 +59,7 @@ namespace Peron.Presentation
                     return;
                 }
                 // Gerçek App ID ile Steam dışından açılırsa Steam üzerinden yeniden başlat (test uygulamasında yapılmaz).
-                if (!Config.IsTestApp && SteamAPI.RestartAppIfNecessary(new AppId_t(Config.appId)))
+                if (!Config.IsTestApp && !Application.isEditor && SteamAPI.RestartAppIfNecessary(new AppId_t(Config.appId)))
                 {
                     Application.Quit();
                     return;
@@ -72,21 +72,21 @@ namespace Peron.Presentation
                 }
                 _overlay = Callback<GameOverlayActivated_t>.Create(OnOverlay);
             }
-            catch (DllNotFoundException e)
+            catch (Exception e)   // DLL yok/uyumsuz (DllNotFound, EntryPointNotFound, BadImageFormat): Steam'siz devam
             {
-                Debug.LogWarning("Steam: " + e.Message);
+                Debug.LogWarning("Steam: " + e.GetType().Name + ": " + e.Message);
                 Ready = false;
             }
 #endif
         }
 
-#if !DISABLESTEAMWORKS
+#if STEAMWORKS_NET
         void OnOverlay(GameOverlayActivated_t e) => OverlayChanged?.Invoke(e.m_bActive != 0);
 #endif
 
         void Update()
         {
-#if !DISABLESTEAMWORKS
+#if STEAMWORKS_NET
             if (Ready) SteamAPI.RunCallbacks();
 #endif
         }
@@ -95,7 +95,7 @@ namespace Peron.Presentation
         public IEnumerable<string> UnlockedAchievements()
         {
             var list = new List<string>();
-#if !DISABLESTEAMWORKS
+#if STEAMWORKS_NET
             if (!Ready) return list;
             foreach (var id in AchievementIds.All)
                 if (SteamUserStats.GetAchievement(id, out bool done) && done) list.Add(id);
@@ -107,7 +107,7 @@ namespace Peron.Presentation
         {
             if (string.IsNullOrEmpty(id)) return;
             Debug.Log("Achievement: " + id);
-#if !DISABLESTEAMWORKS
+#if STEAMWORKS_NET
             if (!Ready) return;
             SteamUserStats.SetAchievement(id);
             SteamUserStats.StoreStats();
@@ -117,7 +117,7 @@ namespace Peron.Presentation
         void OnDestroy()
         {
             if (_current == this) _current = null;
-#if !DISABLESTEAMWORKS
+#if STEAMWORKS_NET
             if (Ready)
             {
                 _overlay?.Dispose();

@@ -1,4 +1,4 @@
-# SteamPipe yüklemesi: Builds/Windows içeriğini verilen App/Depot'a yükler. Yalnız kullanıcı çalıştırır.
+﻿# SteamPipe yüklemesi: Builds/Windows içeriğini verilen App/Depot'a yükler. Yalnız kullanıcı çalıştırır.
 # Örnek: tools\steam-upload.ps1 -AppId 1234560 -DepotId 1234561 -User hesabim -SteamCmd C:\steamcmd\steamcmd.exe -Preview
 param(
     [Parameter(Mandatory = $true)][uint32]$AppId,
@@ -24,11 +24,14 @@ $vals = @{
 function Expand-Template($name, $dest) {
     $t = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot "steam/$name")
     foreach ($k in $vals.Keys) { $t = $t.Replace($k, $vals[$k]) }
-    Set-Content -Path $dest -Value $t -Encoding UTF8
+    [IO.File]::WriteAllText($dest, $t, (New-Object Text.UTF8Encoding($false)))   # VDF: BOM'suz
 }
 $app = Join-Path $out "app_build_$AppId.vdf"
 Expand-Template 'app_build.vdf.template' $app
 Expand-Template 'depot_build.vdf.template' (Join-Path $out "depot_build_$DepotId.vdf")
 Write-Output "Peron $version → App $AppId / Depot $DepotId (preview=$($vals['{{PREVIEW}}']))"
-& $SteamCmd +login $User +run_app_build $app +quit
-exit $LASTEXITCODE
+# steamcmd'nin çıkış kodu güvenilmez (kendini güncelleyince sıfır dışı, bazen hatada 0): çıktıdaki başarı satırına bakılır.
+$log = & $SteamCmd +login $User +run_app_build $app +quit 2>&1 | Tee-Object -Variable lines
+if ($lines -match 'Successfully finished AppID') { Write-Output 'YÜKLEME OK'; exit 0 }
+Write-Output "YÜKLEME BAŞARISIZ (steamcmd çıkış kodu $LASTEXITCODE); ayrıntı: $(Join-Path $out 'output')"
+exit 1
