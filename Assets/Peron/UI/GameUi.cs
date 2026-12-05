@@ -45,6 +45,9 @@ namespace Peron.UI
         /// <summary>Bu oturumun başarım takipçisi (testler ve duman okur).</summary>
         public AchievementTracker Achievements => _achievements;
         int _listedVersion = -1, _listedDay = -1;
+        RiderReport _listedRiders;
+        const int MaxCrowdedToasts = 3;
+        readonly HashSet<int> _crowdedWarned = new HashSet<int>();
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
 
@@ -268,13 +271,17 @@ namespace Peron.UI
             // İnşaat yüzdesi her gün değişir: inşaattaki hat varken liste ve panel gün başına da yenilenir.
             int day = CareerState.AbsoluteDay(_session.State.Year, _session.State.Day);
             bool building = _listedDay != day && net.Lines.Any(l => l.Status == LineStatus.Construction);
-            if (_listedVersion != net.Version || building)
+            // Yolcu raporu günde bir yenilenir: kalabalık işaretleri ve paneldeki yolcu sayısı onunla güncellenir.
+            var riders = _session.State.LastRiders;
+            if (_listedVersion != net.Version || building || !ReferenceEquals(_listedRiders, riders))
             {
                 _listedVersion = net.Version;
                 _listedDay = day;
+                _listedRiders = riders;
                 Lines.RenderList(net.Lines.OrderBy(l => l.Id.Value)
                     .Select(l => new LineChip(l.Id, l.Mode, Palette.ColorOf(l), LineLabel.For(l, _session.Network),
-                        l.Status == LineStatus.Construction ? LineLabel.BuildPercent(l) : (int?)null)).ToList());
+                        l.Status == LineStatus.Construction ? LineLabel.BuildPercent(l) : (int?)null,
+                        riders.OvercrowdedLines.Contains(l.Id))).ToList());
                 if (Lines.Shown is LineId shown)
                 {
                     if (net.Lines.Any(l => l.Id == shown)) ShowLine(shown);
@@ -286,6 +293,7 @@ namespace Peron.UI
                     else Depot.Hide();
                 }
                 WarnFleetLimited();
+                WarnCrowded(riders);
             }
             if (Lines.IsOpen && _session.Editor.IsDrawing) Lines.Hide();
             if (Depot.IsOpen && _session.Editor.IsDrawing) Depot.Hide();
@@ -390,10 +398,30 @@ namespace Peron.UI
             _limitedWarned.RemoveWhere(id => !live.Contains(id));
         }
 
+        /// <summary>Talebi kapasitesini aşan hat için bir kez bildirim; kalabalık geçince yeniden kurulur.</summary>
+        void WarnCrowded(RiderReport riders)
+        {
+            var net = _session.Network;
+            var crowded = new HashSet<int>();
+            var fresh = new List<LineId>();
+            foreach (var id in riders.OvercrowdedLines)
+            {
+                if (!net.Lines.Any(l => l.Id == id)) continue;
+                crowded.Add(id.Value);
+                if (_crowdedWarned.Add(id.Value)) fresh.Add(id);
+            }
+            _crowdedWarned.RemoveWhere(v => !crowded.Contains(v));
+            // Bugünkü ağda ilk gün onlarca hat birden kalabalık olabilir: bildirim yağmuru yerine tek özet.
+            if (fresh.Count > MaxCrowdedToasts)
+                _session.Notify("line.crowded_many", Fmt.Count(fresh.Count, Loc.Language));
+            else
+                foreach (var id in fresh) _session.Notify("line.crowded_toast", LineLabel.For(net.GetLine(id), net));
+        }
+
         public void ShowLine(LineId id)
         {
             var line = _session.Network.GetLine(id);
-            Lines.Show(LinePanelModel.From(line, _session.Network), Palette.ColorOf(line));
+            Lines.Show(LinePanelModel.From(line, _session.Network, _session.State.LastRiders), Palette.ColorOf(line));
         }
 
         void StepHeadway(int direction)

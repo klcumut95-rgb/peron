@@ -48,9 +48,16 @@ namespace Peron.Game
         /// <summary>Ödenecek kalan taksit toplamı; açık hatta 0.</summary>
         public long RemainingCost { get; }
         public bool HeadwayLimitedByFleet => Running && EffectiveHeadway > TargetHeadway + Eps;
+        /// <summary>Son günün yolcusu (DemandModel); rapor yoksa 0.</summary>
+        public long DailyRiders { get; }
+        /// <summary>Talep kapasiteyi aştı: halk desteğini düşürür (CareerState), oyuncuya panelde gösterilir.</summary>
+        public bool Overcrowded { get; }
 
-        LinePanelModel(Line line, bool loop, LineService service, IReadOnlyList<(string, int)> models, IReadOnlyList<DepotId> depots)
+        LinePanelModel(Line line, bool loop, LineService service, IReadOnlyList<(string, int)> models, IReadOnlyList<DepotId> depots,
+            RiderReport riders)
         {
+            DailyRiders = riders != null && riders.RidersPerLine.TryGetValue(line.Id, out var r) ? r : 0;
+            Overcrowded = riders != null && riders.OvercrowdedLines.Contains(line.Id);
             Id = line.Id; Name = !string.IsNullOrEmpty(line.Name) ? line.Name : line.ProjectName; Mode = line.Mode; Elevation = line.Elevation; LengthKm = line.LengthMeters / 1000.0;
             IsLoop = loop;
             StopCount = loop ? line.Stops.Count - 1 : line.Stops.Count;
@@ -68,7 +75,7 @@ namespace Peron.Game
                 : 0;
         }
 
-        public static LinePanelModel From(Line line, TransitNetwork net)
+        public static LinePanelModel From(Line line, TransitNetwork net, RiderReport riders = null)
         {
             if (line == null) throw new ArgumentNullException(nameof(line));
             if (net == null) throw new ArgumentNullException(nameof(net));
@@ -79,7 +86,7 @@ namespace Peron.Game
                 .Where(s => service.Models.ContainsKey(s.Id))
                 .Select(s => (s.Id, service.Models[s.Id]))
                 .ToList();
-            return new LinePanelModel(line, loop, service, models, net.Fleet.DepotsServing(line.Id).ToList());
+            return new LinePanelModel(line, loop, service, models, net.Fleet.DepotsServing(line.Id).ToList(), riders);
         }
 
         /// <summary>Bir basamak sık (-1) ya da seyrek (+1); uçlarda değer aynı kalır. Hedef serbesttir: filo yetmezse

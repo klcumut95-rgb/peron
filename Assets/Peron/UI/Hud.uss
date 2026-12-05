@@ -10,6 +10,9 @@
 .stat--last { margin-right: 0; }
 .value--small { font-size: 17px; }
 .hud-support-trend--up { color: var(--c-ok); }
+/* Destek ve eğilim oku yan yana, tabana hizalı: boş ok etiketi alt satırı kaplayıp metni yukarı itmesin. */
+#hud-support-stat { flex-direction: row; justify-content: flex-start; align-items: flex-end; }
+.hud-support-trend { margin-left: 4px; }
 /* max-width olmadan ellipsis hiç devreye girmez: çok büyük/negatif bütçe %125 ölçekte satırı sağdaki kontrollere iterdi. */
 #hud-budget { min-width: 200px; max-width: 260px; white-space: nowrap; -unity-text-overflow-position: end; text-overflow: ellipsis; overflow: hidden; }
 
@@ -64,10 +67,15 @@
     position: absolute;
     right: 12px; bottom: 6px;
     font-size: 12px;
-    color: rgba(46, 48, 71, 0.75);
+    color: var(--c-ink);
+    /* Gece haritasında da okunur kalsın (OSM lisansı atfın görünmesini ister); opak zemin, saydam karışım yok. */
+    background-color: var(--c-panel);
+    padding: 1px 6px;
+    border-top-left-radius: 4px; border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px; border-bottom-right-radius: 4px;
 }
 
-.promises { position: absolute; left: 16px; top: 96px; width: 340px; display: none; }
+.promises { position: absolute; left: 20px; top: 104px; width: 340px; display: none; }
 .promises-head { justify-content: space-between; align-items: center; }
 .promises-title { flex-shrink: 1; }
 .promises-toggle { min-width: 0; padding: 2px 8px; }

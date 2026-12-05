@@ -9,6 +9,8 @@
     left: 20px; top: 104px;
     max-height: 60%;
     flex-wrap: wrap;
+    /* Çipler içerik genişliğinde kalsın; varsayılan stretch hepsini en genişine (260px) geriyordu. */
+    align-items: flex-start;
 }
 .line-list--beside-promises { left: 372px; }
 .line-chip {
@@ -53,6 +55,9 @@
 .line-grid { flex-direction: row; justify-content: space-between; margin: 12px 0; }
 .line-cell { min-width: 70px; }
 .line-fleet { margin-bottom: 6px; white-space: normal; }
+.line-crowded { color: var(--c-error); font-size: 14px; margin-bottom: 6px; white-space: normal; }
+/* Kalabalık hat: listede çipin sonunda kırmızı uyarı işareti. */
+.line-chip-crowded { color: var(--c-error); -unity-font-style: bold; margin-left: 6px; }
 .line-no-vehicles { color: var(--c-error); font-size: 15px; -unity-font-style: bold; margin-bottom: 4px; white-space: normal; }
 .line-depots { flex-direction: row; flex-wrap: wrap; margin-bottom: 8px; }
 .line-depot-btn { font-size: 14px; }

@@ -46,6 +46,29 @@ namespace Peron.Simulation.Tests
         }
 
         [Test]
+        public void From_RiderReport_GivesRidersAndOvercrowded()
+        {
+            var n = new TransitNetwork();
+            var a = n.AddStation(new Float2(0, 0));
+            var b = n.AddStation(new Float2(3000, 0));
+            var busy = TestFleet.AddEquipped(n, TransitMode.Metro, Elevation.Underground, new[] { a, b }, 5, 4);
+            var quiet = TestFleet.AddEquipped(n, TransitMode.Tram, Elevation.Surface, new[] { a, b }, 10, 2);
+            var report = new RiderReport(1500,
+                new System.Collections.Generic.Dictionary<LineId, long> { [busy] = 1200, [quiet] = 300 },
+                new System.Collections.Generic.HashSet<LineId> { busy });
+
+            var m = LinePanelModel.From(n.GetLine(busy), n, report);
+            Assert.AreEqual(1200, m.DailyRiders);
+            Assert.IsTrue(m.Overcrowded);
+            var q = LinePanelModel.From(n.GetLine(quiet), n, report);
+            Assert.AreEqual(300, q.DailyRiders);
+            Assert.IsFalse(q.Overcrowded);
+            var none = LinePanelModel.From(n.GetLine(busy), n);
+            Assert.AreEqual(0, none.DailyRiders);
+            Assert.IsFalse(none.Overcrowded);
+        }
+
+        [Test]
         public void LinePanel_NoVehicles_ShowsCandidatesAndNotRunning()
         {
             var n = new TransitNetwork();

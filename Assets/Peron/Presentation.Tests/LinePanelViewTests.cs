@@ -287,5 +287,23 @@ namespace Peron.Presentation.Tests
             _view.RenderList(new[] { new LineChip(_line, TransitMode.Metro, Color.red, "M1") });
             Assert.IsNull(_root.Q("line-chip-" + _line.Value).Q<Label>("line-list-construction"));
         }
+
+        [Test]
+        public void Crowded_ChipMarkAndPanelWarning()
+        {
+            _view.RenderList(new[] { new LineChip(_line, TransitMode.Metro, Color.red, "M1", null, crowded: true) });
+            Assert.IsNotNull(_root.Q("line-chip-" + _line.Value).Q<Label>("line-chip-crowded"));
+            _view.RenderList(new[] { new LineChip(_line, TransitMode.Metro, Color.red, "M1") });
+            Assert.IsNull(_root.Q("line-chip-" + _line.Value).Q<Label>("line-chip-crowded"));
+
+            var report = new RiderReport(5000, new Dictionary<LineId, long> { [_line] = 5000 }, new HashSet<LineId> { _line });
+            _view.Show(LinePanelModel.From(_net.GetLine(_line), _net, report), Color.red);
+            Assert.AreEqual("Yolcu: 5.000/gün", Text("line-riders"));
+            Assert.AreNotEqual(DisplayStyle.None, _root.Q("line-crowded").style.display.value);
+            StringAssert.StartsWith("Kalabalık", Text("line-crowded"));
+
+            _view.Show(Model(), Color.red);
+            Assert.AreEqual(DisplayStyle.None, _root.Q("line-crowded").style.display.value);
+        }
     }
 }

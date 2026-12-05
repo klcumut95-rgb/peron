@@ -196,6 +196,10 @@ line.under_construction_badge,{0} · %{1},{0} · {1}%,0=hat adı 1=inşaat yüzd
 line.construction,İnşaat %{0} · {1} gün kaldı · kalan {2},Construction {0}% · {1} days left · {2} to pay,0=yüzde 1=gün 2=para
 line.cancel_project,Projeyi iptal et (iade {0}),Cancel project (refund {0}),0=para
 line.list_construction,İnşaatta %{0},Building {0}%,Hat listesi rozeti
+line.riders,Yolcu: {0}/gün,Riders: {0}/day,0=son günün yolcusu
+line.crowded,Kalabalık: talep kapasiteyi aşıyor — araç ekle ya da seferleri sıklaştır,Overcrowded: demand exceeds capacity — add vehicles or shorten the headway,
+line.crowded_toast,{0}: kalabalık — kapasite yetersiz,{0}: overcrowded — not enough capacity,0=hat
+line.crowded_many,{0} hat kalabalık — listede ! ile işaretli,{0} lines overcrowded — marked with ! in the list,0=hat sayısı
 project.opened,{0} hizmete açıldı,{0} is now open,0=proje adı
 project.opened_needs_vehicles,{0} açıldı — araç ata,{0} is open — assign vehicles,0=proje adı
 hud.support,Halk desteği %{0},Public support {0}%,Yalnız kariyer
@@ -205,8 +209,8 @@ report.investment,Yatırım,Investment,Yıl içinde ödenen inşaat taksitleri
 report.support,Halk desteği %{0} → %{1},Public support {0}% → {1}%,0=yıl başı 1=yıl sonu
 report.projects,{0} açıldı · {1} kabul · {2} ret,{0} opened · {1} approved · {2} rejected,
 commit.locked,Bu taşıma türü henüz açılmadı,This mode isn't unlocked yet,
-career.locked_mode,{0} {1}. bölümde açılır,{0} unlocks in chapter {1},
-career.locked_model,{0} {1}. bölümde açılır,{0} unlocks in chapter {1},
+career.locked_mode,"{0}, {1}. bölüm tamamlanınca açılır",{0} unlocks after chapter {1},
+career.locked_model,"{0}, {1}. bölüm tamamlanınca açılır",{0} unlocks after chapter {1},
 career.chapter,{0}. bölüm · {1},Chapter {0} · {1},bölüm no; şehir
 career.days_left,{0} gün kaldı,{0} days left,
 career.advance,Yeni döneme geç,Start the next term,
