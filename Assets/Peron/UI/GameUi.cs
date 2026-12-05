@@ -47,6 +47,7 @@ namespace Peron.UI
         int _listedVersion = -1, _listedDay = -1;
         RiderReport _listedRiders;
         const int MaxCrowdedToasts = 3;
+        bool _crowdedPrimed;
         readonly HashSet<int> _crowdedWarned = new HashSet<int>();
         public UIDocument Document => _doc;
         public static GameUi Current { get; private set; }
@@ -271,7 +272,9 @@ namespace Peron.UI
             // İnşaat yüzdesi her gün değişir: inşaattaki hat varken liste ve panel gün başına da yenilenir.
             int day = CareerState.AbsoluteDay(_session.State.Year, _session.State.Day);
             bool building = _listedDay != day && net.Lines.Any(l => l.Status == LineStatus.Construction);
-            // Yolcu raporu günde bir yenilenir: kalabalık işaretleri ve paneldeki yolcu sayısı onunla güncellenir.
+            // Yolcu raporu ağ değişince yenilenir (duraklatılmışken araç eklemek de uyarıyı hemen kaldırsın);
+            // kalabalık işaretleri ve paneldeki yolcu sayısı onunla güncellenir. Aynı sürümde RefreshRiders hiçbir şey yapmaz.
+            if (_listedVersion != net.Version) _session.State.RefreshRiders();
             var riders = _session.State.LastRiders;
             if (_listedVersion != net.Version || building || !ReferenceEquals(_listedRiders, riders))
             {
@@ -411,6 +414,9 @@ namespace Peron.UI
                 if (_crowdedWarned.Add(id.Value)) fresh.Add(id);
             }
             _crowdedWarned.RemoveWhere(v => !crowded.Contains(v));
+            // Oturumun ilk listesi (yeni oyun ya da kayıttan yükleme): zaten kalabalık olanlar sessizce işaretlenir,
+            // çip ve panel yine gösterir; bildirim yalnız sonradan kalabalığa düşen hatlar için.
+            if (!_crowdedPrimed) { _crowdedPrimed = true; return; }
             // Bugünkü ağda ilk gün onlarca hat birden kalabalık olabilir: bildirim yağmuru yerine tek özet.
             if (fresh.Count > MaxCrowdedToasts)
                 _session.Notify("line.crowded_many", Fmt.Count(fresh.Count, Loc.Language));

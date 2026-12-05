@@ -49,12 +49,24 @@ namespace Peron.EditorTools
             var cam = camGo.AddComponent<Camera>();
             var style = WorldStyle.Apply(cam);
             WorldBuilder.Build(world, grid, null);
+            LandmarkBuilder.Build(city, null);
             if (demoLines) BuildDemoLines(city);
 
             float w = (float)(grid.Width * grid.CellSize), h = (float)(grid.Height * grid.CellSize);
             Vector3 target;
             float pitch, distance;
-            if (view == "district" || view == "demo")
+            if (view == "landmark")
+            {
+                // -landmark <id> (yoksa şehrin ilki): yakından, 1,2 km yükseklikten
+                string id = Arg("-landmark");
+                var l = LandmarkCatalog.For(city).FirstOrDefault(x => id == null || x.Id == id)
+                        ?? throw new ArgumentException("Simge yapı yok: " + city + "/" + id);
+                var b = l.B ?? l.A;
+                target = new Vector3((float)(l.A.X + b.X) / 2, 0, (float)(l.A.Y + b.Y) / 2);
+                pitch = 38f;
+                distance = 1200f / Mathf.Sin(pitch * Mathf.Deg2Rad);
+            }
+            else if (view == "district" || view == "demo")
             {
                 var p = view == "demo" ? DemoFocus(city) : DistrictPoint(city);
                 target = new Vector3(p.x, 0, p.y);
