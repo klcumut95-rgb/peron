@@ -35,5 +35,5 @@ Steamworks → Cloud:
 4. Sürüm: `tools\build-windows.ps1 -Version 0.2.0` sürümü ayarlar; menünün sol altında "Erken Erişim 0.2.0" görünür.
 
 ## 5. Mağaza (sende)
-Kapsül görseller, ekran görüntüleri (Logs/shots gece/gündüz görüntüleri başlangıç olabilir), fragman, açıklama,
+Kapsül görseller ve ekran görüntüleri hazır: [magaza/](magaza/README.md) (hangi dosya hangi alana). Kalan: fragman, açıklama,
 AI içerik açıklama formu (sesler ve görseller kodla üretildi; yapay zekâ ile üretilmiş varlık yok), Coming Soon sayfası.
