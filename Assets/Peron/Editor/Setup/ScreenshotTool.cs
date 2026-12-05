@@ -41,6 +41,8 @@ namespace Peron.EditorTools
 
         public static void Render(string city, string view, string output, bool demoLines = false)
         {
+            int width = int.TryParse(Arg("-w"), out var pw) ? pw : Width;
+            int height = int.TryParse(Arg("-h"), out var ph) ? ph : Height;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var grid = CityPackage.LoadGrid(city);
             var world = CityPackage.LoadWorld(city);
@@ -51,6 +53,14 @@ namespace Peron.EditorTools
             WorldBuilder.Build(world, grid, null);
             LandmarkBuilder.Build(city, null);
             if (demoLines) BuildDemoLines(city);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-today") >= 0) BuildToday(city, world.Land);
+            // -look noon|sunset|night|dawn (mağaza görselleri için)
+            switch (Arg("-look"))
+            {
+                case "sunset": style.ApplyLook(DayCycle.Sunset); Materials.SetNight(0.35f); break;
+                case "dawn": style.ApplyLook(DayCycle.Dawn); Materials.SetNight(0.2f); break;
+                case "night": style.ApplyLook(DayCycle.Night); Materials.SetNight(1f); break;
+            }
 
             float w = (float)(grid.Width * grid.CellSize), h = (float)(grid.Height * grid.CellSize);
             Vector3 target;
@@ -80,20 +90,27 @@ namespace Peron.EditorTools
                 float half = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
                 distance = Mathf.Max(h / (2 * half), w / (2 * half * cam.aspect)) * 1.05f;
             }
+            else if (view == "free")
+            {
+                // -x -y (yerel metre, bakılan nokta) -alt (kamera yüksekliği) -pitch -yaw
+                target = new Vector3(F("-x", w / 2), 0, F("-y", h / 2));
+                pitch = F("-pitch", 40f);
+                distance = F("-alt", 3000f) / Mathf.Sin(pitch * Mathf.Deg2Rad);
+            }
             else throw new ArgumentException("Bilinmeyen görünüm: " + view);
 
-            camGo.transform.rotation = Quaternion.Euler(pitch, 0, 0);
+            camGo.transform.rotation = Quaternion.Euler(pitch, view == "free" ? F("-yaw", 0f) : 0f, 0);
             camGo.transform.position = target - camGo.transform.forward * distance;
             style.SetFocus(distance);
 
-            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             cam.targetTexture = rt;
-            cam.aspect = (float)Width / Height;
+            cam.aspect = (float)width / height;
             cam.Render();
             cam.Render(); // ilk kare hacim/gölge önbelleklerini ısıtır
             RenderTexture.active = rt;
-            var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
             tex.Apply();
             RenderTexture.active = null;
             cam.targetTexture = null;
@@ -149,6 +166,41 @@ namespace Peron.EditorTools
                 sv.Tick(1f);
             }
         }
+
+        /// <summary>Bugünkü gerçek ağ (mağaza görselleri): hatlar ve duraklar, araçsız.</summary>
+        static void BuildToday(string city, TerrainMask land)
+        {
+            var net = new TransitNetwork();
+            NetworkSeeder.Seed(net, CityPackage.LoadNetwork(city), land);
+            var root = new GameObject("TodayNetwork");
+            var stationHeights = new Dictionary<StationId, (float y, Color color, int count)>();
+            foreach (var line in net.Lines)
+            {
+                var color = Palette.ColorOf(line);
+                var go = new GameObject("line_" + line.Id.Value);
+                go.transform.SetParent(root.transform, false);
+                var visual = go.AddComponent<LineVisual>();
+                visual.Init(line, line.Stops.Select(id => net.GetStation(id).Position).ToList(), color);
+                visual.Tick(1f);
+                foreach (var id in line.Stops)
+                {
+                    stationHeights.TryGetValue(id, out var hh);
+                    stationHeights[id] = (Mathf.Max(hh.y, visual.CenterHeight), hh.count == 0 ? color : hh.color, hh.count + 1);
+                }
+            }
+            foreach (var kv in stationHeights)
+            {
+                var pos = net.GetStation(kv.Key).Position;
+                var go = new GameObject("station_" + kv.Key.Value);
+                go.transform.SetParent(root.transform, false);
+                var sv = go.AddComponent<StationVisual>();
+                sv.Init(new Vector3((float)pos.X, kv.Value.y, (float)pos.Y), kv.Value.color, kv.Value.count >= 2);
+                sv.Tick(1f);
+            }
+        }
+
+        static float F(string name, float fallback) =>
+            float.TryParse(Arg(name), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : fallback;
 
         static Vector2 DemoFocus(string city) => city == "istanbul" ? new Vector2(40908, 21322) : DistrictPoint(city);
 
