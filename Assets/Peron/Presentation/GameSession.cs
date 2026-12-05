@@ -189,6 +189,7 @@ namespace Peron.Presentation
             s.DayNight = go.AddComponent<DayNight>();
             s.DayNight.Init(s.Clock, s.Style, Application.isPlaying ? SettingsService.Current : null);
             WorldBuilder.Build(s.World, s._grid, go.transform);
+            LandmarkBuilder.Build(cityId, go.transform);
             s.CameraRig = MapCameraRig.Create(cam, s.Style, s.CityBounds);
             s.CameraRig.transform.SetParent(go.transform, false);
 

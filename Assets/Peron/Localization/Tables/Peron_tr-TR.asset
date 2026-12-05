@@ -831,11 +831,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4285531904643072
-    m_Localized: "{0} {1}. b\xF6l\xFCmde a\xE7\u0131l\u0131r"
+    m_Localized: "{0}, {1}. b\xF6l\xFCm tamamlan\u0131nca a\xE7\u0131l\u0131r"
     m_Metadata:
       m_Items: []
   - m_Id: 4285531904643073
-    m_Localized: "{0} {1}. b\xF6l\xFCmde a\xE7\u0131l\u0131r"
+    m_Localized: "{0}, {1}. b\xF6l\xFCm tamamlan\u0131nca a\xE7\u0131l\u0131r"
     m_Metadata:
       m_Items: []
   - m_Id: 4286945729024000
@@ -1200,6 +1200,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4357806804799488
     m_Localized: "{0} a\xE7\u0131ld\u0131 \u2014 ara\xE7 ata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5713110465351680
+    m_Localized: "Yolcu: {0}/g\xFCn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5713110549237760
+    m_Localized: "Kalabal\u0131k: talep kapasiteyi a\u015F\u0131yor \u2014 ara\xE7 ekle ya da seferleri s\u0131kla\u015Ft\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5713110549237761
+    m_Localized: "{0}: kalabal\u0131k \u2014 kapasite yetersiz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5713110549237762
+    m_Localized: "{0} hat kalabal\u0131k \u2014 listede ! ile i\u015Faretli"
     m_Metadata:
       m_Items: []
   references:

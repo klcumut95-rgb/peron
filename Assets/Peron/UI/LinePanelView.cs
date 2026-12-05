@@ -17,9 +17,11 @@ namespace Peron.UI
         public string Label { get; }
         /// <summary>İnşaattaki hattın yüzdesi; açık hatta null (rozet yok).</summary>
         public int? BuildPercent { get; }
-        public LineChip(LineId id, TransitMode mode, Color color, string label = null, int? buildPercent = null)
+        /// <summary>Talep kapasiteyi aşıyor: çipte kırmızı "!" işareti.</summary>
+        public bool Crowded { get; }
+        public LineChip(LineId id, TransitMode mode, Color color, string label = null, int? buildPercent = null, bool crowded = false)
         {
-            Id = id; Mode = mode; Color = color; Label = label; BuildPercent = buildPercent;
+            Id = id; Mode = mode; Color = color; Label = label; BuildPercent = buildPercent; Crowded = crowded;
         }
     }
 
@@ -37,7 +39,7 @@ namespace Peron.UI
 
         readonly VisualElement _root, _panel, _list, _color, _depots;
         readonly Label _title, _kind, _construction, _length, _stops, _vehicles, _headway, _lengthLabel, _stopsLabel, _vehiclesLabel, _headwayLabel,
-            _speed, _speedLabel, _fleet, _noVehicles, _capacity;
+            _speed, _speedLabel, _fleet, _noVehicles, _capacity, _riders, _crowded;
         readonly Button _delete, _close;
         readonly Dictionary<string, Action> _actions = new Dictionary<string, Action>();
         readonly List<LineChip> _chips = new List<LineChip>();
@@ -83,6 +85,8 @@ namespace Peron.UI
             _fleet = Q<Label>("line-fleet");
             _noVehicles = Q<Label>("line-no-vehicles");
             _capacity = Q<Label>("line-capacity");
+            _riders = Q<Label>("line-riders");
+            _crowded = Q<Label>("line-crowded");
             _depots = Q<VisualElement>("line-depots");
             _delete = Q<Button>("line-delete");
             _close = Q<Button>("line-close");
@@ -216,6 +220,12 @@ namespace Peron.UI
                     badge.AddToClassList("line-list-construction");
                     b.Add(badge);
                 }
+                if (c.Crowded)
+                {
+                    var warn = new Label { name = "line-chip-crowded", text = "!", pickingMode = PickingMode.Ignore };
+                    warn.AddToClassList("line-chip-crowded");
+                    b.Add(warn);
+                }
                 var id = c.Id;
                 Bind(b, () => LineSelected?.Invoke(id));
                 _list.Add(b);
@@ -302,6 +312,10 @@ namespace Peron.UI
             _fleet.style.display = parts.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             _capacity.text = Loc.Get("line.capacity", Fmt.Count(m.DailyCapacity, lang));
             _capacity.style.display = m.Running ? DisplayStyle.Flex : DisplayStyle.None;
+            _riders.text = Loc.Get("line.riders", Fmt.Count(m.DailyRiders, lang));
+            _riders.style.display = m.Running ? DisplayStyle.Flex : DisplayStyle.None;
+            _crowded.text = Loc.Get("line.crowded");
+            _crowded.style.display = m.Running && m.Overcrowded ? DisplayStyle.Flex : DisplayStyle.None;
             _noVehicles.text = Loc.Get("line.no_vehicles");
             _noVehicles.style.display = m.Running || m.UnderConstruction ? DisplayStyle.None : DisplayStyle.Flex;
             string target = Loc.Get("line.minutes", Minutes(m.TargetHeadway, lang));
