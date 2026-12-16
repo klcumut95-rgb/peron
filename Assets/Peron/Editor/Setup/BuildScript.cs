@@ -97,6 +97,17 @@ namespace Peron.EditorTools
                 BuildReport report = BuildPipeline.BuildPlayer(options);
                 var summary = report.summary;
                 ok = summary.result == BuildResult.Succeeded;
+                if (ok)
+                {
+                    // Web sürümü şehir listesini klasör taramadan bilemez (WebCityPreload): listeyi yanına yaz.
+                    string cities = Path.Combine(WebOutputPath, "StreamingAssets", "Cities");
+                    if (Directory.Exists(cities))
+                    {
+                        var ids = Array.ConvertAll(Directory.GetDirectories(cities), d => Path.GetFileName(d));
+                        Array.Sort(ids, StringComparer.Ordinal);
+                        File.WriteAllText(Path.Combine(cities, "cities.txt"), string.Join("\n", ids) + "\n");
+                    }
+                }
                 Debug.Log($"PERON_WEBGL result={summary.result} size={summary.totalSize} errors={summary.totalErrors} time={summary.totalTime} path={Path.GetFullPath(WebOutputPath)}");
                 if (!exitWhenDone)
                     EditorUtility.DisplayDialog("Peron web sürümü",
