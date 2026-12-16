@@ -9,8 +9,13 @@ namespace Peron.Game
     /// <summary>StreamingAssets/Cities/&lt;id&gt;/ altındaki şehir paketine erişim.</summary>
     public static class CityPackage
     {
-        public static string Dir(string cityId) =>
-            Path.Combine(Application.streamingAssetsPath, "Cities", cityId);
+        /// <summary>Şehir paketlerinin kökü. Web sürümünde StreamingAssets bir URL olduğu için paketler önce
+        /// <see cref="WebCityPreload"/> ile tarayıcının bellek dosya sistemine indirilir ve kök oraya çevrilir.</summary>
+        public static string RootOverride;
+
+        public static string Root => RootOverride ?? Path.Combine(Application.streamingAssetsPath, "Cities");
+
+        public static string Dir(string cityId) => Path.Combine(Root, cityId);
 
         public static CityGrid LoadGrid(string cityId)
         {
@@ -21,7 +26,7 @@ namespace Peron.Game
         public static IReadOnlyList<CityInfo> ListCities()
         {
             var list = new List<CityInfo>();
-            string root = Path.Combine(Application.streamingAssetsPath, "Cities");
+            string root = Root;
             if (!Directory.Exists(root)) return list;
             foreach (var dir in Directory.GetDirectories(root))
             {

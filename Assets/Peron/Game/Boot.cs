@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,7 +17,16 @@ namespace Peron.Game
         public static bool IsSceneSmoke(string kind) =>
             kind == "play" || kind == "ui" || kind == "save" || kind == "career" || kind == "tutorial" || kind == "night";
 
-        void Start()
+        IEnumerator Start()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            yield return WebCityPreload.Run();
+#endif
+            Run();
+            yield break;
+        }
+
+        void Run()
         {
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-smoketest");
