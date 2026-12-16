@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using Peron.Game;
@@ -22,6 +23,29 @@ namespace Peron.Presentation
         static bool _unity;
         static StringTable _table;
         static readonly HashSet<string> Warned = new HashSet<string>();
+        /// <summary>Web sürümünde açılışta eşzamansız yüklenen tablolar (dil → tablo).</summary>
+        static readonly Dictionary<string, StringTable> Preloaded = new Dictionary<string, StringTable>();
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Web'de Addressables eşzamanlı yüklemeyi (WaitForCompletion) desteklemez: Boot, menüye geçmeden önce
+        // Localization'ı ve iki dilin tablolarını eşzamansız yükler.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void RegisterWebPreload() => Boot.Preloads.Add(PreloadAsync);
+#endif
+
+        public static IEnumerator PreloadAsync()
+        {
+            var init = LocalizationSettings.InitializationOperation;
+            if (!init.IsDone) yield return init;
+            foreach (var lang in Supported)
+            {
+                var locale = LocalizationSettings.AvailableLocales.GetLocale(new LocaleIdentifier(CodeFor(lang)));
+                if (locale == null) continue;
+                var op = LocalizationSettings.StringDatabase.GetTableAsync(StringCatalog.TableName, locale);
+                if (!op.IsDone) yield return op;
+                if (op.Result != null) Preloaded[lang] = op.Result;
+            }
+        }
 
         public static string Language { get; private set; } = "tr";
         public static event Action Changed;
@@ -38,7 +62,8 @@ namespace Peron.Presentation
         /// <summary>Player'da: Localization başlatılmasını bekler; seçili dil başlangıç seçicilerinden gelir.</summary>
         public static void UseUnityLocalization()
         {
-            LocalizationSettings.InitializationOperation.WaitForCompletion();
+            var init = LocalizationSettings.InitializationOperation;
+            if (!init.IsDone) init.WaitForCompletion();
             _unity = true;
             _catalog = null;
             var code = LocalizationSettings.SelectedLocale != null ? LocalizationSettings.SelectedLocale.Identifier.Code : "tr-TR";
@@ -100,6 +125,7 @@ namespace Peron.Presentation
 
         static void LoadTable()
         {
+            if (Preloaded.TryGetValue(Language, out var cached)) { _table = cached; return; }
             var locale = LocalizationSettings.AvailableLocales.GetLocale(new LocaleIdentifier(CodeFor(Language)));
             _table = locale != null
                 ? LocalizationSettings.StringDatabase.GetTableAsync(StringCatalog.TableName, locale).WaitForCompletion()

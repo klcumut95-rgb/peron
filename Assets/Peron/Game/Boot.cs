@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,6 +14,9 @@ namespace Peron.Game
         public const string GameSceneName = "Game";
         public const string MenuSceneName = "Menu";
 
+        /// <summary>Web sürümünde sahneler yüklenmeden önce sırayla beklenen eşzamansız hazırlıklar (ör. metin tabloları).</summary>
+        public static readonly List<Func<IEnumerator>> Preloads = new List<Func<IEnumerator>>();
+
         /// <summary>Sahnede koşan duman testleri ("-smoketest &lt;tür&gt; ..."); ötekiler şehir adıdır (motorsuz simülasyon).</summary>
         public static bool IsSceneSmoke(string kind) =>
             kind == "play" || kind == "ui" || kind == "save" || kind == "career" || kind == "tutorial" || kind == "night";
@@ -21,6 +25,7 @@ namespace Peron.Game
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
             yield return WebCityPreload.Run();
+            foreach (var p in Preloads) yield return p();
 #endif
             Run();
             yield break;
