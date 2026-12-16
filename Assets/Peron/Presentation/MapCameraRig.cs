@@ -70,6 +70,17 @@ namespace Peron.Presentation
         {
             var pose = CameraRig.ToPose(State);
             _vcam.transform.SetPositionAndRotation(pose.position, pose.rotation);
+            // Yakın kırpma düzlemi uzaklıkla büyür: harita katmanları (kara, su, park, yol) birbirinden yalnızca
+            // 20-30 cm yukarıda. Sabit 5 m'lik yakın düzlem ve on kilometrelerce uzak kamerayla 24 bit derinlik
+            // tamponunda (web/WebGL) katmanlar birbirine karışıp çizgili görünür (z-fighting). Kameranın zemine en
+            // yakın noktası en az Distance·sin(MinPitch) = Distance/2 uzakta olduğundan Distance·0.05 güvenlidir.
+            var lens = _vcam.Lens;
+            float near = Mathf.Max(5f, State.Distance * 0.05f);
+            if (!Mathf.Approximately(lens.NearClipPlane, near))
+            {
+                lens.NearClipPlane = near;
+                _vcam.Lens = lens;
+            }
             if (_style != null) _style.SetFocus(State.Distance);
         }
 
