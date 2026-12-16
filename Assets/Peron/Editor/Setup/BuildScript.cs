@@ -53,6 +53,62 @@ namespace Peron.EditorTools
             }
         }
 
+        const string WebOutputPath = "Builds/WebGL";
+
+        /// <summary>
+        /// Tarayıcıda oynanan web sürümü (Builds/WebGL). Gzip + decompression fallback: sunucuda özel başlık
+        /// gerekmeden her statik barındırmada açılır. Steam yalnızca Standalone'da tanımlı olduğu için webde kapalıdır.
+        /// Menü: Peron/Web Sürümünü Derle; komut satırı: -executeMethod Peron.EditorTools.BuildScript.BuildWebGLBatch
+        /// </summary>
+        [MenuItem("Peron/Web Sürümünü Derle")]
+        public static void BuildWebGLMenu() => BuildWebGL(exitWhenDone: false);
+
+        public static void BuildWebGLBatch() => BuildWebGL(exitWhenDone: true);
+
+        static void BuildWebGL(bool exitWhenDone)
+        {
+            bool ok = false;
+            try
+            {
+                EnsureBootScene();
+                EnsureGameScene();
+                UiSetup.EnsureUiAssets();
+                LocalizationImporter.Import();
+                var aa = UnityEditor.AddressableAssets.AddressableAssetSettingsDefaultObject.GetSettings(true);
+                aa.BuildAddressablesWithPlayerBuild = UnityEditor.AddressableAssets.Settings.AddressableAssetSettings.PlayerBuildOption.BuildWithPlayer;
+                EditorUtility.SetDirty(aa);
+
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+                PlayerSettings.WebGL.decompressionFallback = true;
+                PlayerSettings.WebGL.dataCaching = true;
+                PlayerSettings.WebGL.nameFilesAsHashes = false;
+                PlayerSettings.defaultWebScreenWidth = 1280;
+                PlayerSettings.defaultWebScreenHeight = 720;
+                AssetDatabase.SaveAssets();
+
+                var options = new BuildPlayerOptions
+                {
+                    scenes = new[] { ScenePath, MenuScenePath, GameScenePath },
+                    locationPathName = WebOutputPath,
+                    target = BuildTarget.WebGL,
+                    targetGroup = BuildTargetGroup.WebGL,
+                    options = BuildOptions.None,
+                };
+                BuildReport report = BuildPipeline.BuildPlayer(options);
+                var summary = report.summary;
+                ok = summary.result == BuildResult.Succeeded;
+                Debug.Log($"PERON_WEBGL result={summary.result} size={summary.totalSize} errors={summary.totalErrors} time={summary.totalTime} path={Path.GetFullPath(WebOutputPath)}");
+                if (!exitWhenDone)
+                    EditorUtility.DisplayDialog("Peron web sürümü",
+                        ok ? "Derleme bitti: " + Path.GetFullPath(WebOutputPath) : "Derleme başarısız oldu; ayrıntılar Console'da.", "Tamam");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("PERON_WEBGL_FAIL " + e);
+            }
+            if (exitWhenDone) EditorApplication.Exit(ok ? 0 : 1);
+        }
+
         /// <summary>"-peronVersion 0.2.0" verilirse sürümü ayarlar (menüde ve kayıtlarda görünür); yoksa var olanı korur.</summary>
         static void ApplyVersionArg()
         {
